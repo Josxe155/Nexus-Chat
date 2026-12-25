@@ -66,6 +66,14 @@ const {chromium}=require('playwright-core');
   await page.getByText('María Demo',{exact:true}).first().click(); 
   await page.getByText('¡Hola! Esta es una conversación de prueba.',{exact:true}).waitFor();
   await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-conversation.png'});
+  if(isMobile&&viewport.width<600){
+    await page.getByRole('button',{name:'Emojis',exact:true}).click();
+    await page.getByRole('tab',{name:'Stickers',exact:true}).click();
+    await page.getByRole('button',{name:'Explorar stickers',exact:true}).click();
+    const sample=page.getByRole('button',{name:'Enviar Gato sorprendido',exact:true});
+    await sample.waitFor();await sample.locator('img').evaluate(async element=>{await element.decode();if(!element.naturalWidth)throw Error('local sticker not decoded');});
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-stickers.png'});
+  }
   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
   if(dimensions.scroll>dimensions.viewport+2)throw Error('horizontal overflow '+JSON.stringify(dimensions));
   console.log(name,'navigation, chat and layout passed; page errors:',JSON.stringify(errors));
