@@ -389,3 +389,7 @@ Nexus usa `vAA.N.C`. `AA` son los dos últimos dígitos del año, `N` identifica
 La corrección **v26.101.4** permite eliminar el chat de avisos de Nexus de la lista personal desde sus opciones. La preferencia se sincroniza con la cuenta; los avisos originales y las listas de otros usuarios se conservan.
 
 La corrección **v26.101.5** añade «Eliminar chat» al menú dentro del chat oficial abierto; al confirmar vuelve a la lista. Cancelar o fallar el guardado conserva la pantalla.
+
+### Revisión visual móvil 26.104
+
+La navegación móvil prioriza las referencias de Telegram Android: fuente Roboto (licencia SIL OFL, en `public/fonts/Roboto-OFL.txt`), encabezado, menú de cinco entradas, contactos y ajustes ordenados. La sección Funciones de Nexus conserva accesos adicionales. Las estrellas y regalos monetarios no están implementados; no se solicita ningún pago. El panel administrativo no se modifica.

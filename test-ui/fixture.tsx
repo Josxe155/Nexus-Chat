@@ -55,9 +55,10 @@ import {connectDatabaseEmulator} from 'firebase/database';
 connectAuthEmulator(auth,'http://127.0.0.1:9098',{disableWarnings:true});connectFirestoreEmulator(db,'127.0.0.1',8085);connectDatabaseEmulator(rtdb,'127.0.0.1',9015);
 const now=Date.now();
 const person=(uid:string,nombre:string):UserProfile=>({uid,nombre,username:'lab_'+uid,foto:'',bio:'Usuario de prueba',estado:'Disponible',online:true,lastSeen:now,createdAt:now});
-const currentUser=person('lab-owner','Nexus Lab'),users=[currentUser,person('lab-other','María Demo'),person('lab-third','Carlos Demo')];
+const currentUser={...person('lab-owner','Nexus Lab'),privacy:{contactIds:['lab-other','lab-third']}},users=[currentUser,person('lab-other','María Demo'),person('lab-third','Carlos Demo')];
 const mockMessage=(id:string,chatId:string,senderId:string,content:string):Message=>({id,chatId,senderId,content,type:'text',timestamp:now-1000,status:'read'});
-const chats:Chat[]=[{id:'chat-lab-direct',kind:'direct',participants:['lab-owner','lab-other'],createdAt:now-30,unreadCount:{'lab-owner':2},lastMessage:mockMessage('last1','chat-lab-direct','lab-other','¿Nos vemos hoy?')},{id:'chat-lab-group',kind:'group',title:'Grupo de prueba',participants:['lab-owner','lab-third','lab-other'],createdAt:now-40,unreadCount:{},lastMessage:mockMessage('last2','chat-lab-group','lab-third','Todo listo.')}];
+const demoChats:Chat[]=[{id:'chat-lab-direct',kind:'direct',participants:['lab-owner','lab-other'],createdAt:now-30,unreadCount:{'lab-owner':2},lastMessage:mockMessage('last1','chat-lab-direct','lab-other','¿Nos vemos hoy?')},{id:'chat-lab-group',kind:'group',title:'Grupo de prueba',participants:['lab-owner','lab-third','lab-other'],createdAt:now-40,unreadCount:{},lastMessage:mockMessage('last2','chat-lab-group','lab-third','Todo listo.')}];
+const chats=new URLSearchParams(location.search).get('empty')==='1'?demoChats.map(chat=>({...chat,archived:{'lab-owner':true}})):demoChats;
 const messages=[mockMessage('m1','chat-lab-direct','lab-other','¡Hola! Esta es una conversación de prueba.'),mockMessage('m2','chat-lab-direct','lab-owner','El diseño se está comprobando en la máquina virtual.')];
 function Fixture(){
 const [active,setActive]=useState<string|null>(null),[theme,setTheme]=useState<'light'|'dark'>(new URLSearchParams(location.search).get('theme')==='dark'?'dark':'light');

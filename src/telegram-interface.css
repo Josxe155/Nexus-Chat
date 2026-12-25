@@ -323,3 +323,86 @@ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mod
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .new-contact-form.pcm-new-contact>.pcm-save-contact{flex-shrink:0!important;min-height:46px!important;margin:6px 0 0!important;background:var(--nx-mobile-accent,#398aec)!important;color:#fff!important;}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .new-contact-form.pcm-new-contact>.pcm-save-contact:disabled{opacity:.58;}
 .telegram-sticker-source{display:block;margin:6px 8px;font-size:11px;color:var(--nx-muted);text-align:left;}
+
+/* 26.104 visual conformance: mobile Telegram-like proportions, using
+   the open-source Roboto font locally and retaining the Nexus identity. */
+@font-face{font-family:'Nexus Roboto';src:url('/fonts/Roboto-Latin-Ext.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+@font-face{font-family:'Nexus Roboto';src:url('/fonts/Roboto-Latin.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+html[data-nexus-web=messenger][data-nexus-surface=workspace] body,
+html[data-nexus-web=messenger][data-nexus-surface=workspace] :is(button,input,textarea,select,header,h1,h2,h3,small,strong){font-family:'Nexus Roboto',Roboto,Arial,sans-serif!important;}
+@media(max-width:1023px),(pointer:coarse) and (max-width:1366px){
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell)>.mobile-header{
+  height:58px!important;min-height:58px!important;padding:0 16px!important;border:0!important;gap:12px!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header h1 .nexus-mobile-wordmark{
+  font-family:'Nexus Roboto',Roboto,Arial,sans-serif!important;font-weight:700!important;font-size:23px!important;letter-spacing:0!important;line-height:1.1!important;color:var(--nx-text)!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header h1 .nexus-mobile-wordmark span{font:inherit!important;color:inherit!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header>button{width:44px!important;height:44px!important;color:var(--nx-text)!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-search{height:42px!important;min-height:42px!important;margin:4px 12px 12px!important;border-radius:26px!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-chat-open{min-height:68px!important;padding:8px 12px!important;gap:12px!important;border:0!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-chat-open .chat-list-avatar{width:54px!important;height:54px!important;min-width:54px!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-chat-open strong{font-size:17px!important;font-weight:500!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-chat-open small{font-size:15px!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .archive-row{min-height:68px!important;padding:8px 12px!important;gap:12px!important;border:0!important;color:var(--nx-text)!important;}
+ .telegram-archive-icon{width:54px;height:54px;color:white;background:#3c5669;}
+ .archive-row>div strong{font-size:17px!important;font-weight:500!important;}
+ .archive-row>div small{font-size:15px!important;}
+ .telegram-suggestions{border-top:12px solid var(--nx-chat-bg);padding:12px 14px 20px;}
+ .telegram-suggestions h2{font-size:15px;font-weight:600;margin:6px 6px 16px;color:var(--nx-accent);}
+ .telegram-suggestions>button{min-height:61px;padding:6px 3px;gap:11px;}
+ .telegram-suggestions img{width:48px;height:48px;}
+ .telegram-suggestions strong{font-weight:500;font-size:17px;}
+ .telegram-suggestions small{font-size:15px;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-tabbar,
+ html[data-nexus-web=messenger] .telegram-contacts-root>.telegram-tabbar{left:clamp(16px,7vw,30px)!important;right:clamp(16px,7vw,30px)!important;height:60px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;border:1px solid var(--nx-border)!important;border-radius:34px!important;padding:4px!important;background:var(--nx-field)!important;box-shadow:none!important;}
+ .telegram-tabbar>button{height:52px;min-height:52px;gap:1px;color:var(--nx-text)!important;border-radius:27px;}
+ .telegram-tabbar>button svg{width:23px;height:23px;stroke-width:2;}
+ .telegram-tabbar>button small{font-size:12px!important;font-weight:500;line-height:1.15;}
+ .telegram-tabbar>button img{width:23px;height:23px;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-tabbar>button[aria-current=page]{color:var(--nx-accent)!important;background:color-mix(in srgb,var(--nx-accent) 14%,var(--nx-field))!important;}
+ .telegram-fab{gap:10px;right:20px!important;}
+ .telegram-fab .telegram-camera{width:39px;height:39px;background:var(--nx-field);}
+ .telegram-fab .new-chat-fab{width:50px!important;height:50px!important;}
+ .telegram-compose-plus{top:17px;left:17px;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-overflow{width:min(248px,calc(100vw - 22px))!important;border:0!important;background:var(--nx-field)!important;border-radius:20px!important;max-height:calc(100dvh - 16px)!important;padding:5px!important;}
+ .telegram-overflow>button{height:47px;min-height:47px;font-size:17px!important;padding:0 12px!important;}
+ html[data-nexus-web=messenger] .pcm-page>header{min-height:60px!important;display:grid!important;grid-template-columns:46px minmax(0,1fr) auto auto;align-items:center;}
+ html[data-nexus-web=messenger] .pcm-page>header h2{font-size:19px!important;text-align:center!important;font-weight:600!important;}
+ html[data-nexus-web=messenger] .pcm-page>header>button{height:46px!important;width:46px!important;border-radius:50%!important;}
+ html[data-nexus-web=messenger] .settings-center.mobile-settings[data-page=""] .settings-heading{display:flex!important;justify-content:space-between!important;min-height:49px!important;padding:5px 8px!important;}
+ .settings-center.mobile-settings[data-page=""] .telegram-settings-qr{height:42px;width:42px;border-radius:50%;background:var(--nx-field);color:var(--nx-text);}
+ .settings-center.mobile-settings[data-page=""] .phone-settings-actions{display:flex;gap:0;border-radius:28px;background:var(--nx-field);padding:0 4px;margin:0;position:relative;}
+ .settings-center.mobile-settings[data-page=""] .phone-settings-actions>button:not(.telegram-settings-menu-scrim){width:40px;height:42px;border-radius:50%;color:var(--nx-text);}
+ .telegram-settings-menu-scrim{position:fixed!important;inset:0!important;background:transparent!important;z-index:20!important;}
+ .telegram-settings-menu{position:absolute;top:44px;right:0;z-index:21;background:var(--nx-field);padding:6px;border-radius:14px;box-shadow:0 8px 26px #0004;min-width:170px;}
+ .telegram-settings-menu>button{display:flex;align-items:center;gap:10px;padding:12px;white-space:nowrap;color:var(--nx-text);font-size:16px;}
+ .phone-settings-identity{padding:0 12px 14px;}
+ .phone-settings-identity-profile img{width:88px;height:88px;}
+ .phone-settings-identity-profile strong{font-size:22px!important;font-weight:600!important;}
+ .phone-settings-identity-profile small{font-size:13px!important;}
+ html[data-nexus-web=messenger] .telegram-settings-index{margin:0 12px 12px;padding:5px 10px;border-radius:19px;}
+ html[data-nexus-web=messenger] .telegram-settings-index h3{font-size:14px;font-weight:500;color:var(--nx-accent);padding:10px 7px 5px;}
+ html[data-nexus-web=messenger] .telegram-settings-index .phone-setting-row{min-height:56px!important;gap:13px!important;padding:7px 6px!important;border:0!important;}
+ .telegram-settings-index .phone-setting-row>svg{padding:6px;width:19px;height:19px;border-radius:11px;}
+ .telegram-settings-index .phone-setting-row>span strong{font-size:16px!important;font-weight:400!important;}
+ .telegram-settings-index .phone-setting-row>span small{font-size:13px!important;}
+ .telegram-settings-index .phone-setting-row>svg:last-child:not(:first-child){display:none;}
+ .telegram-settings-version{display:block;margin:12px auto 24px;color:var(--nx-muted);font-size:13px;background:none;border:0;}
+}
+@media(max-width:1023px),(pointer:coarse) and (max-width:1366px){
+ html[data-nexus-web=messenger] .pcm-page>header{grid-template-columns:46px minmax(0,1fr) 44px 44px!important;gap:5px!important;}
+ html[data-nexus-web=messenger] .pcm-page>header>div{min-width:0;text-align:center;}
+ html[data-nexus-web=messenger] .pcm-page>header>input{grid-column:2/-1;grid-row:1;}
+ html[data-nexus-web=messenger] .pcm-page>header:has(>input)>button:not(:first-child){display:none!important;}
+ html[data-nexus-web=messenger] .pcm-page>main{padding-inline:12px!important;}
+ html[data-nexus-web=messenger] .pcm-page .pcm-shortcuts{background:var(--nx-field)!important;border-radius:18px!important;margin:4px 0 12px!important;padding:3px 8px!important;}
+ html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row{border:0!important;}
+ html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row>button{min-height:51px!important;gap:16px!important;font-size:17px!important;}
+ .telegram-contact-card{background:var(--nx-field);border-radius:18px;overflow:hidden;padding:9px 7px 4px;}
+ html[data-nexus-web=messenger] .pcm-page .telegram-contact-card h3{font-size:15px!important;color:var(--nx-accent)!important;font-weight:500!important;padding:11px 12px!important;}
+ html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person{height:58px!important;min-height:58px!important;border:0!important;padding:7px 8px!important;gap:14px!important;background:transparent!important;}
+ html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person img{width:46px!important;height:46px!important;min-width:46px!important;border-radius:50%!important;}
+ html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person strong{font-size:16px!important;font-weight:500!important;}
+ html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person small{font-size:14px!important;line-height:1.2;}
+}

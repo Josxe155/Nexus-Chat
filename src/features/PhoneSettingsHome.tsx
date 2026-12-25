@@ -1,20 +1,32 @@
-import {Accessibility, Bell, CalendarDays, ChevronDown, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
+import {Bell, BatteryLow, CircleHelp, Gift, Globe, HardDrive, Laptop, Lightbulb, List, Lock, MessageCircle, MessageSquare, Shield, Star, Store, UserRound} from 'lucide-react';
+import {version} from '../webVersion.json';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
-const sections = [
-  ['account', 'Cuenta', 'Notificaciones de seguridad e información de la cuenta', KeyRound],
-  ['chats', 'Ajustes de chats', 'Fondo, historial y preferencias', MessageSquare],
-  ['privacy', 'Privacidad y seguridad', 'Cuentas bloqueadas, mensajes temporales', Lock],
-  ['lists', 'Carpetas de chats', 'Administrar personas y grupos', List],
-  ['appAppearance', 'Apariencia', 'Estilo del chat, ícono de la aplicación, estilo de la aplicación', Palette],
-  ['events', 'Eventos', 'Visualizar eventos de tus chats', CalendarDays],
-  ['notifications', 'Notificaciones y sonidos', 'Tonos de mensajes, grupos y llamadas', Bell],
-  ['storage', 'Datos y almacenamiento', 'Uso de red, descarga automática', HardDrive],
-  ['accessibility', 'Accesibilidad', 'Aumentar contraste, animación', Accessibility],
-  ['help', 'Ayuda y comentarios', 'Centro de ayuda, comentarios, política de privacidad', HelpCircle],
-  ['invite', 'Invitar amigos', '', UserPlus],
-  ['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info],
+const groups = [
+  {title:'',items:[
+    ['account','Cuenta','Número, nombre de usuario, biografía',UserRound],
+    ['chats','Ajustes de chats','Fondo, modo nocturno, animaciones',MessageSquare],
+    ['privacy','Privacidad y seguridad','Últ. vez, privacidad, llaves de acceso',Lock],
+    ['notifications','Notificaciones','Sonidos, llamadas, distintivos',Bell],
+    ['storage','Datos y almacenamiento','Ajustes de descarga de multimedia',HardDrive],
+    ['lists','Carpetas de chats','Ordena los chats en carpetas',List],
+    ['devices','Dispositivos','Gestiona este dispositivo',Laptop],
+    ['energy','Ahorro de energía','Reduce las animaciones y el uso de datos',BatteryLow],
+    ['language','Idioma','Español',Globe],
+  ]},
+  {title:'',items:[
+    ['freeFeatures','Funciones gratuitas de Nexus','',Star],
+    ['nexusStars','Estrellas de Nexus','',Star],
+    ['nexusBusiness','Nexus Business','',Store],
+    ['nexusGift','Enviar un regalo','',Gift],
+  ]},
+  {title:'Ayuda',items:[
+    ['helpFeedback','Hacer una pregunta','',MessageCircle],
+    ['helpCenter','Preguntas frecuentes','',CircleHelp],
+    ['nexusFunctions','Funciones de Nexus','',Lightbulb],
+    ['helpPolicy','Política de privacidad','',Shield],
+  ]},
 ] as const;
 
 function searchKey(value: string) {
@@ -26,7 +38,7 @@ export default function PhoneSettingsHome({user, photo, number, search, go}: {
 }) {
 
   const terms = searchKey(search?.trim() || '').split(/\s+/);
-  const results = sections.filter(([,label, detail]) => terms.every(term => searchKey(label+' '+detail).includes(term)));
+  const results = groups.map(group=>({...group,items:group.items.filter(([,label,detail])=>terms.every(term=>searchKey(label+' '+detail).includes(term)))})).filter(group=>group.items.length);
   return <>
     {search===undefined&&<div className="phone-settings-identity">
 
@@ -36,9 +48,11 @@ export default function PhoneSettingsHome({user, photo, number, search, go}: {
         <small>{[number,user.username?'@'+user.username:''].filter(Boolean).join(' · ')}</small>
       </button>
     </div>}
-    <div className="phone-settings-index telegram-settings-index">
-      {results.map(([id, label, detail, Icon])=><SettingsRow key={id} label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>)}
-      {!results.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
-    </div>
+    {results.map((group,index)=><section key={index} className="phone-settings-index telegram-settings-index" aria-label={group.title||undefined}>
+      {group.title&&<h3>{group.title}</h3>}
+      {group.items.map(([id,label,detail,Icon])=><SettingsRow key={id} label={label} detail={detail||undefined} icon={Icon} onClick={()=>go(id)}/>)}
+    </section>)}
+    {!results.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
+    {search===undefined&&<button className="telegram-settings-version" onClick={()=>go('aboutWeb')}>Nexus Chat · versión {version}</button>}
   </>;
 }

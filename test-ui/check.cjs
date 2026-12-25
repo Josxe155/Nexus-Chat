@@ -8,6 +8,8 @@ const {chromium}=require('playwright-core');
   try {
   await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme='+theme,{waitUntil:'domcontentloaded'});
   await page.getByText('María Demo',{exact:true}).first().waitFor({timeout:30000});
+  await page.evaluate(()=>document.fonts.ready);
+  if(!await page.evaluate(()=>document.fonts.check('600 22px Nexus Roboto')))throw Error('Roboto not loaded');
   await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-chats.png'});
   if(isMobile){
     const nav=page.getByRole('navigation',{name:'Navegación principal'});
@@ -28,7 +30,7 @@ const {chromium}=require('playwright-core');
     if(await duration.inputValue()!=='31536000000')throw Error('one year unavailable');
     await page.getByRole('dialog',{name:'Nuevo grupo',exact:true}).getByRole('button',{name:'Volver',exact:true}).click();
     await page.getByRole('button',{name:'Abrir menú principal',exact:true}).click();
-    if(await page.getByRole('menuitem',{name:'Historias y canales',exact:true}).count()!==1)throw Error('stories and channels menu duplicated or missing');
+    const labels=await page.getByRole('menu').getByRole('menuitem').allTextContents();if(labels.length!==5||!['Contactos','Llamadas','Nuevo grupo','Mensajes guardados'].every(label=>labels.some(value=>value.trim()===label)))throw Error('incorrect mobile menu: '+JSON.stringify(labels));
     if(await page.getByRole('menuitem',{name:theme==='dark'?'Modo diurno':'Modo nocturno',exact:true}).count()!==1)throw Error('missing theme option');
     await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-menu.png'});
     await page.getByRole('menuitem',{name:'Llamadas'}).click();
@@ -54,6 +56,7 @@ const {chromium}=require('playwright-core');
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
     await nav.getByRole('button',{name:'Ajustes',exact:true}).click();
     await page.getByRole('region',{name:'Configuración de Nexus Chat'}).waitFor();
+    if(viewport.width<600){const settings=page.getByRole('region',{name:'Configuración de Nexus Chat'});await settings.getByRole('button',{name:'Código QR',exact:true}).waitFor();await settings.getByRole('button',{name:'Buscar en ajustes',exact:true}).waitFor();if(await settings.getByRole('button',{name:'Editar perfil',exact:true}).count())throw Error('duplicate profile editor');await settings.getByRole('button',{name:'Opciones de ajustes'}).click();await settings.getByRole('menuitem',{name:'Cerrar sesión'}).waitFor();await settings.getByRole('button',{name:'Cerrar opciones de ajustes'}).click();for(const label of ['Cuenta','Ajustes de chats','Privacidad y seguridad','Notificaciones','Datos y almacenamiento','Carpetas de chats','Dispositivos','Ahorro de energía','Idioma','Hacer una pregunta','Preguntas frecuentes','Funciones de Nexus','Política de privacidad'])await settings.getByRole('button',{name:new RegExp('^'+label)}).first().waitFor();await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-settings.png'});}
     await nav.getByRole('button',{name:'Perfil',exact:true}).click();
     if(viewport.width<600){await page.getByRole('button',{name:'Opciones del perfil',exact:true}).click();await page.getByRole('menuitem',{name:'Cambiar color del perfil',exact:true}).click();await page.getByRole('dialog',{name:'Color del perfil',exact:true}).waitFor();await page.getByRole('button',{name:'Listo',exact:true}).click();}
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
@@ -76,6 +79,13 @@ const {chromium}=require('playwright-core');
     const sample=page.getByRole('button',{name:'Enviar Gato sorprendido',exact:true});
     await sample.waitFor();await sample.locator('img').evaluate(async element=>{await element.decode();if(!element.naturalWidth)throw Error('local sticker not decoded');});
     await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-stickers.png'});
+  }
+  if(name==='mobile'){
+    await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme=dark&empty=1',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:/Chats archivados/}).first().waitFor();
+    await page.getByText('Tus contactos en Nexus Chat',{exact:true}).waitFor();
+    if(await page.getByText('No hay chats en este filtro',{exact:true}).count()||await page.getByText(/Busca a alguien que ya use Nexus/).count())throw Error('legacy empty inbox prompt retained');
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-mobile-archived-contacts.png'});
   }
   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
   if(dimensions.scroll>dimensions.viewport+2)throw Error('horizontal overflow '+JSON.stringify(dimensions));

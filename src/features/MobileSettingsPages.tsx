@@ -96,6 +96,8 @@ export default function MobileSettingsPages(p:Props){
  case 'chats':content=
   <div className="phone-chat-settings">
     {group('Ajustes de chat',<>
+      <Row label="Apariencia" detail="Fondo, color, modo nocturno" icon={Palette} onClick={()=>go('appAppearance')}/>
+      <Row label="Animaciones" detail="Mensajes, emojis, stickers y GIF" onClick={()=>go('animation')}/>
       <Switch label="Enter (↵) para enviar" detail="La tecla Enter (↵) envía tu mensaje." value={preferences.chat.enterSend} onChange={enterSend=>chatPreference({enterSend})}/>
       <Row label="Tamaño de fuente" detail={{small:'Pequeño',medium:'Mediano',large:'Grande'}[experience.font]}
         onClick={()=>radio('Tamaño de fuente',options([['small','Pequeño'],['medium','Mediano'],['large','Grande']]),experience.font,value=>saveExperience({font:value as typeof experience.font}))}/>
