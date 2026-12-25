@@ -8,8 +8,8 @@ const {chromium}=require('playwright-core');
   try {
   await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme='+theme,{waitUntil:'domcontentloaded'});
   await page.getByText('María Demo',{exact:true}).first().waitFor({timeout:30000});
-  await page.evaluate(()=>document.fonts.ready);
-  if(!await page.evaluate(()=>document.fonts.check('600 22px Nexus Roboto')))throw Error('Roboto not loaded');
+  const loaded=await page.evaluate(async()=>{const fonts=await document.fonts.load('600 22px "Nexus Roboto"','Nexus Chat');return fonts.length>0&&fonts.every(font=>font.status==='loaded');});
+  if(!loaded)throw Error('Roboto font file not loaded');
   await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-chats.png'});
   if(isMobile){
     const nav=page.getByRole('navigation',{name:'Navegación principal'});
@@ -39,6 +39,7 @@ const {chromium}=require('playwright-core');
     await page.getByRole('button',{name:'Volver a chats',exact:true}).first().click();
     await nav.getByRole('button',{name:'Contactos',exact:true}).click();
     await page.getByRole('region',{name:'Contactos'}).waitFor();
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-contacts.png'});
     await page.getByRole('button',{name:'Ordenar por nombre',exact:true}).click();
     await page.getByText('Ordenado por nombre',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Ordenar por última vez',exact:true}).click();
@@ -56,8 +57,9 @@ const {chromium}=require('playwright-core');
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
     await nav.getByRole('button',{name:'Ajustes',exact:true}).click();
     await page.getByRole('region',{name:'Configuración de Nexus Chat'}).waitFor();
-    if(viewport.width<600){const settings=page.getByRole('region',{name:'Configuración de Nexus Chat'});await settings.getByRole('button',{name:'Código QR',exact:true}).waitFor();await settings.getByRole('button',{name:'Buscar en ajustes',exact:true}).waitFor();if(await settings.getByRole('button',{name:'Editar perfil',exact:true}).count())throw Error('duplicate profile editor');await settings.getByRole('button',{name:'Opciones de ajustes'}).click();await settings.getByRole('menuitem',{name:'Cerrar sesión'}).waitFor();await settings.getByRole('button',{name:'Cerrar opciones de ajustes'}).click();for(const label of ['Cuenta','Ajustes de chats','Privacidad y seguridad','Notificaciones','Datos y almacenamiento','Carpetas de chats','Dispositivos','Ahorro de energía','Idioma','Hacer una pregunta','Preguntas frecuentes','Funciones de Nexus','Política de privacidad'])await settings.getByRole('button',{name:new RegExp('^'+label)}).first().waitFor();await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-settings.png'});}
+    if(viewport.width<600){const settings=page.getByRole('region',{name:'Configuración de Nexus Chat'});await settings.getByRole('button',{name:'Código QR',exact:true}).waitFor();await settings.getByRole('button',{name:'Buscar en ajustes',exact:true}).waitFor();if(await settings.getByRole('button',{name:'Editar perfil',exact:true}).count())throw Error('duplicate profile editor');await settings.getByRole('button',{name:'Opciones de ajustes'}).click();await settings.getByRole('menuitem',{name:'Cerrar sesión'}).waitFor();await settings.getByRole('button',{name:'Cerrar opciones de ajustes'}).click();for(const label of ['Cuenta','Ajustes de chats','Privacidad y seguridad','Notificaciones','Datos y almacenamiento','Carpetas de chats','Dispositivos','Ahorro de energía','Idioma','Hacer una pregunta','Preguntas frecuentes','Funciones de Nexus','Política de privacidad'])await settings.getByRole('button',{name:new RegExp('^'+label)}).first().waitFor();await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-settings.png'});await settings.getByRole('button',{name:'Preguntas frecuentes',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-settings-help.png'});}
     await nav.getByRole('button',{name:'Perfil',exact:true}).click();
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-profile.png'});
     if(viewport.width<600){await page.getByRole('button',{name:'Opciones del perfil',exact:true}).click();await page.getByRole('menuitem',{name:'Cambiar color del perfil',exact:true}).click();await page.getByRole('dialog',{name:'Color del perfil',exact:true}).waitFor();await page.getByRole('button',{name:'Listo',exact:true}).click();}
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
   }else{

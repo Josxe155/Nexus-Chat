@@ -406,3 +406,25 @@ html[data-nexus-web=messenger][data-nexus-surface=workspace] :is(button,input,te
  html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person strong{font-size:16px!important;font-weight:500!important;}
  html[data-nexus-web=messenger] .pcm-page .telegram-contact-card .pcm-person small{font-size:14px!important;line-height:1.2;}
 }
+@media(max-width:1023px),(pointer:coarse) and (max-width:1366px){
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings .phone-settings-identity-profile>img{width:92px!important;height:92px!important;}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-tabbar small,
+ html[data-nexus-web=messenger] .telegram-contacts-root>.telegram-tabbar small{font-size:12px!important;font-weight:600!important;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(1)>svg{background:#2196e3;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(2)>svg{background:#ed9d23;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(3)>svg{background:#43c652;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(4)>svg{background:#ed5365;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(5)>svg{background:#5a78eb;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(6)>svg{background:#1ca8e1;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(7)>svg{background:#25b7bf;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(8)>svg{background:#e78b34;}
+ .telegram-settings-index:first-of-type .phone-setting-row:nth-child(9)>svg{background:#aa59df;}
+ .telegram-settings-index:nth-of-type(2) .phone-setting-row:nth-child(1)>svg{background:#9670f4;}
+ .telegram-settings-index:nth-of-type(2) .phone-setting-row:nth-child(2)>svg{background:#ed9d23;}
+ .telegram-settings-index:nth-of-type(2) .phone-setting-row:nth-child(3)>svg{background:#ed5365;}
+ .telegram-settings-index:nth-of-type(2) .phone-setting-row:nth-child(4)>svg{background:#e78b34;}
+ .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(1)>svg{background:#ed9d23;}
+ .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(2)>svg{background:#2196e3;}
+ .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(3)>svg{background:#aa59df;}
+ .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(4)>svg{background:#43c652;}
+}
