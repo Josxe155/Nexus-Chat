@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, MoreVertical, Share2} from 'lucide-react';
+import {ArrowLeft, MoreVertical, Share2, Download} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {contactCodeURL, resolveContactCode, updateContactCode, validContactCode, watchContactCode} from './contactCode';
 import PhoneContactScanner from './PhoneContactScanner';
@@ -15,7 +15,7 @@ async function makeShareCard(qr: string, name: string) {
   canvas.height = 680;
   const ctx = canvas.getContext('2d');
   if (!ctx) return qr;
-  ctx.fillStyle = '#148647';
+  ctx.fillStyle = '#218bcf';
   ctx.fillRect(0, 0, 480, 680);
   ctx.fillStyle = '#fff';
   ctx.fillRect(46, 119, 388, 414);
@@ -171,7 +171,6 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       <button type="button" aria-label="Volver del código QR" onClick={onBack}><ArrowLeft/></button>
       <h2>Código QR</h2>
       {!scan&&<div className="phone-settings-actions" ref={menuRef}>
-        <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><Share2 size={21}/></button>
         <button type="button" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={22}/></button>
         {menu&&<div className="phone-qr-menu">
           <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}>Restablecer código QR</button>
@@ -185,11 +184,9 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     <div className="settings-scroll">
       {scan?<PhoneContactScanner paused={!!target} onCode={setTarget}/>:<div className="phone-qr-content">
         <div className="phone-qr-card">
-          <img className="phone-qr-avatar" src={photo} alt=""/>
-          <strong>{user.nombre}</strong>
-          <small>Contacto de Nexus Chat</small>
           {qr?<img className="phone-qr-image" src={qr} alt="Mi código QR de Nexus Chat"/>:<p role="status">{busy?'Preparando código QR…':'Código no disponible'}</p>}
-        </div>
+          <strong>{user.username?'@'+user.username:user.nombre}</strong><small>Contacto de Nexus Chat</small>
+        </div><div className="telegram-qr-actions"><button disabled={!shareCard||busy} onClick={()=>void share()}><Share2/> Compartir</button><button disabled={!shareCard||busy} onClick={()=>{if(!shareCard)return;const a=document.createElement('a');a.href=shareCard;a.download='contacto-nexus.png';a.click();}}><Download/> Descargar</button></div>
         <p>Comparte este código con las personas que quieras que puedan abrir un chat contigo en Nexus.</p>
         {message&&<p role="status">{message}</p>}
         {!token&&!busy&&<button type="button" className="phone-settings-text-action" onClick={()=>void load()}>Reintentar</button>}

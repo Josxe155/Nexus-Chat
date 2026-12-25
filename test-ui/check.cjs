@@ -28,10 +28,22 @@ const {chromium}=require('playwright-core');
     await page.getByRole('button',{name:'Volver a chats',exact:true}).first().click();
     await nav.getByRole('button',{name:'Contactos',exact:true}).click();
     await page.getByRole('region',{name:'Contactos'}).waitFor();
+    await page.getByRole('button',{name:'Ordenar por nombre',exact:true}).click();
+    await page.getByText('Ordenado por nombre',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Ordenar por última vez',exact:true}).click();
+    await page.getByRole('button',{name:'Añadir contacto',exact:true}).click();
+    await page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).waitFor();
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-contact-form.png'});
+    const close=page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).getByRole('button',{name:/Volver|Cerrar nuevo contacto/});await close.first().click();
+    await page.getByRole('button',{name:'Invitar amigos',exact:true}).click();
+    await page.getByRole('region',{name:'Invitar amigos',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Compartir Nexus Chat',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Volver',exact:true}).first().click();
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
     await nav.getByRole('button',{name:'Ajustes',exact:true}).click();
     await page.getByRole('region',{name:'Configuración de Nexus Chat'}).waitFor();
     await nav.getByRole('button',{name:'Perfil',exact:true}).click();
+    if(viewport.width<600){await page.getByRole('button',{name:'Opciones del perfil',exact:true}).click();await page.getByRole('menuitem',{name:'Cambiar color del perfil',exact:true}).click();await page.getByRole('dialog',{name:'Color del perfil',exact:true}).waitFor();await page.getByRole('button',{name:'Listo',exact:true}).click();}
     await nav.getByRole('button',{name:'Chats',exact:true}).click();
   }else{
     await page.getByRole('navigation',{name:'Secciones de Nexus'}).getByRole('button',{name:'Grupos',exact:true}).click();

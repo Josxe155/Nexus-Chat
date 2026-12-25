@@ -1,8 +1,10 @@
 import {useState} from 'react';
-import {AtSign, Camera, Images, Info, Phone, Trash2, User, Settings, Pencil, QrCode} from 'lucide-react';
+import {AtSign, Camera, Images, Info, Phone, Trash2, User, Settings, Pencil, QrCode, MoreVertical, Palette, Link2} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsDialog, SettingsRow} from './MobileSettingsControls';
 import {usernameAvailableAt} from './profileIdentity';
+import {contactCodeURL,updateContactCode} from './contactCode';
+import {readBrowserValue,writeBrowserValue} from './browserStorage';
 import {copyText} from './copyText';
 
 type EditField = 'name' | 'username';
@@ -11,6 +13,10 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   user: UserProfile; photo: string; bio: string; number: string; busy: boolean; error: string; go: (next: string) => void;
   onIdentity: (field: EditField, value: string) => Promise<boolean>;
 }) {
+  const colorKey='nexus-profile-color:'+user.uid;
+  const colors=['#218bcf','#8965cf','#2e987a','#e28142','#d05b88'];
+  const [profileColor,setProfileColor]=useState(()=>colors.includes(readBrowserValue(colorKey)||'')?readBrowserValue(colorKey)!:colors[0]);
+  const [menu,setMenu]=useState(false),[colorPicker,setColorPicker]=useState(false),[linkFeedback,setLinkFeedback]=useState('');
   const [field, setField] = useState<EditField>();
   const [draft, setDraft] = useState('');
   const [numberOpen, setNumberOpen] = useState(false);
@@ -18,13 +24,17 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   const available = usernameAvailableAt(user.usernameChangedAt);
   const locked = available > Date.now();
   const edit = (next: EditField) => {setDraft(next==='name'?user.nombre:user.username);setField(next);};
-  return <div className="phone-profile-page">
+  return <div className="phone-profile-page telegram-profile-page" style={{'--profile-color':profileColor} as React.CSSProperties}>
+    <div className="telegram-profile-menu-row"><button aria-label="Código QR" onClick={()=>go('contactQr')}><QrCode/></button><button aria-label="Opciones del perfil" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical/></button></div>
+    {menu&&<div className="telegram-profile-menu" role="menu"><button role="menuitem" onClick={()=>{setMenu(false);setColorPicker(true);}}><Palette/>Cambiar color del perfil</button><button role="menuitem" onClick={()=>{setMenu(false);edit('username');}}><AtSign/>Cambiar nombre de usuario</button><button role="menuitem" onClick={async()=>{setMenu(false);try{const token=await updateContactCode(user.uid);await copyText(contactCodeURL(token));setLinkFeedback('Enlace copiado.');}catch{setLinkFeedback('No se pudo copiar el enlace.');}}}><Link2/>Copiar enlace al perfil</button></div>}
+    {colorPicker&&<SettingsDialog title="Color del perfil" onClose={()=>setColorPicker(false)} actions={<button onClick={()=>setColorPicker(false)}>Listo</button>}><p>Personaliza este perfil en este dispositivo, gratis.</p><div className="telegram-profile-colors">{colors.map(color=><button key={color} style={{background:color}} aria-label={'Color '+color} aria-pressed={profileColor===color} onClick={()=>{setProfileColor(color);writeBrowserValue(colorKey,color);}}/>)}</div></SettingsDialog>}
+    {linkFeedback&&<p role="status">{linkFeedback}</p>}
     <div className="phone-profile-photo">
       <button type="button" className="phone-profile-image-button" aria-label="Ver foto del perfil" onClick={()=>go('profilePhoto')}><img src={photo} alt="Foto del perfil"/></button>
       <button type="button" className="phone-profile-camera" aria-label="Cambiar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Camera size={22}/></button>
     </div>
     <h2 className="telegram-profile-name">{user.nombre}</h2>
-    <div className="telegram-profile-actions"><button onClick={()=>go('profilePhotoEdit')}><Camera/>Establecer foto</button><button onClick={()=>edit('name')}><Pencil/>Editar info.</button><button onClick={()=>go('contactQr')}><QrCode/>Código QR</button></div>
+    <div className="telegram-profile-actions"><button onClick={()=>go('profilePhotoEdit')}><Camera/>Establecer foto</button><button onClick={()=>edit('name')}><Pencil/>Editar info.</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:{screen:'settings'}}))}><Settings/>Ajustes</button></div>
     <div className="telegram-profile-fields"><SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} onClick={()=>{setNumberOpen(true);setCopied(false);}}/>
     <SettingsRow label="Nombre" detail={user.nombre} icon={User} onClick={()=>edit('name')}/>
     <SettingsRow label="Info." detail={bio||'Completar sección Info.'} icon={Info} onClick={()=>go('info')}/>
