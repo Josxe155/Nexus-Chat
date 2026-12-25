@@ -1,20 +1,29 @@
 const {chromium}=require('playwright-core');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
- for(const [name,viewport,isMobile] of [['mobile',{width:390,height:844},true],['desktop',{width:1366,height:900},false]]){
-  const context=await browser.newContext({viewport,isMobile,hasTouch:isMobile,userAgent:isMobile?'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/132.0.0.0 Mobile Safari/537.36':undefined});
+ for(const [name,viewport,isMobile,theme] of [['android-small',{width:360,height:780},true,'light'],['mobile',{width:390,height:844},true,'dark'],['iphone',{width:430,height:932},true,'light'],['tablet',{width:820,height:1180},true,'dark'],['desktop',{width:1366,height:900},false,'light']]){
+  const context=await browser.newContext({viewport,isMobile,hasTouch:isMobile,reducedMotion:'reduce',userAgent:name==='iphone'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1':name==='tablet'?'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1':isMobile?'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/132.0.0.0 Mobile Safari/537.36':undefined});
   await context.route('**/*',r=>{const u=new URL(r.request().url());return u.hostname==='127.0.0.1'||u.protocol==='data:'||u.protocol==='blob:'?r.continue():r.abort()});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   try {
-  await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme=light',{waitUntil:'domcontentloaded'});
+  await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme='+theme,{waitUntil:'domcontentloaded'});
   await page.getByText('María Demo',{exact:true}).first().waitFor({timeout:30000});
-  await page.screenshot({path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-chats.png'});
+  await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-chats.png'});
   if(isMobile){
     const nav=page.getByRole('navigation',{name:'Navegación principal'});
+    if(await nav.count()!==1)throw Error('duplicate mobile navigation');
+    if(await page.getByRole('textbox',{name:'Buscar chats',exact:true}).count()!==1)throw Error('mobile search not unique');
+    if(await page.getByRole('button',{name:'Buscar conversaciones',exact:true}).count())throw Error('duplicate search in header');
+    await page.getByRole('button',{name:'Nueva conversación',exact:true}).click();
+    await page.getByRole('region',{name:'Nuevo mensaje',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Volver',exact:true}).first().click();
     for(const label of ['Chats','Contactos','Ajustes','Perfil'])await nav.getByRole('button',{name:label,exact:true}).waitFor();
     await page.getByRole('button',{name:'Abrir menú principal',exact:true}).click();
+    if(await page.getByRole('menuitem',{name:'Historias y canales',exact:true}).count()!==1)throw Error('stories and channels menu duplicated or missing');
+    if(await page.getByRole('menuitem',{name:theme==='dark'?'Modo diurno':'Modo nocturno',exact:true}).count()!==1)throw Error('missing theme option');
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-menu.png'});
     await page.getByRole('menuitem',{name:'Llamadas'}).click();
-    await page.screenshot({path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-mobile-calls.png'});
+    await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-calls.png'});
     await page.getByRole('button',{name:'Volver a chats',exact:true}).first().waitFor();
     await page.getByRole('button',{name:'Volver a chats',exact:true}).first().click();
     await nav.getByRole('button',{name:'Contactos',exact:true}).click();
@@ -34,12 +43,12 @@ const {chromium}=require('playwright-core');
   }
   await page.getByText('María Demo',{exact:true}).first().click(); 
   await page.getByText('¡Hola! Esta es una conversación de prueba.',{exact:true}).waitFor();
-  await page.screenshot({path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-conversation.png'});
+  await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-conversation.png'});
   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
   if(dimensions.scroll>dimensions.viewport+2)throw Error('horizontal overflow '+JSON.stringify(dimensions));
   console.log(name,'navigation, chat and layout passed; page errors:',JSON.stringify(errors));
   if(errors.length)throw Error(errors.join(';'));
-  }catch(error){console.error('UI state:',await page.locator('body').innerText().catch(()=>''));console.error('Page errors:',errors);await page.screenshot({path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-failure.png'}).catch(()=>{});throw error;}
+  }catch(error){console.error('UI state:',await page.locator('body').innerText().catch(()=>''));console.error('Page errors:',errors);await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-failure.png'}).catch(()=>{});throw error;}
   await context.close();
  }
  await browser.close();

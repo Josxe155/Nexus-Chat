@@ -1,14 +1,12 @@
-import {useState} from 'react';
-import {nextProfileQuestion} from './profileQuestions';
 import {Accessibility, Bell, CalendarDays, ChevronDown, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
 const sections = [
   ['account', 'Cuenta', 'Notificaciones de seguridad e información de la cuenta', KeyRound],
+  ['chats', 'Ajustes de chats', 'Fondo, historial y preferencias', MessageSquare],
   ['privacy', 'Privacidad y seguridad', 'Cuentas bloqueadas, mensajes temporales', Lock],
   ['lists', 'Carpetas de chats', 'Administrar personas y grupos', List],
-  ['chats', 'Ajustes de chats', 'Ajustes e historial de chats', MessageSquare],
   ['appAppearance', 'Apariencia', 'Estilo del chat, ícono de la aplicación, estilo de la aplicación', Palette],
   ['events', 'Eventos', 'Visualizar eventos de tus chats', CalendarDays],
   ['notifications', 'Notificaciones y sonidos', 'Tonos de mensajes, grupos y llamadas', Bell],
@@ -23,22 +21,22 @@ function searchKey(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
 }
 
-export default function PhoneSettingsHome({user, photo, bio, search, go}: {
-  user: UserProfile; photo: string; bio: string; search?: string; go: (id: string) => void;
+export default function PhoneSettingsHome({user, photo, number, search, go}: {
+  user: UserProfile; photo: string; number: string; search?: string; go: (id: string) => void;
 }) {
-  const [question]=useState(()=>nextProfileQuestion(user.uid));
+
   const terms = searchKey(search?.trim() || '').split(/\s+/);
   const results = sections.filter(([,label, detail]) => terms.every(term => searchKey(label+' '+detail).includes(term)));
   return <>
     {search===undefined&&<div className="phone-settings-identity">
-      <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}>{bio?.trim()?bio:question}</button>
+
       <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
         <img src={photo} alt=""/>
-        <strong>{user.nombre}<ChevronDown size={18} aria-hidden="true"/></strong>
-        <small>{user.username?'@'+user.username:''}</small>
+        <strong>{user.nombre}</strong>
+        <small>{[number,user.username?'@'+user.username:''].filter(Boolean).join(' · ')}</small>
       </button>
     </div>}
-    <div className="phone-settings-index">
+    <div className="phone-settings-index telegram-settings-index">
       {results.map(([id, label, detail, Icon])=><SettingsRow key={id} label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>)}
       {!results.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
     </div>
