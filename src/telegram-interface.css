@@ -460,3 +460,13 @@ html[data-nexus-web=messenger][data-nexus-surface=workspace] :is(button,input,te
 }
 html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row>button>i{border-radius:11px!important;background:#1f9cdf!important;color:white!important;width:32px!important;height:32px!important;display:grid!important;place-items:center!important;}
 html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row:nth-child(2)>button>i{background:#42bf47!important;}
+@media(max-width:599px),(pointer:coarse) and (max-height:599px){
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page="profile"] .telegram-profile-field{
+  min-height:60px!important;height:auto!important;padding:9px 5px!important;gap:4px!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page="profile"] .telegram-profile-fields{margin-bottom:10px!important;}
+ .telegram-profile-page .phone-profile-photo{margin:6px auto 10px!important;}
+ .telegram-profile-online{margin:3px 0 14px!important;}
+ .telegram-profile-posts{gap:8px;padding-bottom:12px;}
+ .telegram-profile-posts p{margin:4px 0!important;}
+}
