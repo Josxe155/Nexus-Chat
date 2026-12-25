@@ -64,7 +64,7 @@ const [active,setActive]=useState<string|null>(null),[theme,setTheme]=useState<'
 const [items,setItems]=useState(messages);
 useEffect(()=>{document.documentElement.classList.toggle('dark',theme==='dark');},[theme]);
 const noop=()=>{},asyncNoop=async()=>{};
-const sidebar=<Sidebar currentUser={currentUser} chats={chats} activeChatId={active} users={users} theme={theme} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')} onChatSelect={setActive} onCreateChat={noop} onUpdateProfile={asyncNoop} onTogglePin={noop} onToggleArchive={noop} onDeleteChat={noop} onLogout={noop}/>;
+const sidebar=<Sidebar currentUser={currentUser} chats={chats} activeChatId={active} users={users} theme={theme} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')} onChatSelect={setActive} onHome={()=>setActive(null)} onCreateChat={noop} onUpdateProfile={asyncNoop} onTogglePin={noop} onToggleArchive={noop} onDeleteChat={noop} onLogout={noop}/>;
 const selected=chats.find(c=>c.id===active);
 return <WorkspaceLayout theme={theme} showChat={!!selected} sidebar={sidebar}>{selected?<ChatWindow currentUser={currentUser} activeChat={selected} chats={chats} messages={selected.id===chats[0].id?items:[]} users={users} theme={theme} onBack={()=>setActive(null)} onSendMessage={async val=>{setItems(old=>[...old,mockMessage('m'+Date.now(),selected.id,currentUser.uid,val)]);}} onReactMessage={asyncNoop} onEditMessage={asyncNoop} onDeleteMessage={asyncNoop} onClearChatHistory={asyncNoop} setTypingStatus={noop}/>:<section className="workspace-empty"><h2>Selecciona una conversación</h2></section>}</WorkspaceLayout>
 }

@@ -1,3 +1,4 @@
+import {validDisappearingDuration} from './disappearingDurations';
 import {doc,getDoc,runTransaction,writeBatch} from 'firebase/firestore';
 import {auth,db} from '../firebase';
 import type {UserProfile} from '../types';
@@ -7,7 +8,7 @@ import {normalizePrivacy} from './privacy';
 async function existing(reference:ReturnType<typeof doc>){try{const snapshot=await getDoc(reference);return snapshot.exists()?snapshot:null;}catch(error){if((error as {code?:string}).code==='permission-denied')return null;throw error;}}
 function session(uid:string){if(auth.currentUser?.uid!==uid)throw Error('La sesión cambió. Vuelve a iniciar sesión.');}
 export async function createContactGroup(user:UserProfile,id:string,title:string,members:string[],disappearingMs:number){
- const draft=validateGroupDraft(title,members,user.uid);if(![0,86400000,604800000,7776000000].includes(disappearingMs))throw Error('Elige una duración válida.');session(user.uid);
+ const draft=validateGroupDraft(title,members,user.uid);if(!validDisappearingDuration(disappearingMs))throw Error('Elige una duración válida.');session(user.uid);
  const target=doc(db,'chats',id),validExisting=(data:Record<string,any>)=>data.kind==='group'&&data.createdBy===user.uid;
  const saved=await existing(target);session(user.uid);if(saved){if(!validExisting(saved.data()))throw Error('No se pudo recuperar el grupo.');return id;}
  try{await runTransaction(db,async tx=>{

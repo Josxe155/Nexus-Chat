@@ -98,7 +98,8 @@ service cloud.firestore {
   function groupExtras(d){return d.get('description','') is string && d.get('description','').size()<=1000 && d.get('photoURL','') is string && d.get('photoURL','').size()<=8192 && d.get('membersCanEdit',false) is bool && d.get('membersCanAdd',false) is bool && d.get('sendPolicy','everyone') in ['everyone','admins'] && d.get('groupInviteToken','') is string && d.get('groupInviteToken','').size()<=60;}
   function safeAddedTime(next,added,index){return added.size()<=index || (next.get('historyStartsAt',{}).get(added[index],0) is number && next.get('historyStartsAt',{}).get(added[index],0)>=request.time.toMillis()-60000 && next.get('historyStartsAt',{}).get(added[index],0)<=request.time.toMillis()+60000);}
   function safeAddedHistory(old,next){let added=next.participants.removeAll(old.participants);return added.size()<=10 && next.get('historyStartsAt',{}).keys().hasAll(added) && safeAddedTime(next,added,0) && safeAddedTime(next,added,1) && safeAddedTime(next,added,2) && safeAddedTime(next,added,3) && safeAddedTime(next,added,4) && safeAddedTime(next,added,5) && safeAddedTime(next,added,6) && safeAddedTime(next,added,7) && safeAddedTime(next,added,8) && safeAddedTime(next,added,9);}
-  function validDuration(d){return d.get('disappearingMs',0) in [0,86400000,604800000,7776000000];}
+  function validDisappearingMillis(value){return value is int && value>=0 && value<=31536000000 && value%86400000==0;}
+  function validDuration(d){return validDisappearingMillis(d.get('disappearingMs',0));}
   function member(chatId){let d=room(chatId);return signedIn() && !d.get('moderationRemoved',false) && (request.auth.uid in d.participants || (d.get('kind','direct')=='channel' && d.get('channelVersion',1)==2 && exists(/databases/$(database)/documents/channelFollowers/$(chatId+'~'+request.auth.uid))));}
   function admin(data){return signedIn() && request.auth.uid in data.get('admins',[]);}
   function notBlocked(data){let ids=data.participants;return data.get('kind','direct')!='direct' || ids.size()==1 || (!(ids[0] in privacy(ids[1]).get('blockedIds',[])) && !(ids[1] in privacy(ids[0]).get('blockedIds',[])));}
@@ -253,7 +254,7 @@ service cloud.firestore {
     && c.keys().hasAll(['uploadQuality','downloads','spellcheck','emojiReplacement','enterSend','defaultDurationMs'])
     && c.uploadQuality in ['standard','hd'] && validDownloadSelection(c.downloads)
     && validDownloadNetworks(c.get('networkDownloads',{})) && c.get('keepArchived',false) is bool && c.get('lessCallData',false) is bool
-    && c.spellcheck is bool && c.emojiReplacement is bool && c.enterSend is bool && c.defaultDurationMs in [0,86400000,604800000,7776000000];
+    && c.spellcheck is bool && c.emojiReplacement is bool && c.enterSend is bool && validDisappearingMillis(c.defaultDurationMs);
   }
   function validGoogleContactsPreference(d){return d.keys().hasOnly(['schema','enabled','email']) && d.keys().hasAll(['schema','enabled','email']) && d.schema==1 && d.enabled is bool && d.email is string && d.email.size()>0 && d.email.size()<=254 && request.auth.token.get('email_verified',false)==true && d.email==request.auth.token.get('email','').lower();}
   function validReportDate(d,key){let value=d.get(key,0);return value is number && value>=0 && value<=request.time.toMillis()+60000;}

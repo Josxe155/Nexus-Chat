@@ -257,7 +257,7 @@ export default function ChatWindow({
     finally{clipboardRead.current=false;}
   };
   const groupAvatar=useMediaURLs(activeChat.photoURL?[{id:activeChat.id,fileUrl:activeChat.photoURL,force:true,fileSize:1}]:[],currentUser.uid);
-  const otherUser = (activeChat.kind==='group'||activeChat.kind==='channel') ? {nombre:activeChat.title||'Espacio Nexus',uid:activeChat.id,online:false,foto:groupAvatar[activeChat.id]||activeChat.photoURL||'',bio:activeChat.description||'',username:'',estado:'',lastSeen:0,typing:false,privacy:undefined} : activeChat.participants.length===1?{...currentUser,nombre:currentUser.nombre+' (Tú)'}:users.find(u => u.uid === activeChat.participants.find(p => p !== currentUser.uid));
+  const otherUser = (activeChat.kind==='group'||activeChat.kind==='channel') ? {nombre:activeChat.title||'Espacio Nexus',uid:activeChat.id,online:false,foto:groupAvatar[activeChat.id]||activeChat.photoURL||'',bio:activeChat.description||'',username:'',estado:'',lastSeen:0,typing:false,privacy:undefined} : activeChat.participants.length===1?{...currentUser,nombre:'Mensajes guardados'}:users.find(u => u.uid === activeChat.participants.find(p => p !== currentUser.uid));
 
   useEffect(()=>{const element=messageAreaRef.current;if(!element)return;if(previousHeight.current){element.scrollTop+=element.scrollHeight-previousHeight.current;previousHeight.current=0;}else if(nearBottom||lastScrollCount.current===0)messagesEndRef.current?.scrollIntoView({behavior:lastScrollCount.current?'smooth':'instant'});lastScrollCount.current=messages.length;},[messages.length]);
 
@@ -499,7 +499,7 @@ export default function ChatWindow({
               {otherUser?.nombre || 'Contacto Nexus'}
             </h2>
             <p className={`text-[11px] truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.participants.length===1?'Envía mensajes a este mismo usuario':activeChat.kind==='group' ? `${activeChat.participants.length} miembros` : otherUser?.online ? (
+              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.participants.length===1?'Tu espacio personal':activeChat.kind==='group' ? `${activeChat.participants.length} miembros` : otherUser?.online ? (
                 (activeChat.typing?.[otherUser.uid]||0)>presenceNow ? (
                   <span className="text-indigo-400 font-medium animate-pulse">escribiendo...</span>
                 ) : 'en línea'
@@ -606,7 +606,8 @@ export default function ChatWindow({
           </div>
         )}
 
-        {messages.length===0&&(desktopWeb?<div className="h-32 flex items-center justify-center"><span className={`text-[11px] px-3 py-1.5 rounded-lg shadow-sm font-medium ${theme==='dark'?'bg-[#1a1e27] text-[#727cf5]':'bg-[#ffeec1] text-amber-900'}`}>Este puede ser el comienzo de una buena conversación.</span></div>:<ConversationStartNotice/>)}
+        {messages.length===0&&activeChat.participants.length===1&&<aside className="telegram-saved-empty"><Bookmark size={46}/><h3>Almacenamiento en la nube</h3><p>Guarda mensajes, archivos y notas para consultarlos desde tus dispositivos.</p><p>Encuéntralos con la búsqueda del chat.</p></aside>}
+        {messages.length===0&&activeChat.participants.length!==1&&(desktopWeb?<div className="h-32 flex items-center justify-center"><span className={`text-[11px] px-3 py-1.5 rounded-lg shadow-sm font-medium ${theme==='dark'?'bg-[#1a1e27] text-[#727cf5]':'bg-[#ffeec1] text-amber-900'}`}>Este puede ser el comienzo de una buena conversación.</span></div>:<ConversationStartNotice/>)}
         {!desktopWeb&&<DisappearingDurationNotice duration={activeChat.disappearingMs||0} onChange={()=>setConversationTool('temporary')}/>}
         {hasOlder&&<button className="load-older" disabled={loadingOlder} onClick={()=>{previousHeight.current=messageAreaRef.current?.scrollHeight||0;onLoadOlder?.();}}>{loadingOlder?'Cargando mensajes…':'Cargar mensajes anteriores'}</button>}
         {Object.keys(messageGroups).map(dateStr => (

@@ -11,6 +11,7 @@ export interface SidebarProps {
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onChatSelect: (chatId: string) => void;
+  onHome?: () => void;
   onCreateChat: (otherUserId: string) => void;
   onUpdateProfile: (nombre: string, bio: string, foto: string) => Promise<void>;
   onTogglePin: (chatId: string) => void;

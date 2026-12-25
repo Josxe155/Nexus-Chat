@@ -277,7 +277,7 @@ export default function App() {
         }
       };
 
-      newChatObject.disappearingMs=getPreferences(currentUser.uid).chat.defaultDurationMs;
+      newChatObject.disappearingMs=participants.length===1?0:getPreferences(currentUser.uid).chat.defaultDurationMs;
       await ensureDirectContactChat(currentUser.uid,newChatObject);
       if(auth.currentUser?.uid!==currentUser.uid)throw Error('La sesión cambió. Vuelve a iniciar sesión.');
       await restoreConversation(currentUser.uid,newChatId);
@@ -415,7 +415,7 @@ export default function App() {
   return (
     <ContactChatContext.Provider value={(uid,contactSaved=true)=>handleCreateChat(uid,contactSaved)}><PersonalContext.Provider value={personal}><RealtimeProvider user={currentUser} users={visibleUsers} knownIds={[...new Set(chats.filter(c=>c.kind!=='channel').flatMap(c=>c.participants))]}><WorkspaceLayout theme={theme} showChat={mobileView === 'chat'} sidebar={
       <Sidebar latestMessages={latestMessages} currentUser={currentUser} chats={visibleChats} activeChatId={activeChatId} users={visibleUsers} theme={theme}
-        onUserChange={setCurrentUser} onOpenHub={()=>setShowHub(true)} onToggleTheme={handleToggleTheme} onChatSelect={handleSelectChat} onCreateChat={handleCreateChat}
+        onUserChange={setCurrentUser} onOpenHub={()=>setShowHub(true)} onToggleTheme={handleToggleTheme} onChatSelect={handleSelectChat} onHome={()=>{setActiveChatId(null);setMobileView('sidebar');}} onCreateChat={handleCreateChat}
         onUpdateProfile={handleUpdateProfile} onTogglePin={handleTogglePin} onToggleArchive={handleToggleArchive}
         onDeleteChat={handleDeleteChat} onLogout={() => {disablePush().catch(()=>{});setCurrentUser(null);}}
  />
