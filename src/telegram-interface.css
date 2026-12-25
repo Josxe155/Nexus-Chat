@@ -428,3 +428,35 @@ html[data-nexus-web=messenger][data-nexus-surface=workspace] :is(button,input,te
  .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(3)>svg{background:#aa59df;}
  .telegram-settings-index:nth-of-type(3) .phone-setting-row:nth-of-type(4)>svg{background:#43c652;}
 }
+.telegram-initial-avatar{display:grid!important;place-items:center!important;width:48px;height:48px;min-width:48px;flex:none;border-radius:50%;font-size:18px;font-weight:600;color:white!important;line-height:1;letter-spacing:.025em;}
+.mobile-chat-open .chat-list-avatar>.telegram-initial-avatar{width:100%;height:100%;min-width:0;font-size:20px;}
+.telegram-suggestions .telegram-initial-avatar{width:48px;height:48px;min-width:48px;}
+.pcm-page .telegram-contact-card .telegram-initial-avatar{width:46px;height:46px;min-width:46px;}
+.telegram-calls-no-history{display:flex!important;flex-direction:column;justify-content:center;min-height:100%;position:relative;padding:0!important;}
+.telegram-calls-no-history .telegram-calls-empty{padding:22px 30px!important;gap:17px!important;}
+.telegram-calls-no-history .telegram-calls-empty h2{font-size:21px!important;font-weight:600!important;}
+.telegram-calls-no-history .telegram-calls-empty p{font-size:15px!important;line-height:1.45!important;text-align:center!important;}
+.telegram-call-illustration{height:112px;width:112px;display:grid;place-items:center;border-radius:36px;background:linear-gradient(145deg,#234d69,#172937);color:#6ccaf4;}
+.telegram-call-illustration svg{stroke:#6ccaf4;filter:drop-shadow(0 5px 8px #0c557460);}
+.telegram-calls-no-history .calls-new-fab{border-radius:50%!important;background:var(--nx-accent)!important;color:white!important;bottom:18px!important;right:18px!important;}
+.pcm-page .telegram-contact-card .pcm-person>.telegram-initial-avatar{flex:none!important;}
+@media(max-width:599px),(pointer:coarse) and (max-height:599px){
+ html[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="profile"]>.settings-heading{display:none!important;}
+ .telegram-profile-page .phone-profile-photo{padding:0;border:0;box-shadow:none;}
+ .telegram-profile-page .phone-profile-image-button img{border-radius:50%;}
+ .telegram-profile-name{margin-bottom:4px!important;}
+ .telegram-profile-online{text-align:center;color:var(--nx-muted);margin:0 0 24px;font-size:14px;}
+ .telegram-profile-actions{padding:0 12px 16px;}
+ .telegram-profile-actions button{font-size:13px!important;font-weight:600;}
+ .telegram-profile-actions svg{color:var(--nx-text)!important;}
+ .telegram-profile-fields{padding:6px 14px!important;}
+ .telegram-profile-field{display:grid;gap:6px;text-align:left;padding:12px 5px;min-height:68px;width:100%;border:0;background:none;color:var(--nx-text);}
+ .telegram-profile-field strong{font-size:17px;font-weight:400;overflow-wrap:anywhere;}
+ .telegram-profile-field small{font-size:14px;color:var(--nx-muted);}
+ .telegram-profile-posts{text-align:center;display:grid;justify-items:center;padding:5px 15px 25px;gap:14px;color:var(--nx-text);}
+ .telegram-profile-posts h3{font-size:16px;margin:0;background:var(--nx-field);border-radius:24px;padding:9px 24px;}
+ .telegram-profile-posts p{font-size:18px;font-weight:500;margin:10px 0;}
+ .telegram-profile-post-button{display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:26px;background:var(--nx-accent);color:white;font-weight:600;border:0;}
+}
+html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row>button>i{border-radius:11px!important;background:#1f9cdf!important;color:white!important;width:32px!important;height:32px!important;display:grid!important;place-items:center!important;}
+html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row:nth-child(2)>button>i{background:#42bf47!important;}
