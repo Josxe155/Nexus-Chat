@@ -42,6 +42,9 @@ const {chromium}=require('playwright-core');
     await page.getByRole('button',{name:'Ordenar por última vez',exact:true}).click();
     await page.getByRole('button',{name:'Añadir contacto',exact:true}).click();
     await page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).waitFor();
+    if(await nav.isVisible())throw Error('navigation overlays contact modal');
+    await page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).getByRole('button',{name:/Crear contacto|Guardar contacto/}).waitFor();
+    if(viewport.width<600){const field=page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).locator('input[autocomplete=given-name]');const border=await field.evaluate(element=>getComputedStyle(element).borderTopStyle);if(border==='none')throw Error('contact field has no border');}
     await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-contact-form.png'});
     const close=page.getByRole('dialog',{name:'Nuevo contacto',exact:true}).getByRole('button',{name:/Volver|Cerrar nuevo contacto/});await close.first().click();
     await page.getByRole('button',{name:'Invitar amigos',exact:true}).click();

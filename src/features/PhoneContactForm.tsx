@@ -45,5 +45,5 @@ export default function PhoneContactForm({user,onClose,contact}:{user:UserProfil
  <GoogleContactSync sync={googleSync} disabled={busy||googleSync.connecting}/>
  {error&&<p role="alert">{error}</p>}
  {invite&&<button type="button" disabled={busy||googleSync.connecting} onClick={async()=>{try{const text='Te invito a Nexus Chat: '+location.origin;if(navigator.share)await navigator.share({title:'Nexus Chat',text});else await navigator.clipboard.writeText(text);}catch(cause){if(!(cause instanceof DOMException&&cause.name==='AbortError'))setError('No se pudo compartir la invitación.');}}}>Invitar a Nexus Chat</button>}
- <button className="pcm-save-contact" disabled={busy||googleSync.connecting||googleSync.loading||!valid}>{busy?'Guardando…':phone?'Guardar':'Guardar contacto'}</button></form>{qrOpen&&open&&<ContactQrOverlay user={user} onClose={()=>setQrOpen(false)} onContact={async uid=>{await open(uid,false);setQrOpen(false);onClose();}}/>}</div>;
+ <button className="pcm-save-contact" disabled={busy||googleSync.connecting||googleSync.loading||!valid}>{busy?'Guardando…':phone?'Crear contacto':'Guardar contacto'}</button></form>{qrOpen&&open&&<ContactQrOverlay user={user} onClose={()=>setQrOpen(false)} onContact={async uid=>{await open(uid,false);setQrOpen(false);onClose();}}/>}</div>;
 }
