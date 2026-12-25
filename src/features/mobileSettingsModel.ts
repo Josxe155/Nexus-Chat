@@ -11,7 +11,7 @@ export const mobileIcons=[['Nexus',''],['Verde','#21c063'],['Azul','#58a8ff'],['
 const accentKey='nexus-mobile-accent',iconKey='nexus-mobile-icon';
 export const mobileSettingsQuery='(max-width: 599px), (pointer: coarse) and (max-height: 599px)';
 export const mobileSettingsActive=()=>matchMedia(mobileSettingsQuery).matches;
-export const readMobileAccent=()=>mobileColors.find(([,color])=>color===readBrowserValue(accentKey))?.[1]||mobileColors[0][1];
+export const readMobileAccent=()=>mobileColors.find(([,color])=>color===readBrowserValue(accentKey))?.[1]||mobileColors.find(([label])=>label==='Azul')![1];
 export const readMobileIcon=()=>mobileIcons.find(([,color])=>color===readBrowserValue(iconKey))?.[1]||'';
 export function mobileIconURL(color:string){
  if(!mobileIcons.some(([,value])=>value===color)||!color)return '/nexus-icon.svg?v=26.93.0';

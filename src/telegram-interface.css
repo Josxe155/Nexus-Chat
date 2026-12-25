@@ -199,3 +199,11 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .de
 @media(max-width:740px){.auth-shell .auth-main {display:block!important;max-width:480px!important;padding:28px 0!important;}
   .auth-shell .welcome-story {display:none!important;} .auth-shell .auth-card{padding:24px!important;min-height:0!important;}
   .auth-shell .auth-card h2{font-size:28px!important;} .auth-shell .welcome-features{margin-top:15px;}}
+/* Legacy sections hid the back affordance when WhatsApp-style bottom tabs
+   were always present. The redesigned menu routes are independent pages. */
+@media(max-width:1023px), (hover:none) and (max-width:1366px) {
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header>button[aria-label="Volver a chats"] {
+    display:inline-grid!important;place-items:center;flex:none;order:0!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header>button[aria-label="Volver a chats"]+div {flex:1;min-width:0;}
+}
