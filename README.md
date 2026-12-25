@@ -391,3 +391,7 @@ La corrección **v26.101.5** añade «Eliminar chat» al menú dentro del chat o
 ### Revisión visual móvil 26.104
 
 La navegación móvil prioriza las referencias de Telegram Android: fuente Roboto (licencia SIL OFL, en `public/fonts/Roboto-OFL.txt`), encabezado, menú de cinco entradas, contactos y ajustes ordenados. La sección Funciones de Nexus conserva accesos adicionales. Las estrellas y regalos monetarios no están implementados; no se solicita ningún pago. El panel administrativo no se modifica.
+
+### Auditoría de pantallas y menús
+
+[Auditoría de interfaz 26.105](docs/AUDITORIA-INTERFAZ-26.105.md): comparación con las referencias oficiales de Telegram, comprobación de límites en Chromium y ajustes de teclado y navegación.

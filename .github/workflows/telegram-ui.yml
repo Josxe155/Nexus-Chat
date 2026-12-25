@@ -8,7 +8,7 @@ permissions:
 jobs:
   interface:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,12 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null
+          node --import tsx scripts/viewport-fit.test.ts
           node test-ui/check.cjs
+          node test-ui/viewport-audit.cjs
+          node test-ui/dialog-audit.cjs
+          node test-ui/stress-audit.cjs
+          node test-ui/feature-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -36,3 +41,7 @@ jobs:
           path: |
             ${{ runner.temp }}/nexus-*.png
             ${{ runner.temp }}/telegram-ui-vite.log
+            ${{ runner.temp }}/nexus-viewport-audit/
+            ${{ runner.temp }}/nexus-dialog-audit/
+            ${{ runner.temp }}/nexus-stress-audit/
+            ${{ runner.temp }}/nexus-feature-audit/

@@ -90,3 +90,5 @@ import './features/permission-recovery.css';
 
 // Visual system shared by Nexus mobile and desktop.
 import './telegram-interface.css';
+
+import './viewport-fit.css';
