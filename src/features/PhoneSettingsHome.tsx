@@ -7,7 +7,7 @@ const groups = [
   {title:'',items:[
     ['account','Cuenta','Número, nombre de usuario, biografía',UserRound],
     ['chats','Ajustes de chats','Fondo, modo nocturno, animaciones',MessageSquare],
-    ['privacy','Privacidad y seguridad','Últ. vez, privacidad, llaves de acceso',Lock],
+    ['privacy','Privacidad y seguridad','Últ. vez, privacidad, seguridad',Lock],
     ['notifications','Notificaciones','Sonidos, llamadas, distintivos',Bell],
     ['storage','Datos y almacenamiento','Ajustes de descarga de multimedia',HardDrive],
     ['lists','Carpetas de chats','Ordena los chats en carpetas',List],
