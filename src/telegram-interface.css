@@ -1,0 +1,201 @@
+/* Nexus Chat: native-inspired messaging layout. No changes to transport,
+   authentication, data, privacy, or personal wallpaper/bubble selections. */
+html:root[data-nexus-surface=workspace][data-nexus-mode=dark][data-nexus-palette=blue] {
+  --nx-base:#17212b; --nx-field:#202b36; --nx-selected:#2b5278;
+  --nx-border:#273543; --nx-text:#f5f5f5; --nx-muted:#91a0af;
+  --nx-accent:#74b9f0; --nx-accent-ink:#102539; --nx-own:#2b5278;
+  --nx-incoming:#182533; --nx-scroll:#4c6173; --nx-chat-bg:#0e1621; --nx-rail:#202b36;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette=blue] {
+  --nx-base:#fff; --nx-field:#f1f3f5; --nx-selected:#e3f2fc;
+  --nx-border:#e6e9ee; --nx-text:#202b35; --nx-muted:#738393;
+  --nx-accent:#2189c6; --nx-accent-ink:#fff; --nx-own:#dff3fd;
+  --nx-incoming:#fff; --nx-scroll:#b5c3ce; --nx-chat-bg:#dce8ee; --nx-rail:#f1f4f7;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  --nx-telegram-accent:var(--nx-accent);
+  --nx-tab-height:74px;
+  --nx-mobile-accent:var(--nx-accent);
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace :is(.mobile-header,.nexus-chat-window>header) {
+  color:var(--nx-text)!important; background:var(--nx-base)!important;
+  box-shadow:none!important; border-bottom:1px solid var(--nx-border)!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace :is(.mobile-header h1,.mobile-header h1 .nexus-mobile-wordmark,.contact-title-trigger h2) {
+  color:var(--nx-text)!important; font-weight:650!important; letter-spacing:-.015em!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-search {
+  min-height:40px; height:40px!important; margin:8px 12px!important;
+  border-radius:10px!important; border:0!important; gap:9px; padding:0 13px!important;
+  background:var(--nx-field)!important; box-shadow:none!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-search input {
+  background:transparent!important; outline:0; border:0!important; font-size:15px!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-filters {
+  padding:0 10px!important; margin:0!important; border:0!important;
+  border-bottom:1px solid var(--nx-border)!important; gap:4px!important; min-height:43px;
+  display:flex!important; align-items:stretch; overflow:auto; scrollbar-width:none;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-filters button {
+  font-size:14px; font-weight:600; padding:10px 13px!important; border:0!important;
+  border-radius:0!important; background:transparent!important; color:var(--nx-muted)!important;
+  white-space:nowrap; flex-shrink:0; position:relative;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-filters button[aria-pressed=true] {color:var(--nx-accent)!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-filters button[aria-pressed=true]::after {
+  content:""; position:absolute; height:3px; border-radius:3px 3px 0 0; background:var(--nx-accent); inset:auto 10px 0;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-list {
+  padding:0!important; margin:0!important; gap:0!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-row {
+  min-height:68px!important; margin:0!important; border-radius:0!important;
+  border:0!important; background:var(--nx-base)!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-row:hover {background:var(--nx-field)!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-row.is-active {background:var(--nx-selected)!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open {
+  min-height:68px!important; padding:9px 13px!important; gap:12px!important;
+  border-bottom:1px solid var(--nx-border)!important; border-radius:0!important; color:var(--nx-text)!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open strong {font-size:15.5px!important; font-weight:650!important; color:var(--nx-text)!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open :is(small,time) {color:var(--nx-muted)!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open .chat-row-meta>b {border-radius:20px!important;background:var(--nx-accent)!important;color:var(--nx-accent-ink)!important; min-width:20px;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .archive-row {
+  min-height:54px!important; padding:9px 16px!important; gap:18px!important; background:var(--nx-base)!important; color:var(--nx-muted)!important;
+  border-bottom:1px solid var(--nx-border)!important; border-radius:0!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .archive-row strong {color:var(--nx-text)!important;font-weight:600;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .chat-history {
+  background-color:var(--nx-chat-bg,var(--nx-field))!important;
+  background-image:var(--nexus-wallpaper)!important;
+  background-size:var(--nexus-wallpaper-size,cover)!important;
+  background-repeat:var(--nexus-wallpaper-repeat,no-repeat)!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .message-bubble {
+  border:0!important; border-radius:12px 12px 12px 4px!important; background:var(--nx-incoming)!important;
+  color:var(--nx-text)!important; box-shadow:0 1px 1px #0001!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .message-bubble[data-mine=true] {
+  border-radius:12px 12px 4px 12px!important; background:var(--own-bubble,var(--nx-own))!important;
+  color:var(--own-ink,var(--nx-text))!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .message-bubble::after {display:none!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .chat-composer {
+  background:var(--nx-base)!important; border-top:1px solid var(--nx-border)!important; box-shadow:none!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace :is(.composer-row,.messenger-input-pill,.desktop-composer) {
+  background:var(--nx-field)!important; border-color:transparent!important; border-radius:15px!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace :is(.composer-row,.messenger-input-pill) textarea {background:transparent!important;}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace :is(.messenger-send,.new-chat-fab) {
+  background:var(--nx-accent)!important; color:var(--nx-accent-ink)!important;
+  border-radius:50%!important; box-shadow:0 3px 10px #0002!important; border:0!important;
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] :is(.mobile-settings,.phone-settings-mask,.phone-reference-page,.pcm-page) {
+  --ps-accent:var(--nx-accent)!important; --pcm-action:var(--nx-accent)!important; --pcm-link:var(--nx-accent)!important;
+  --ps-bg:var(--nx-base)!important; --ps-surface:var(--nx-field)!important; --pcm-bg:var(--nx-base)!important;
+  --pcm-panel:var(--nx-field)!important; --ps-text:var(--nx-text)!important; --ps-muted:var(--nx-muted)!important;
+}
+/* Desktop: toolbar, folder list and conversation panes. */
+@media(min-width:1024px) and (hover:hover), (min-width:1367px) {
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace:not(.has-desktop-panel) .workspace-sidebar {
+    width:clamp(340px,29vw,440px)!important;min-width:clamp(340px,29vw,440px)!important;max-width:clamp(340px,29vw,440px)!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-shell {
+    flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-rail {
+    width:70px!important;min-width:70px!important;background:var(--nx-rail,var(--nx-field))!important;border-right:1px solid var(--nx-border)!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace.has-desktop-panel .workspace-sidebar {width:70px!important;min-width:70px!important;max-width:70px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-rail button {width:54px!important;min-height:49px!important;border-radius:10px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-rail button[aria-current=page] {color:var(--nx-accent)!important;background:var(--nx-base)!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-shell .mobile-header {height:53px!important;min-height:53px!important;padding:6px 12px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-shell .mobile-header h1 {font-size:19px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .desktop-shell .mobile-body {padding-bottom:12px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .nexus-chat-window .chat-history {padding:18px clamp(20px,6vw,96px)!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .nexus-chat-window .message-bubble {max-width:min(76%,620px)!important;}
+}
+/* Desktop main menu, separate from Android's current overflow menu. */
+.telegram-drawer-layer {position:fixed;inset:0;z-index:2200;display:flex;isolation:isolate;}
+.telegram-drawer-scrim {position:absolute;inset:0;background:#0007;border:0;cursor:default;}
+.telegram-drawer {position:relative;display:flex;flex-direction:column;background:var(--nx-base);color:var(--nx-text);width:min(320px,86vw);height:100%;box-shadow:0 8px 30px #0005;overflow:auto;}
+.telegram-drawer>header {position:relative;padding:24px 22px 18px;background:var(--nx-selected);border-bottom:1px solid var(--nx-border);}
+.telegram-drawer-close {position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--nx-text);}
+.telegram-drawer-profile {display:flex;flex-direction:column;align-items:flex-start;gap:5px;border:0;background:none;text-align:left;color:var(--nx-text);}
+.telegram-drawer-profile img {width:60px;height:60px;object-fit:cover;border-radius:50%;margin-bottom:9px;}
+.telegram-drawer-profile strong {font-size:17px;word-break:break-word;}
+.telegram-drawer-profile small {color:var(--nx-muted);}
+.telegram-drawer>nav {padding:7px 0;display:grid;gap:1px;margin-bottom:8px;}
+.telegram-drawer>nav button {display:flex;align-items:center;gap:20px;min-height:47px;padding:10px 21px;border:0;text-align:left;color:var(--nx-text);background:none;font-size:15px;}
+.telegram-drawer>nav button:hover,.telegram-drawer>nav button:focus-visible {background:var(--nx-field);}
+.telegram-drawer>nav button svg {color:var(--nx-muted);flex:none;}
+.telegram-drawer>nav button span {flex:1;}
+.telegram-drawer>nav button b {font-size:11px;background:var(--nx-accent);color:var(--nx-accent-ink);border-radius:20px;padding:3px 7px;}
+.telegram-drawer footer {margin-top:auto;padding:12px 21px 22px;color:var(--nx-muted);font-size:13px;}
+/* Android navigation: current Telegram design, not the legacy WhatsApp-style tabs. */
+.telegram-tabbar {position:absolute;z-index:22;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:65px;display:flex;justify-content:space-around;align-items:center;background:var(--nx-base);background:color-mix(in srgb,var(--nx-base) 90%,transparent);border:1px solid var(--nx-border);border-radius:32px;box-shadow:0 3px 15px #0002;backdrop-filter:blur(18px);padding:5px 6px;gap:3px;}
+.telegram-tabbar>button {position:relative;flex:1 1 0;min-width:0;display:grid;place-items:center;gap:2px;border:0;background:none;color:var(--nx-muted);border-radius:24px;min-height:52px;cursor:pointer;}
+.telegram-tabbar>button[aria-current=page] {background:var(--nx-selected);color:var(--nx-accent);}
+.telegram-tabbar button>span {display:grid;place-items:center;position:relative;}
+.telegram-tabbar button img {width:25px;height:25px;border-radius:50%;object-fit:cover;}
+.telegram-tabbar button small {font-size:11px;font-weight:600;line-height:1.1;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.telegram-tabbar button b {position:absolute;top:-5px;left:17px;font-size:9px;color:var(--nx-accent-ink);background:var(--nx-accent);border-radius:10px;padding:2px 5px;border:1px solid var(--nx-base);}
+.telegram-tabbar button:focus-visible,.telegram-drawer button:focus-visible {outline:2px solid var(--nx-accent);outline-offset:1px;}
+.telegram-contacts-root {height:100%;width:100%;position:relative;display:flex;flex-direction:column;}
+.telegram-contacts-root>.pcm-page {position:absolute!important;inset:0!important;z-index:1!important;}
+.telegram-contacts-root>.pcm-page>main {padding-bottom:100px!important;}
+.telegram-contacts-root:not(:has(>.pcm-page))>.telegram-tabbar {display:none;}
+.telegram-contacts-root>.telegram-tabbar{z-index:156;}
+@media(max-width:1023px), (hover:none) and (max-width:1366px) {
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header {
+    min-height:58px!important;height:58px!important;padding:6px 12px!important;gap:6px!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header h1,
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell) .mobile-header h1 button {
+    font-size:21px!important; font-weight:650!important; text-align:left!important;
+  }
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell .mobile-header>button[aria-label="Buscar conversaciones"] {order:10!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell .mobile-header>button:is([aria-label="Abrir menú principal"],[aria-label="Abrir opciones de la sección"]) {order:11!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:has(>.telegram-tabbar)>.mobile-body {padding-bottom:calc(94px + env(safe-area-inset-bottom))!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-fab-stack {bottom:calc(88px + env(safe-area-inset-bottom))!important;right:18px!important;z-index:23;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .new-chat-fab {height:54px!important;width:54px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open {min-height:72px!important;gap:11px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open>img {width:53px!important;height:53px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open strong {font-size:16px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open small {font-size:14px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-chat-open time {font-size:12px!important;}
+  html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-overflow {right:8px!important;top:54px!important;max-height:min(75vh,540px)!important;border-radius:14px!important;padding:5px!important;}
+  .telegram-overflow>button {min-height:44px;gap:12px;}
+  .mobile-shell:has(.settings-center[data-page]:not([data-page=""]):not([data-page="profile"]))>.telegram-tabbar {display:none;}
+}
+@media(prefers-reduced-motion:reduce) {.telegram-tabbar,.telegram-drawer{transition:none!important;animation:none!important;}}
+.telegram-stories {padding:7px 12px 6px;min-height:0;border-bottom:1px solid var(--nx-border);background:var(--nx-base);color:var(--nx-text);}
+.telegram-stories>header {display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--nx-muted);font-weight:600;padding:2px 4px 5px;}
+.telegram-stories>header button {font-size:12px;color:var(--nx-accent);border:0;background:none;}
+.telegram-stories .inbox-status-strip {display:flex!important;overflow-x:auto;gap:12px;max-width:100%;padding:2px 2px 6px;scrollbar-width:none;}
+.telegram-stories .inbox-status-strip .status-ring {transform:scale(.82);transform-origin:center;margin:-4px;}
+.telegram-stories .inbox-status-strip :is(.status-reference-item,.status-self-item,.status-hidden-item){flex:0 0 63px;max-width:63px;min-width:0;color:var(--nx-text);font-size:11px;}
+.telegram-stories .inbox-status-strip strong {font-size:11px;overflow:hidden;max-width:63px;text-overflow:ellipsis;white-space:nowrap;display:block;}
+.telegram-stories .status-self-open {display:flex;flex-direction:column;align-items:center;}
+@media(min-width:1024px) and (hover:hover), (min-width:1367px){.telegram-stories .inbox-status-strip {gap:9px;}.telegram-stories {padding:5px 10px;}}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .desktop-rail .telegram-folder-button {display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;}
+.desktop-rail .telegram-folder-button small {max-width:52px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:10px;line-height:1.2;}
+.desktop-rail>div:first-child {overflow:auto;scrollbar-width:none;}
+/* Public access screen: keep the existing Nexus logo, auth controls and
+   verification metadata, with a simpler message-first layout. */
+.auth-shell[data-theme=dark] {--panel:#17212b;--ink:#f5f5f5;--muted:#a4b2c2;--accent:#74b9f0;--mint:#2b5278;background:#0e1621!important;}
+.auth-shell[data-theme=light] {--panel:#fff;--ink:#202b35;--muted:#738393;--accent:#2189c6;--mint:#2189c6;background:#f5faff!important;}
+.auth-shell .auth-main {max-width:1060px;margin-inline:auto;gap:clamp(32px,7vw,90px);}
+.auth-shell .welcome-story h1 {font-size:clamp(56px,7vw,98px);font-weight:650;line-height:.98;letter-spacing:-.035em;}
+.auth-shell .welcome-story h1 span {color:var(--accent);}
+.auth-shell .auth-card {border:1px solid color-mix(in srgb,var(--muted) 24%,transparent);border-radius:22px;background:var(--panel);box-shadow:0 18px 40px #0000;}
+.auth-shell .auth-card h2 {font-size:32px;line-height:1.18;font-weight:650;letter-spacing:-.025em;}
+.auth-shell .auth-card .guest-button {background:var(--mint)!important;color:#fff!important;border-radius:11px!important;}
+.auth-shell .auth-card .google-button {border-radius:11px!important;}
+.auth-shell .preview-bubble.sent {background:var(--mint)!important;color:#fff;}
+@media(max-width:740px){.auth-shell .auth-main {display:block!important;max-width:480px!important;padding:28px 0!important;}
+  .auth-shell .welcome-story {display:none!important;} .auth-shell .auth-card{padding:24px!important;min-height:0!important;}
+  .auth-shell .auth-card h2{font-size:28px!important;} .auth-shell .welcome-features{margin-top:15px;}}

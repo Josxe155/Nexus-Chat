@@ -39,6 +39,13 @@ El código de AdSense se carga en la [guía pública](https://nexus-chat-nc.web.
 
 ## ✨ El proyecto
 
+### Interfaz Nexus Chat · 26.102
+
+La nueva interfaz se inspira en la organización de Telegram sin utilizar sus servidores ni sustituir la identidad de Nexus Chat. En teléfonos, la barra de Chats, Contactos, Ajustes y Perfil acompaña una lista de conversaciones, historias, carpetas y un menú de acciones. En computadoras, la columna de carpetas, la lista de conversaciones y el panel de chat aprovechan el espacio horizontal. Llamadas, grupos, canales, historial, mensajes, archivos y preferencias siguen usando los servicios originales de Nexus Chat.
+
+Referencias oficiales de diseño: [Android 2026](https://telegram.org/blog/crafting-android-design-and-more), [carpetas y escritorio](https://telegram.org/blog/folders), [historias](https://telegram.org/blog/stories) y [Telegram Desktop](https://desktop.telegram.org/). Implementación independiente, sin incorporar el código fuente ni los iconos de Telegram.
+
+
 Nexus Chat reúne conversaciones, archivos, estados, comunidades y llamadas en una aplicación web con identidad propia. Utiliza **React + TypeScript** para la interfaz y **Firebase** para autenticación, datos y publicación.
 
 | 💬 Conversaciones | 📞 Voz y video | 🌐 En cualquier pantalla |

@@ -87,3 +87,6 @@ import './features/chat-contact-references.css';
 import './mobile-wordmark.css';
 
 import './features/permission-recovery.css';
+
+// Visual system shared by Nexus mobile and desktop.
+import './telegram-interface.css';

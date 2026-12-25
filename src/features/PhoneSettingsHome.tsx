@@ -6,13 +6,13 @@ import {SettingsRow} from './MobileSettingsControls';
 
 const sections = [
   ['account', 'Cuenta', 'Notificaciones de seguridad e información de la cuenta', KeyRound],
-  ['privacy', 'Privacidad', 'Cuentas bloqueadas, mensajes temporales', Lock],
-  ['lists', 'Listas', 'Administrar personas y grupos', List],
-  ['chats', 'Chats', 'Ajustes e historial de chats', MessageSquare],
+  ['privacy', 'Privacidad y seguridad', 'Cuentas bloqueadas, mensajes temporales', Lock],
+  ['lists', 'Carpetas de chats', 'Administrar personas y grupos', List],
+  ['chats', 'Ajustes de chats', 'Ajustes e historial de chats', MessageSquare],
   ['appAppearance', 'Apariencia', 'Estilo del chat, ícono de la aplicación, estilo de la aplicación', Palette],
   ['events', 'Eventos', 'Visualizar eventos de tus chats', CalendarDays],
-  ['notifications', 'Notificaciones', 'Tonos de mensajes, grupos y llamadas', Bell],
-  ['storage', 'Almacenamiento y datos', 'Uso de red, descarga automática', HardDrive],
+  ['notifications', 'Notificaciones y sonidos', 'Tonos de mensajes, grupos y llamadas', Bell],
+  ['storage', 'Datos y almacenamiento', 'Uso de red, descarga automática', HardDrive],
   ['accessibility', 'Accesibilidad', 'Aumentar contraste, animación', Accessibility],
   ['help', 'Ayuda y comentarios', 'Centro de ayuda, comentarios, política de privacidad', HelpCircle],
   ['invite', 'Invitar amigos', '', UserPlus],

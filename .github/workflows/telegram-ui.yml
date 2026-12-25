@@ -1,0 +1,38 @@
+name: Interfaz Nexus móvil y escritorio
+on:
+  push:
+    branches: [main, 'lab/telegram-ui-*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Compilar la aplicación
+        run: npm run lint && npm run build:hosting
+      - name: Abrir interfaz con datos ficticios en Chromium
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.57.0
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -n "$CHROME_BIN"
+          node_modules/.bin/vite --host 127.0.0.1 --port 4178 --strictPort > "$RUNNER_TEMP/telegram-ui-vite.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null
+          node test-ui/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nexus-interface-screens
+          path: |
+            ${{ runner.temp }}/nexus-*.png
+            ${{ runner.temp }}/telegram-ui-vite.log
