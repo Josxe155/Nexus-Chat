@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core');
   try {
   await page.goto('http://127.0.0.1:4178/test-ui/fixture.html?theme='+theme,{waitUntil:'domcontentloaded'});
   await page.getByText('María Demo',{exact:true}).first().waitFor({timeout:30000});
+  if(await page.getByText('Nexus Chat Oficial',{exact:true}).count()||await page.getByText('Novedades y avisos de Nexus',{exact:true}).count())throw Error('official announcements chat remains visible');
   await page.screenshot({animations:'disabled',path:(process.env.RUNNER_TEMP||'/tmp')+'/nexus-'+name+'-chats.png'});
   if(isMobile){
     const nav=page.getByRole('navigation',{name:'Navegación principal'});
