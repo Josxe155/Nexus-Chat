@@ -27,4 +27,4 @@
 
 .media-download{display:block;padding:9px 2px;font-size:12px;text-decoration:underline;text-align:left;max-width:100%;overflow-wrap:anywhere;}
 
-.image-viewer{width:min(100%,1000px);}.image-viewer>img{max-width:100%;max-height:75dvh;object-fit:contain;margin:20px auto;display:block;}.image-viewer>a{display:block;text-align:center;font-size:14px;text-decoration:underline;}
+.image-viewer{width:min(100%,1000px);}.image-viewer>img{max-width:100%;max-height:75dvh;margin:20px auto;}.image-viewer>a{display:block;text-align:center;font-size:14px;text-decoration:underline;}

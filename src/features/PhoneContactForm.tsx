@@ -2,7 +2,7 @@ import {useNexusNumber} from './profileIdentity';
 import GoogleContactSync,{useGoogleContactSync} from './GoogleContactSync';
 import ContactQrOverlay from './ContactQrOverlay';
 import {ArrowLeft,AtSign,Phone,QrCode,User} from 'lucide-react';
-import {usePhoneExpressions} from './PhoneExpressionSheet';
+import {useDesktopWeb} from './useDesktopWeb';
 import React,{useContext,useEffect,useRef,useState} from 'react';
 import {auth} from '../firebase';
 import PhoneField from './PhoneField';
@@ -17,7 +17,7 @@ export default function PhoneContactForm({user,onClose,contact}:{user:UserProfil
  const [country,setCountry]=useState(contact?'OTHER':''),[number,setNumber]=useState(contact?.phone||''),[first,setFirst]=useState(contact?.first||''),[last,setLast]=useState(contact?.last||''),[username,setUsername]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[invite,setInvite]=useState(false);
  useEffect(()=>{if(!contact&&!countryChosen.current&&identity.country)setCountry(identity.country);},[identity.country,contact]);
  const googleSync=useGoogleContactSync(user.uid,setError);
- const phone=usePhoneExpressions();const [qrOpen,setQrOpen]=useState(false);
+ const phone=!useDesktopWeb();const [qrOpen,setQrOpen]=useState(false);
  const valid=(()=>{try{prepareContactDraft({first,last,username,country,number});return true;}catch{return false;}})();
  const open=useContext(ContactChatContext),lock=useRef(false),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);

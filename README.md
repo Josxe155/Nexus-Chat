@@ -400,3 +400,6 @@ La navegación móvil prioriza las referencias de Telegram Android: fuente Robot
 
 
 [Mensajes guardados 26.107](docs/MENSAJES-GUARDADOS-26.107.md): aspecto propio, menú específico y enlace de acceso sin identificadores personales.
+
+
+[Tabletas y limpieza visual 26.108](docs/TABLETAS-Y-LIMPIEZA-26.108.md): modo dividido opcional, estilos compartidos y eliminación de reglas visuales obsoletas.

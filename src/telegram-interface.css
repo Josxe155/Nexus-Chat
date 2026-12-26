@@ -292,7 +292,7 @@ html[data-nexus-web=messenger] .pcm-page .telegram-contact-fab{position:absolute
 html[data-nexus-web=messenger] .telegram-compose-page .telegram-contact-fab{bottom:calc(16px + env(safe-area-inset-bottom));}
 html[data-nexus-web=messenger] .telegram-invite-page .telegram-share-invite{display:flex;gap:14px;align-items:center;padding:17px;border-radius:16px;width:100%;background:var(--nx-field)!important;}
 .telegram-invite-empty{display:grid;justify-items:center;text-align:center;gap:12px;margin:25vh auto 0;max-width:280px;color:var(--nx-muted);}.telegram-invite-empty svg{color:var(--nx-accent);}
-html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .feature-backdrop>.new-contact-form.pcm-new-contact{inset:auto 0 0!important;max-height:min(90dvh,720px)!important;overflow:auto!important;border-radius:25px 25px 0 0!important;background:var(--nx-base)!important;padding:14px 18px calc(16px + env(safe-area-inset-bottom))!important;max-width:600px!important;margin:0 auto!important;}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .feature-backdrop>.new-contact-form.pcm-new-contact{inset:auto 0 0!important;max-height:min(90dvh,720px)!important;border-radius:25px 25px 0 0!important;background:var(--nx-base)!important;padding:14px 18px calc(16px + env(safe-area-inset-bottom))!important;max-width:600px!important;}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .feature-backdrop>.new-contact-form.pcm-new-contact>header{background:var(--nx-base)!important;border:0!important;}
 .telegram-profile-page{position:relative;}.telegram-profile-page .phone-profile-photo{border:3px solid var(--profile-color);border-radius:50%;padding:3px;}.telegram-profile-page .phone-profile-camera{background:var(--profile-color)!important;}
 .telegram-profile-menu-row{display:flex;justify-content:space-between;padding:7px 12px;}.telegram-profile-menu-row button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--nx-field);color:var(--nx-text);border:0;}
@@ -309,7 +309,7 @@ html[data-nexus-web=messenger] .phone-qr-page .phone-qr-card{border-radius:25px!
 /* Keep the modal above app navigation, with usable fields on short phones. */
 html[data-nexus-web=messenger] .telegram-contacts-root:has(.feature-backdrop)>.telegram-tabbar{display:none!important;}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .feature-backdrop>.new-contact-form.pcm-new-contact {
- height:auto!important;min-height:0!important;max-height:calc(96dvh - env(safe-area-inset-top))!important;overflow:auto!important;z-index:400!important;
+ height:auto!important;max-height:calc(96dvh - env(safe-area-inset-top))!important;z-index:400!important;
  --nx-base:var(--tg-panel);--nx-text:inherit;--nx-muted:var(--tg-muted);background:var(--nx-field)!important;
 }
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .feature-backdrop>.new-contact-form.pcm-new-contact>header{background:var(--nx-field)!important;margin:0 0 8px!important;padding:0 4px!important;position:relative!important;min-height:46px!important;}
