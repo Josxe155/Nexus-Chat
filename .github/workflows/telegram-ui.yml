@@ -29,12 +29,14 @@ jobs:
           for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null
           node --import tsx scripts/viewport-fit.test.ts
+          node --import tsx scripts/saved-messages-shortcut.test.ts
           node test-ui/check.cjs
           node test-ui/viewport-audit.cjs
           node test-ui/dialog-audit.cjs
           node test-ui/stress-audit.cjs
           node test-ui/feature-audit.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-platform-parity" node test-ui/platform-parity.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-saved-messages" node test-ui/saved-messages-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,3 +49,4 @@ jobs:
             ${{ runner.temp }}/nexus-stress-audit/
             ${{ runner.temp }}/nexus-feature-audit/
             ${{ runner.temp }}/nexus-platform-parity/
+            ${{ runner.temp }}/nexus-saved-messages/

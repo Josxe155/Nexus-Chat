@@ -397,3 +397,6 @@ La navegación móvil prioriza las referencias de Telegram Android: fuente Robot
 [Auditoría de interfaz 26.105](docs/AUDITORIA-INTERFAZ-26.105.md): comparación con las referencias oficiales de Telegram, comprobación de límites en Chromium y ajustes de teclado y navegación.
 
 [Avance por plataforma 26.106](docs/AVANCE-INTERFAZ-26.106.md): criterios de evaluación, navegación lateral y paleta de escritorio, contactos y ajustes, comprobaciones de paridad.
+
+
+[Mensajes guardados 26.107](docs/MENSAJES-GUARDADOS-26.107.md): aspecto propio, menú específico y enlace de acceso sin identificadores personales.
