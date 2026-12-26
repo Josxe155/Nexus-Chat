@@ -45,7 +45,7 @@ for(const [name,width,height,mobile] of [['tiny',320,568,true],['keyboard',360,3
  }
  }
  await check('chat-options',async()=>{await chat();await p.getByRole('button',{name:'Opciones del chat',exact:true}).first().click()});
- await check('attachment-menu',async()=>{await chat();await p.getByRole('button',{name:'Adjuntar archivo',exact:true}).first().click();await p.getByRole('menu',{name:'Adjuntar al chat',exact:true}).waitFor()});
+ await check('attachment-menu',async()=>{await chat();await p.getByRole('button',{name:'Adjuntar archivo',exact:true}).first().click();await p.getByRole(mobile?'dialog':'menu',{name:'Adjuntar al chat',exact:true}).waitFor();if(mobile){const sheet=p.getByRole('dialog',{name:'Adjuntar al chat',exact:true});for(const label of ['Galería','Archivo','Ubicación','Artículo','Contacto'])await sheet.getByRole('tab',{name:label,exact:true}).waitFor()}});
  await check('chat-info',async()=>{await chat();await p.getByText('María Demo',{exact:true}).last().click()});
  if(mobile&&width<600){
  await check('emoji-picker',async()=>{await chat();await p.getByRole('button',{name:'Emojis',exact:true}).click()});

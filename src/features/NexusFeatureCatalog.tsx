@@ -27,23 +27,24 @@ export default function NexusFeatureCatalog({page,user,contacts,chats,go,onSelec
  if(page==='freeFeatures'||page==='nexusFunctions')content=<>
  <Hero icon={page==='freeFeatures'?Star:Lightbulb} title={page==='freeFeatures'?'Funciones gratuitas de Nexus':'Funciones de Nexus'} detail="Explora las herramientas disponibles sin contratar una suscripción."/>
  <div className="nfc-banner"><Sparkles size={24}/><span><strong>Acceso gratuito</strong><small>Sin planes de pago ni renovación.</small></span></div>
- <Rows title="Personalización y herramientas" items={[
- present('Colores y temas','Personaliza los chats y su apariencia.',Palette,'appearance'),
- present('Carpetas de chats','Organiza conversaciones y grupos.',Folder,'lists'),
- present('Transcripción de voz','Configura las transcripciones disponibles.',AudioLines,'voiceTranscripts'),
- present('Calidad multimedia','Gestiona descargas y almacenamiento.',Cloud,'storage'),
- {title:'Historias y canales',detail:'Crea y comparte publicaciones.',icon:Video,action:()=>navigate('status')},
- {title:'Comunidades',detail:'Reúne tus grupos.',icon:Users,action:()=>navigate('communities')},
- {title:'Mensajes destacados',detail:'Encuentra mensajes marcados.',icon:Bookmark,action:()=>navigate('starred')},
- {title:'Contenido multimedia',detail:'Explora los archivos de tus chats.',icon:Image,action:()=>navigate('library')},
+ <Rows title={page==='freeFeatures'?'Funciones incluidas':'Personalización y herramientas'} items={[
+ {title:'Historias',detail:'Publica fotos y contenido en tu perfil.',icon:Video,action:()=>navigate('status')},
+ present('Almacenamiento', 'Consulta el uso de tus archivos y descargas.',Cloud,'storage'),
+ present('Carpetas de chats','Organiza tus conversaciones.',Folder,'lists'),
+ present('Nexus Business','Consulta las herramientas disponibles para tu actividad.',Store,'nexusBusiness'),
+ present('Conversión de voz a texto','Configura las transcripciones disponibles.',AudioLines,'voiceTranscripts'),
+ present('Colores del nombre y perfil','Personaliza tu perfil y la apariencia de los chats.',Palette,'profile'),
  {title:'Nexus Assistant',detail:'Consulta al asistente de IA disponible.',icon:Bot,action:()=>navigate('assistant')},
- present('Privacidad y seguridad','Controla quién puede consultar tu información.',Shield,'privacy'),
- present('Accesibilidad','Ajusta contraste y movimiento.',Heart,'accessibility'),
- present('Eventos','Revisa llamadas y eventos.',CalendarClock,'events'),
- present('Invitar amigos','Comparte tu acceso a Nexus.',Link,'invite'),
- present('Ayuda','Encuentra respuestas y recursos.',MessageCircle,'helpCenter'),
+ {title:'Mensajes guardados',detail:'Guarda tus propios mensajes en tu conversación personal.',icon:Bookmark,action:()=>navigate('savedMessages')},
+ {title:'Stickers y reacciones',detail:'Usa los stickers y reacciones de Nexus en tus conversaciones.',icon:Sticker,action:()=>navigate('chats')},
  ]}/>
- {page==='nexusFunctions'&&<Rows title="Administrar chats" items={[{title:'Chats archivados',detail:'Consulta tus conversaciones archivadas.',icon:Folder,action:()=>navigate('archived')},{title:'Marcar todos como leídos',detail:'Usa la acción de organización de chats.',icon:MessageCircle,action:()=>navigate('markAll')},present('Acerca de la web','Versión y actualizaciones.',FileText,'aboutWeb'),present('Apariencia','Personalización gratuita.',Palette,'appAppearance')]}/>}{page==='nexusFunctions'&&<Rows title="Filtros de chats" items={([['Todos','all'],['No leídos','unread'],['Favoritos','favorites'],['Grupos','groups']] as const).map(([title,filter])=>({title,detail:'Ver lista filtrada',icon:Folder,action:()=>navigate({screen:'filter',filter})}))}/>}
+ {page==='nexusFunctions'&&<Rows title="Más funciones" items={[
+  {title:'Llamadas',detail:'Realiza llamadas de voz y vídeo por internet.',icon:Video,action:()=>navigate('calls')},
+  {title:'Canales y comunidades',detail:'Comparte publicaciones o reúne grupos.',icon:Users,action:()=>navigate('status')},
+  present('Privacidad y seguridad','Controla quién puede consultar tu información.',Shield,'privacy'),
+  present('Preguntas frecuentes','Consulta la guía de Nexus.',MessageCircle,'helpCenter')
+ ]}/>}
+
  <p className="nfc-note">Los coleccionables, la traducción automática de chats completos y los límites de otros servicios no forman parte de estas herramientas.</p>
  </>;
  else if(page==='nexusStars')content=affiliate?<><button className="nfc-return" onClick={()=>setAffiliate(false)}><ArrowLeft size={20}/> Estrellas de Nexus</button><Hero icon={Handshake} title="Programas de afiliados" detail="Nexus no ofrece todavía programas de afiliación ni comisiones."/><Rows items={[{title:'Sin programa de afiliados activo',detail:'No hay miniaplicaciones asociadas, ingresos ni enlaces de referidos.',icon:Shield}]}/><button className="nfc-primary" onClick={()=>setAffiliate(false)}>Volver</button></>:<>
@@ -55,10 +56,10 @@ export default function NexusFeatureCatalog({page,user,contacts,chats,go,onSelec
  <Rows title="Aún no disponibles" items={[{title:'Ubicación y horario comercial',detail:'Requieren configuración empresarial propia.',icon:MapPin},{title:'Respuestas rápidas',detail:'No hay automatización comercial instalada.',icon:MessageCircle},{title:'Mensajes de bienvenida y ausencia',detail:'No se envían respuestas automáticas.',icon:Clock},{title:'Página de inicio comercial',detail:'El perfil no incorpora una portada de negocio independiente.',icon:Store},{title:'Chatbots empresariales',detail:'Nexus Assistant es un asistente de consulta, no un bot que responda en tu nombre.',icon:Bot}]}/>
  </>;
  else content=recipient?<><button className="nfc-return" onClick={()=>setRecipient(null)}><ArrowLeft size={20}/> Elegir contacto</button><header className="nfc-gift-head"><img src={avatar(recipient.foto)} alt=""/><h2>{recipient.nombre}</h2><p>Envía un regalo simbólico en tu conversación. No cuesta dinero.</p></header><section className="nfc-gift-grid" aria-label="Regalos gratuitos">{gifts.map(gift=><button key={gift[0]} aria-pressed={selection===gift} onClick={()=>setSelection(gift)}><span aria-hidden="true">{gift[0]}</span><strong>{gift[1]}</strong><small>Gratis</small></button>)}</section><section className="nfc-card nfc-gift-preview"><h3>Tu regalo</h3><p>{selection?giftText:'Selecciona un regalo para continuar.'}</p><label>Mensaje opcional<textarea rows={3} maxLength={500} placeholder="Añade un saludo" value={message} onChange={e=>setMessage(e.target.value)}/></label><p className="nfc-note">{destination(recipient)?'Se añadirá a tu borrador existente y podrás enviarlo tú.':'Se copiará al portapapeles y se abrirá el chat para que lo pegues.'}</p><button className="nfc-primary" disabled={!selection||busy} onClick={()=>void prepare()}>{destination(recipient)?'Preparar borrador':'Copiar y abrir chat'} <ArrowRight size={18}/></button>{error&&<p role="alert">{error}</p>}</section></>:<>
- <Hero icon={Gift} title="Enviar un regalo" detail="Elige a una persona y prepara un saludo o regalo de emoji gratuito. El catálogo de regalos coleccionables no está disponible."/>
+
  <label className="nfc-search"><Search size={19}/><input type="search" placeholder="Elegir contacto" aria-label="Elegir contacto" value={search} onChange={e=>setSearch(e.target.value)}/></label>
- {includes(user)&&<section className="nfc-card"><h3>Este eres tú</h3><button className="nfc-contact" onClick={()=>select(user)}><img src={avatar(user.foto)} alt=""/><span><strong>{user.nombre}</strong><small>Prepara un saludo para ti</small></span><ChevronRight/></button></section>}
- <section className="nfc-card"><h3>Tus contactos</h3>{people.filter(includes).map(person=><button key={person.uid} className="nfc-contact" onClick={()=>select(person)}><img src={avatar(person.foto)} alt=""/><span><strong>{person.nombre}</strong><small>{person.username?'@'+person.username:'Contacto de Nexus'}</small></span><ChevronRight/></button>)}{!people.filter(includes).length&&<p className="nfc-note">No hay contactos que coincidan.</p>}</section>
+ {includes(user)&&<section className="nfc-card"><h3>Este eres tú</h3><button className="nfc-contact" onClick={()=>select(user)}><img src={avatar(user.foto)} alt=""/><span><strong>{user.nombre}</strong><small>Regalo gratuito para ti</small></span><ChevronRight/></button></section>}
+ <section className="nfc-card"><h3>Contactos frecuentes</h3>{people.filter(includes).map(person=><button key={person.uid} className="nfc-contact" onClick={()=>select(person)}><img src={avatar(person.foto)} alt=""/><span><strong>{person.nombre}</strong><small>{person.username?'@'+person.username:'Contacto de Nexus'}</small></span><ChevronRight/></button>)}{!people.filter(includes).length&&<p className="nfc-note">No hay contactos que coincidan.</p>}</section>
  </>;
  return <div className="nfc-catalog">{content}</div>;
 }

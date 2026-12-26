@@ -14,13 +14,13 @@ const pages=[
  ['Dispositivos','devices',['Nexus Chat Web','Audio y vídeo']],
  ['Ahorro de energía','energy',['Opciones de ahorro de energía','Usar menos datos en llamadas']],
  ['Idioma','language',['Idioma de la aplicación','Español']],
- ['Funciones gratuitas de Nexus','freeFeatures',['Personalización y herramientas','Carpetas de chats','Acceso gratuito']],
+ ['Funciones gratuitas de Nexus','freeFeatures',['Funciones incluidas','Carpetas de chats','Acceso gratuito']],
  ['Estrellas de Nexus','nexusStars',['Las estrellas son una función','Explorar funciones gratuitas','Sin monedero activo']],
  ['Nexus Business','nexusBusiness',['Herramientas disponibles','Carpetas de chats','Aún no disponibles']],
- ['Enviar un regalo','nexusGift',['El catálogo de regalos','Tus contactos','Este eres tú']],
- ['Hacer una pregunta','helpFeedback',['Preguntar a Nexus Assistant','Compartir pregunta']],
+ ['Enviar un regalo','nexusGift',['Contactos frecuentes','Este eres tú']],
+ ['Hacer una pregunta','helpFeedback',[]],
  ['Preguntas frecuentes','helpCenter',['Temas de ayuda','Mensajería y contactos']],
- ['Funciones de Nexus','nexusFunctions',['Personalización y herramientas','Nexus Assistant','Filtros de chats']],
+ ['Funciones de Nexus','nexusFunctions',['Personalización y herramientas','Nexus Assistant','Más funciones']],
  ['Política de privacidad','helpPolicy',['Tu cuenta y tus conversaciones','Servicios externos']]
 ];
 (async()=>{
@@ -55,7 +55,7 @@ const pages=[
    if(key==='storage'){
      await settings.getByRole('button',{name:/^Con Wi-Fi/}).click();await p.getByRole('dialog',{name:'Con Wi-Fi',exact:true}).waitFor();await p.getByRole('dialog').getByRole('button',{name:'Cancelar'}).click();
    }
-   if(key==='helpFeedback'){const ask=p.getByRole('dialog',{name:'Hacer una pregunta'});await ask.waitFor();await ask.getByRole('button',{name:'Compartir',exact:true}).click();assert.ok(await settings.getByRole('button',{name:'Compartir pregunta'}).isDisabled());await settings.getByRole('textbox',{name:'Escribe tu pregunta'}).waitFor();}
+   if(key==='helpFeedback'){const ask=p.getByRole('dialog',{name:'Hacer una pregunta'});await ask.waitFor();assert.ok((await ask.innerText()).includes('Nexus Assistant'));assert.equal(await ask.getByRole('button',{name:'Compartir',exact:true}).count(),0);await ask.getByRole('button',{name:'Cancelar',exact:true}).click();results.push({name,key});console.log('PASS',name,key);await settings.getByRole('button',{name:/^Cuenta/}).waitFor();continue;}
    if(key==='helpCenter'){await settings.getByRole('navigation',{name:'Temas de ayuda'}).waitFor();await settings.getByRole('searchbox',{name:'Buscar en preguntas frecuentes'}).fill('micrófono');await settings.getByText('Mensajes de voz y llamadas',{exact:true}).waitFor();}
    results.push({name,key});console.log('PASS',name,key);
    await settings.getByRole('button',{name:'Volver a configuración',exact:true}).click();

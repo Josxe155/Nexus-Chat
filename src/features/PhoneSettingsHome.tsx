@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import ProfilePhotoPicker from './ProfilePhotoPicker';
 import {Camera, BatteryLow, CircleHelp, Gift, Globe, ChartPie, Laptop, Lightbulb, Folder, KeyRound, MessageCircle, MessageSquare, Shield, Star, Store, CircleUserRound,Volume2} from 'lucide-react';
 import type {LucideIcon} from 'lucide-react';
 import {version} from '../webVersion.json';
@@ -38,10 +40,11 @@ function searchKey(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
 }
 
-export default function PhoneSettingsHome({user, photo, number, search, go}: {
-  user: UserProfile; photo: string; number: string; search?: string; go: (id: string) => void;
+export default function PhoneSettingsHome({user, photo, number, search, go, busy=false, onPhoto}: {
+  user: UserProfile; photo: string; number: string; search?: string; go: (id: string) => void; busy?:boolean;onPhoto?:(file:File|null)=>Promise<boolean>;
 }) {
 
+  const [photoPickerOpen,setPhotoPickerOpen]=useState(false);
   const terms = searchKey(search?.trim() || '').split(/\s+/);
   const results = groups.map(group=>({...group,items:group.items.filter(([,label,detail])=>terms.every(term=>searchKey(label+' '+detail).includes(term)))})).filter(group=>group.items.length);
   return <>
@@ -51,7 +54,7 @@ export default function PhoneSettingsHome({user, photo, number, search, go}: {
         <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
           <img src={photo} alt=""/>
         </button>
-        <button className="nexus-settings-photo-edit" type="button" aria-label="Cambiar foto del perfil en ajustes" onClick={()=>go('profilePhotoEdit')}><Camera size={20} strokeWidth={2.7}/></button>
+        <button className="nexus-settings-photo-edit" type="button" aria-label="Cambiar foto del perfil en ajustes" onClick={()=>onPhoto?setPhotoPickerOpen(true):go('profilePhotoEdit')}><Camera size={20} strokeWidth={2.7}/></button>
       </div>
       <button className="phone-settings-identity-profile" type="button" aria-label="Ver mi perfil" onClick={()=>go('profile')}>
         <strong>{user.nombre}</strong>
@@ -63,6 +66,7 @@ export default function PhoneSettingsHome({user, photo, number, search, go}: {
       {group.items.map(([id,label,detail])=><SettingsRow key={id} label={label} detail={detail||undefined} icon={settingGlyphs[id]} onClick={()=>go(id)}/>)}
     </section>)}
     {!results.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
+    {photoPickerOpen&&onPhoto&&<ProfilePhotoPicker busy={busy} onPhoto={onPhoto} onClose={()=>setPhotoPickerOpen(false)}/>}
     {search===undefined&&<button className="telegram-settings-version" onClick={()=>go('aboutWeb')}>Nexus Chat · versión {version}</button>}
   </>;
 }

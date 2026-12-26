@@ -24,7 +24,8 @@ html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode]
   width:40px!important;height:40px!important;border-radius:50%!important;
   color:var(--nx-accent-ink)!important;background:var(--nx-accent)!important;
 }
-.desktop-new-chat svg:last-child {position:absolute;right:7px;top:7px;stroke-width:2.8;}
+.desktop-new-chat .telegram-compose-icon{position:static;display:block;flex:none;color:var(--nx-accent-ink);overflow:visible;}
+.desktop-new-chat .telegram-compose-cross{stroke:var(--nx-accent);}
 /* Folder rail is the single visible filter location. Its whole contents remain
  * scrollable when a short desktop window or many user folders are present. */
 html:root[data-nexus-web=desktop] .nexus-workspace .desktop-rail {

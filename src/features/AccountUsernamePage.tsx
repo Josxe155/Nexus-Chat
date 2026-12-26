@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef} from 'react';
-import {AtSign,Copy,Link2,Share2} from 'lucide-react';
+import {Copy,Link2,Share2} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {usernameAvailableAt} from './profileIdentity';
 import {canonicalUsername,usernameProfileURL} from './profileLinks';
@@ -9,7 +9,7 @@ import './username-profile-link.css';
 export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProfile;go:(page:string)=>void;onSave:(value:string)=>Promise<boolean>;busy?:boolean}){
  const [draft,setDraft]=useState(user.username||''),[error,setError]=useState(''),[copied,setCopied]=useState(false),[shared,setShared]=useState(false);
  const available=usernameAvailableAt(user.usernameChangedAt),locked=available>Date.now(),input=useRef<HTMLInputElement>(null),pending=useRef(false);
- const currentURL=user.usernameProvisional?null:usernameProfileURL(user.username||''),parsed=canonicalUsername(draft);
+ const currentURL=user.usernameProvisional?null:usernameProfileURL(user.username||''),parsed=canonicalUsername(draft),prefix=location.host+'/@';
  useEffect(()=>{setDraft(user.username||'');setError('');},[user.username]);
  useEffect(()=>{if(!copied&&!shared)return;const id=setTimeout(()=>{setCopied(false);setShared(false);},2200);return()=>clearTimeout(id);},[copied,shared]);
  const share=async()=>{
@@ -36,9 +36,9 @@ export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProf
  });
  return <div className="username-reference-page">
  <section className="phone-settings-group">
- <h3 className="phone-setting-section-title">Nombre de usuario</h3>
+ <h3 className="phone-setting-section-title">Añadir nombre de usuario</h3>
  <form className="username-reference-field" onSubmit={event=>{event.preventDefault();void submit();}}>
-  <AtSign size={21}/><input ref={input} aria-label="Nombre de usuario" autoCapitalize="none" autoComplete="off" spellCheck={false} value={draft} maxLength={33} disabled={locked||busy} onChange={event=>{setDraft(event.target.value);setError('');}}/>
+  <span className="username-reference-prefix">{prefix}</span><input placeholder="usuario" ref={input} aria-label="Nombre de usuario" autoCapitalize="none" autoComplete="off" spellCheck={false} value={draft} maxLength={33} disabled={locked||busy} onChange={event=>{setDraft(event.target.value);setError('');}}/>
  </form>
  </section>
  <p className="phone-setting-note">Puedes elegir un nombre público para que otras personas te encuentren sin conocer tu número de Nexus.</p>
@@ -48,7 +48,7 @@ export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProf
  {currentURL?<button type="button" className="phone-setting-row username-reference-link" aria-label="Copiar enlace de usuario" onClick={()=>{void copyText(currentURL).then(()=>setCopied(true)).catch(()=>setError('No se pudo copiar el enlace.'));}}><Link2 size={21}/><span><strong>{currentURL}</strong><small>{copied?'Copiado al portapapeles':'Toca para copiar el enlace'}</small></span><Copy size={19}/></button>:<p className="phone-setting-note">Tu enlace estará disponible cuando elijas y guardes un nombre de usuario.</p>}
  {currentURL&&<><button type="button" className="phone-setting-row username-reference-link" onClick={()=>void share()}><Share2 size={21}/><span><strong>Compartir enlace de usuario</strong><small>{shared?'Enlace compartido':'Abre las opciones para compartir o copia el enlace'}</small></span></button><p className="phone-setting-note">Si cambias tu nombre de usuario, el enlace cambiará también.</p></>}
  </section>
- <button className="phone-setting-row" onClick={()=>go('accountUsernameContact')}><span><strong>Contactarme con mi nombre de usuario</strong><small>Todos</small></span></button>
+ <button className="phone-setting-row username-contact-policy" onClick={()=>go('accountUsernameContact')}><span><strong>Contactarme con mi nombre de usuario</strong><small>Todos</small></span></button>
  </div>;
 }
 export function AccountUsernameContact(){return <div className="reference-account-page reference-username-contact-page"><h3>Quién puede contactarme por nombre de usuario</h3><label><input type="radio" name="accountUsernameContact" checked readOnly/><span>Todos</span></label><p className="phone-setting-note">Esta es la disponibilidad actual de Nexus. Puedes bloquear contactos en Privacidad y seguridad.</p></div>}

@@ -475,3 +475,56 @@ html[data-nexus-web=messenger] .pcm-page .pcm-shortcut-row:nth-child(2)>button>i
 .telegram-tabbar>button[aria-current=page] .telegram-chat-tab-glyph>path:first-child{fill:currentColor;}
 
 .mobile-shell:not(.desktop-shell) .telegram-archive-icon .telegram-archive-glyph{color:#fff!important;}
+
+/* 26.115: one real compose glyph, one contact toolbar, and real alphabetical sections. */
+html[data-nexus-web=messenger] .telegram-contacts-root>.pcm-page>header{
+  grid-template-columns:46px minmax(0,1fr) 92px!important;
+}
+html[data-nexus-web=messenger] .telegram-contacts-root>.telegram-invite-page>header{
+  grid-template-columns:46px minmax(0,1fr) 46px!important;
+}
+html[data-nexus-web=messenger] .telegram-contacts-root>.pcm-page>header>.telegram-contact-header-actions{
+  display:flex;align-items:center;justify-content:center;width:92px;height:46px;min-width:0;
+  gap:0;border:1px solid var(--nx-border);border-radius:26px;background:var(--nx-field);
+}
+html[data-nexus-web=messenger] .telegram-contact-header-actions>button{
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+  padding:0;color:var(--nx-text);background:none;border:0;border-radius:50%;
+}
+.telegram-contact-header-actions>button>svg{width:23px;height:23px;}
+html[data-nexus-web=messenger] .telegram-contacts-root>.pcm-page>header:has(>input)>.telegram-contact-header-actions{display:none;}
+.telegram-contact-entry{display:flex;align-items:center;min-width:0;}
+.telegram-contact-letter{
+  flex:0 0 38px;align-self:flex-start;padding:19px 0 0 8px;
+  color:var(--nx-muted);font-size:16px;font-weight:500;text-align:center;
+}
+.telegram-contact-entry>.pcm-person{flex:1;min-width:0;}
+.telegram-contact-empty-art{color:var(--nx-accent);display:grid;place-items:center;}
+.telegram-contacts-empty{display:grid;justify-items:center;padding:28px 10px 12px;}
+.telegram-contacts-empty>.pcm-empty{padding:6px 0;color:var(--nx-text);font-size:16px;font-weight:500;text-align:center;margin:0;}
+html[data-nexus-web=messenger] .telegram-contacts-root:has(>.telegram-invite-page)>.telegram-tabbar{display:none!important;}
+html[data-nexus-web=messenger] .telegram-invite-page>main{
+  display:flex;flex-direction:column;padding-bottom:16px;min-height:0;
+}
+html[data-nexus-web=messenger] .telegram-invite-page .telegram-share-invite{
+  flex:0 0 auto!important;min-height:54px;text-align:left;color:var(--nx-text)!important;
+}
+.telegram-invite-empty{
+  flex:1;align-content:center;align-items:center;max-width:none;min-height:150px;
+  margin:0 auto;padding:18px 12px;text-align:center;
+}
+.telegram-invite-empty h3{font-size:21px!important;line-height:1.27;font-weight:600!important;color:var(--nx-text)!important;margin:0!important;}
+.telegram-invite-contacts{margin-top:12px;}
+/* The overflow-menu Contacts route is a pushed page; the persistent tab belongs
+   to Contacts opened from the bottom navigation instead. */
+html[data-nexus-web=messenger] .telegram-contacts-root:not(:has(>.telegram-tabbar))>.pcm-page .telegram-contact-fab{
+ bottom:calc(16px + env(safe-area-inset-bottom))!important;
+}
+html[data-nexus-web=messenger] .telegram-contacts-root:not(:has(>.telegram-tabbar))>.pcm-page>main{
+ padding-bottom:calc(78px + env(safe-area-inset-bottom));
+}
+html[data-nexus-web=messenger] .telegram-contacts-root:not(:has(>.telegram-tabbar))>.telegram-invite-page>main{
+ padding-bottom:16px;
+}
+/* Archive counter follows the current Nexus palette, not the previous green theme. */
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode] .archive-row>span:not(:empty){background:var(--nx-accent)!important;color:var(--nx-on-accent,#fff)!important}

@@ -290,3 +290,21 @@ html:root .phone-settings-dialog .nexus-emoji-background-grid button{background:
   height:var(--nexus-visible-height,100dvh)!important;max-height:var(--nexus-visible-height,100dvh)!important;overflow:hidden!important;margin:0!important;
  }
 }
+/* Expanded profile portrait keeps the genuine selected photo behind the controls. */
+@media(orientation:portrait){
+ .phone-profile-page.is-photo-expanded .nexus-profile-hero{
+  height:clamp(245px,55dvh,560px);max-height:min(560px,65dvh);min-height:0;aspect-ratio:auto;
+ }
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-inline:12px;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions button{
+ width:100%;background:#111820a6!important;border:0!important;min-height:52px;border-radius:15px!important
+}
+.phone-profile-page:not(.is-photo-expanded) .telegram-profile-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.phone-profile-page:not(.is-photo-expanded) .telegram-profile-actions button{min-width:0;width:100%;overflow-wrap:anywhere}
+.phone-profile-page .telegram-profile-posts.is-posts-pinned+.nexus-profile-post-action{
+ position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,var(--nx-base,var(--ps-bg)) 25%);padding-bottom:2px
+}
+@media(prefers-reduced-motion:reduce){.phone-profile-page .nexus-profile-hero{animation:none!important;transition:none!important}}

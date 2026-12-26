@@ -14,6 +14,7 @@ import {sizeLabel} from './StorageData';
 import {fileUsage,transferKey} from './transferUsage';
 import {useActiveLocations,stopLiveLocation} from './LiveLocation';
 import './mobile-settings.css';
+import {ChatAppearancePreview,useAppearance,saveChatAppearance} from './Appearance';
 import './settings-reference113.css';
 
 type Props={onBack?:()=>void;page:string;uid:string;go:(page:string)=>void;chooseAudience:(field:'lastSeen'|'photo'|'info'|'status'|'group')=>void;privacy:PrivacyOptions;updatePrivacy:(patch:Partial<PrivacyOptions>)=>void;audienceNames:Record<string,string>;duration:string;preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;notificationPreference:(patch:Partial<Preferences['notifications']>)=>void;mode:ThemeMode;updateMode:(mode:ThemeMode)=>void;pushControl:ReactNode;chatHistory:ReactNode;storageManage:ReactNode;appearancePreview:ReactNode};
@@ -33,7 +34,7 @@ export default function MobileSettingsPages(p:Props){
  const {page,uid,go,chooseAudience,privacy,updatePrivacy,audienceNames,duration,preferences,chatPreference,notificationPreference}=p;
  const [choice,setChoice]=useState<SettingsChoice|null>(null),[resetUsage,setResetUsage]=useState(false),[resetNotices,setResetNotices]=useState(false),[usage,setUsage]=useState(()=>fileUsage(uid)),[accent,setAccent]=useState(readMobileAccent),[icon,setIcon]=useState(readMobileIcon),[locationError,setLocationError]=useState('');
  const [schedule,setSchedule]=useState(()=>preferences.notifications.focus||{start:'22:00',end:'07:00'}),[scheduleOpen,setScheduleOpen]=useState(false);
- const palette=useInterfacePalette(),theme=useTheme(),[cacheBytes,setCacheBytes]=useState<number>();
+ const chatStyle=useAppearance(uid),palette=useInterfacePalette(),theme=useTheme(),[cacheBytes,setCacheBytes]=useState<number>();
  const experience=useExperience(),activeLocations=useActiveLocations(uid,page==='livePrivacy');
  useEffect(()=>{const refresh=()=>setUsage(fileUsage(uid));refresh();window.addEventListener('nexus:transfer-usage',refresh);return()=>window.removeEventListener('nexus:transfer-usage',refresh);},[uid]);
  useEffect(()=>{if(page!=='storage')return;let live=true;openMediaDB(uid).then(database=>new Promise<number>((resolve,reject)=>{const transaction=database.transaction('files'),cursor=transaction.objectStore('files').openCursor();let bytes=0;cursor.onsuccess=()=>{const row=cursor.result;if(row){bytes+=Number(row.value.size)||0;row.continue();}else resolve(bytes);};cursor.onerror=()=>reject(cursor.error);transaction.oncomplete=()=>database.close();transaction.onerror=()=>database.close();})).then(bytes=>{if(live)setCacheBytes(bytes);},()=>{});return()=>{live=false;};},[page,uid]);
@@ -105,24 +106,25 @@ export default function MobileSettingsPages(p:Props){
   <div className="phone-chat-settings">
     {group('Tamaño del texto de mensajes',<>
       <div className="telegram-font-range"><small>A</small><input aria-label="Tamaño del texto de mensajes" type="range" min={0} max={2} step={1} value={['small','medium','large'].indexOf(experience.font)} onChange={event=>saveExperience({font:(['small','medium','large'] as const)[Number(event.target.value)]})}/><strong>A</strong></div>
-      <div className="telegram-chat-preview" data-size={experience.font} aria-label="Vista previa del tamaño de mensajes">
-        <div className="telegram-preview-in">¡Hola! Así se verán tus mensajes.<small>12:00</small></div><div className="telegram-preview-out">¡Me gusta! <small>12:01 ✓✓</small></div>
-      </div>
-      <Row label="Cambiar fondo de chat" icon={Image} onClick={()=>go('background')}/>
-      <Row label="Cambiar color de mensajes" icon={Palette} end={p.appearancePreview} onClick={()=>go('bubble')}/>
+      <ChatAppearancePreview uid={uid}/>
+      <Row label="Cambiar fondo de pantalla" icon={Image} onClick={()=>go('background')}/>
+      <Row label="Cambiar tu color" icon={Palette} end={p.appearancePreview} onClick={()=>go('bubble')}/>
     </>)}
-    {group('Tema de color' ,<>
-      <div className="reference-theme-strip">{([['graphite','Grafito'],['green','Verde'],['blue','Azul'],['purple','Violeta']] as [ChatPalette,string][]).map(([id,title])=><button key={id} type="button" aria-label={'Tema '+title} aria-pressed={palette===id} style={{'--reference-bubble':defaultBubble(id,theme)} as CSSProperties} onClick={()=>{localStorage.setItem('nexus-interface-palette',id);window.dispatchEvent(new Event('nexus:interface-palette'));}}><span aria-hidden="true"><i/><i/></span><small>{title}</small></button>)}</div>
+    {group('Tema de color',<>
+      <div className="reference-theme-strip ref115-theme-strip">{([['graphite','Grafito'],['green','Verde'],['blue','Azul'],['purple','Violeta'],['default','Arena']] as [ChatPalette|'default',string][]).map(([id,title])=><button key={id} type="button" aria-label={'Tema '+title} aria-pressed={id==='default'?chatStyle.bubble===(theme==='dark'?'#816345':'#efdcab'):!chatStyle.wallpaper&&!chatStyle.bubble&&palette===id} style={{'--reference-bubble':id==='default'?(theme==='dark'?'#816345':'#efdcab'):defaultBubble(id,theme)} as CSSProperties} onClick={()=>{if(id==='default')saveChatAppearance(uid,{wallpaper:'',bubble:theme==='dark'?'#816345':'#efdcab',doodles:true});else{localStorage.setItem('nexus-interface-palette',id);window.dispatchEvent(new Event('nexus:interface-palette'));saveChatAppearance(uid,{bubble:'',wallpaper:'',doodles:true});}}}><span aria-hidden="true"><i/><i/></span><small>{title}</small></button>)}</div>
       <Row label={theme==='dark'?'Cambiar al modo diurno':'Cambiar al modo nocturno'} icon={Palette} onClick={()=>{const next=theme==='dark'?'light':'dark';setThemeMode(next);p.updateMode(next);}}/>
+      <Row label="Explorar temas" icon={Palette} onClick={()=>go('appearance')}/>
       <Row label="Modo de pantalla" end={value(modeNames[p.mode])} onClick={()=>go('theme')}/>
-      <Row label="Estilo y colores de chat" detail="Temas, burbujas y fondo" end={p.appearancePreview} onClick={()=>go('appearance')}/>
       <Row label="Icono y color de la aplicación" icon={Smartphone} onClick={()=>go('appAppearance')}/>
     </>)}
+    {group('Esquinas de mensajes',<div className="telegram-font-range"><small>▢</small><input aria-label="Esquinas de mensajes" type="range" min={0} max={2} step={1} value={['square','soft','round'].indexOf(chatStyle.bubbleShape||'soft')} onChange={event=>saveChatAppearance(uid,{bubbleShape:(['square','soft','round'] as const)[Number(event.target.value)]})}/><strong>◯</strong></div>)}
+    {group('Vista de lista de chats',<div className="ref115-list-layout">{(['comfortable','compact'] as const).map((item,i)=><button key={item} type="button" aria-pressed={(experience.chatListDensity||'comfortable')===item} onClick={()=>saveExperience({chatListDensity:item})}><span data-layout={item}><i/><i/><i/></span>{i?'Compacta':'Amplia'}</button>)}</div>)}
     {group('Ajustes de chat',<>
       <Switch label="Enter para enviar" value={preferences.chat.enterSend} onChange={enterSend=>chatPreference({enterSend})}/>
       <Switch label="Corrección ortográfica" value={preferences.chat.spellcheck} onChange={spellcheck=>chatPreference({spellcheck})}/>
       <Switch label="Reemplazar texto con emojis" value={preferences.chat.emojiReplacement} onChange={emojiReplacement=>chatPreference({emojiReplacement})}/>
       <Switch label="Mantener los chats archivados" detail="Conserva los chats archivados al recibir mensajes nuevos." value={preferences.chat.keepArchived!==false} onChange={keepArchived=>chatPreference({keepArchived})}/>
+      <Row label="Stickers y emojis" icon={Sticker} onClick={()=>go('stickerSettings')}/>
       <Row label="Animaciones" detail="Mensajes, emojis, stickers y GIF" onClick={()=>go('animation')}/>
       <Row label="Transcripciones de mensajes de voz" onClick={()=>go('voiceTranscripts')}/>
     </>)}
@@ -139,8 +141,8 @@ export default function MobileSettingsPages(p:Props){
       <Row label="Contraseña" icon={Shield} onClick={()=>go('accountPassword')}/>
       <Row label="Autoeliminar mensajes" end={value(duration)} icon={Timer} onClick={clock}/>
       <Row label="Bloqueo de aplicación" icon={Lock} onClick={()=>go('lockPrivacy')}/>
-      <Row label="Usuarios bloqueados" icon={User} end={value(String(privacy.blockedIds.length))} onClick={()=>go('blocked')}/>
       <Row label="Dispositivos" icon={Smartphone} onClick={()=>go('devices')}/>
+      <Row label="Usuarios bloqueados" icon={User} end={value(String(privacy.blockedIds.length))} onClick={()=>go('blocked')}/>
       <Row label="Notificaciones de seguridad" icon={Bell} onClick={()=>go('security')}/>
     </>)}
     {group('Privacidad',<>

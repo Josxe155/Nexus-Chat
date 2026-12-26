@@ -10,6 +10,9 @@ import {useStatuses,type StatusGroup} from './StatusExperience';
 import {DEFAULT_AVATAR} from './avatar';
 import {useMobileBack} from './useMobileBack';
 import './telegram-profile-editor.css';
+import ProfilePhotoPicker from './ProfilePhotoPicker';
+import {lastSeenLabel} from './presence';
+import {birthdayStore,type Birthday} from './accountBirthday';
 
 type EditField = 'name' | 'username';
 type ColorOption=readonly [primary:string,label:string,secondary?:string,tertiary?:string];
@@ -146,7 +149,7 @@ export function DesktopProfileAppearance({user,photo,onQr,onUsername}:{user:User
  </div>;
 }
 
-export default function PhoneProfile({user, photo, bio, number, busy, error, go, onIdentity, onCopyLink=copyOwnProfileLink, onPhoto}: {
+export default function PhoneProfile({user, photo, bio, number, busy, error, go, onCopyLink=copyOwnProfileLink, onPhoto}: {
   user: UserProfile; photo: string; bio: string; number: string; busy: boolean; error: string; go: (next: string) => void;
   onIdentity: (field: EditField, value: string) => Promise<boolean>;
   onCopyLink?: (uid:string,username?:string,provisional?:boolean)=>Promise<void>;
@@ -156,16 +159,18 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   const own=statuses?.groups?.find((group:StatusGroup)=>group.owner===user.uid) as StatusGroup|undefined;
   const design=useProfileDesign(user.uid);
   const {profileColor,profileSecondary,profilePattern,customized,name:nameDesign}=design;
-  const [field, setField] = useState<EditField>();
-  const [draft, setDraft] = useState('');
   const [numberOpen, setNumberOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [postsTab,setPostsTab]=useState<'posts'|'archived'>('posts'),[scrolled,setScrolled]=useState(false);
   const hasPhoto=!!user.foto&&photo!==DEFAULT_AVATAR;
+  const [photoPickerOpen,setPhotoPickerOpen]=useState(false);
+  const [birthday,setBirthday]=useState<Birthday|null>(null);
+  useEffect(()=>{let active=true;setBirthday(null);void birthdayStore(user.uid).load().then(value=>{if(active)setBirthday(value)}).catch(()=>{});return()=>{active=false}},[user.uid]);
   const [expanded,setExpanded]=useState(false),[deleteOpen,setDeleteOpen]=useState(false),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('');
   const profilePage=useRef<HTMLDivElement>(null);
   const gesture=useRef<{id:number;x:number;y:number}|null>(null),suppressClick=useRef(false);
   const expandedPhoto=expanded&&hasPhoto;
+  const seen=user.online?'en línea':(!user.privacy?.hideLastSeen&&lastSeenLabel(user.lastSeen,Date.now(),true))||'Sin conexión';
   useEffect(()=>{if(!hasPhoto){setExpanded(false);setDeleteOpen(false);}},[hasPhoto]);
   useMobileBack(expandedPhoto,()=>setExpanded(false),55);
   useEffect(()=>{
@@ -216,12 +221,13 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
     suppressClick.current=true;event.preventDefault();setExpanded(dy>0);window.setTimeout(()=>{suppressClick.current=false;},0);
    }
   };
-  const openPhoto=()=>{if(suppressClick.current){suppressClick.current=false;return;}if(!hasPhoto){go('profilePhotoEdit');return;}if(expandedPhoto)go('profilePhoto');else setExpanded(true);};
-  const edit = (next: EditField) => {if(next==='username'){go('accountUsername');return;}setDraft(user.nombre);setField('name');};
-  const profileActions=<div className="telegram-profile-actions"><button onClick={()=>go('profilePhotoEdit')}><Camera/>Establecer foto</button><button onClick={()=>edit('name')}><Pencil/>Editar info.</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:{screen:'settings',fromProfile:true}}))}><Settings/>Ajustes</button></div>;
+  const choosePhoto=()=>{if(onPhoto)setPhotoPickerOpen(true);else go('profilePhotoEdit');};
+  const openPhoto=()=>{if(suppressClick.current){suppressClick.current=false;return;}if(!hasPhoto){choosePhoto();return;}if(expandedPhoto)go('profilePhoto');else setExpanded(true);};
+  const editUsername=()=>go('accountUsername');
+  const profileActions=<div className="telegram-profile-actions"><button onClick={choosePhoto}><Camera/>Establecer foto</button><button onClick={()=>go('account')}><Pencil/>Editar info.</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:{screen:'settings',fromProfile:true}}))}><Settings/>Ajustes</button></div>;
   return <div ref={profilePage} className={'phone-profile-page telegram-profile-page'+(expandedPhoto?' is-photo-expanded':'')} style={{'--profile-color':profileColor,'--profile-secondary':profileSecondary,'--profile-name-color':nameDesign.color||'inherit'} as CSSProperties} data-name-customized={!!nameDesign.color}>
     <div className={'nexus-profile-head'+(scrolled&&!expandedPhoto?' is-profile-scrolled':'')}>
-      <ProfileMenu user={user} photo={photo} design={design} onQr={()=>go('contactQr')} onUsername={()=>edit('username')} onCopyLink={onCopyLink}
+      <ProfileMenu user={user} photo={photo} design={design} onQr={()=>go('contactQr')} onUsername={editUsername} onCopyLink={onCopyLink}
         expanded={expandedPhoto} busy={busy||deleteBusy} collapsed={scrolled&&!expandedPhoto} storyCount={own?.items.length||0}
         onDownload={hasPhoto?()=>downloadProfileImage(photo):undefined}
         onDeletePhoto={hasPhoto&&onPhoto?()=>{setDeleteError('');setDeleteOpen(true);}:undefined}/>
@@ -234,7 +240,7 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
         <div className="phone-profile-photo">
           <button type="button" className="phone-profile-image-button" aria-label={!hasPhoto?'Establecer foto del perfil':expandedPhoto?'Ver foto del perfil':'Expandir foto del perfil'} aria-expanded={hasPhoto?expandedPhoto:undefined} onClick={openPhoto}><img src={photo} alt="Foto del perfil" draggable={false}/></button>
         </div>
-        <div className="nexus-profile-identity"><h2 className="telegram-profile-name">{user.nombre}</h2>{user.online&&<p className="telegram-profile-online">en línea</p>}</div>
+        <div className="nexus-profile-identity"><h2 className="telegram-profile-name">{user.nombre}</h2><p className="telegram-profile-online">{seen}</p></div>
       </div>
       {expandedPhoto&&<button type="button" className="nexus-profile-collapse" aria-label="Contraer foto del perfil" onClick={()=>setExpanded(false)}><ChevronUp size={22}/></button>}
       {profileActions}
@@ -242,13 +248,15 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
     <div className="telegram-profile-fields">
       <button className="telegram-profile-field" onClick={()=>{setNumberOpen(true);setCopied(false);}}><strong>{number||'Número todavía no asignado'}</strong><small>Número de Nexus</small></button>
       <button className="telegram-profile-field" onClick={()=>go('info')}><strong>{bio||'Añadir biografía'}</strong><small>Biografía</small></button>
-      <button className="telegram-profile-field" onClick={()=>edit('username')}><strong className="nexus-profile-username-accent">{user.username?'@'+user.username:'Añadir nombre de usuario'}{nameDesign.pattern!=='none'&&(()=>{const Icon=PROFILE_PATTERNS.find(item=>item.id===nameDesign.pattern)?.Icon;return Icon?<Icon size={18} aria-hidden="true"/>:null;})()}</strong><small>Nombre de usuario</small></button>
+      <button className="telegram-profile-field" onClick={editUsername}><strong className="nexus-profile-username-accent">{user.username?'@'+user.username:'Añadir nombre de usuario'}{nameDesign.pattern!=='none'&&(()=>{const Icon=PROFILE_PATTERNS.find(item=>item.id===nameDesign.pattern)?.Icon;return Icon?<Icon size={18} aria-hidden="true"/>:null;})()}</strong><small>Nombre de usuario</small></button>
+      <button className="telegram-profile-field" onClick={()=>go('account')}><strong>{birthday?new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric'}).format(new Date(birthday.year,birthday.month-1,birthday.day)):'Añadir cumpleaños'}</strong><small>Cumpleaños · Solo tú</small></button>
     </div>
     <section className={'telegram-profile-posts'+(scrolled?' is-posts-pinned':'')} aria-label="Historias del perfil">
       <div className="nexus-profile-post-tabs" role="tablist" aria-label="Publicaciones del perfil"><button role="tab" type="button" aria-selected={postsTab==='posts'} onClick={()=>setPostsTab('posts')}>Posts</button><button role="tab" type="button" aria-selected={postsTab==='archived'} onClick={()=>setPostsTab('archived')}>Posts archivados</button></div>
       {postsTab==='posts'?<div className="nexus-profile-post-content" role="tabpanel" aria-label="Posts">{own?.items.length?<button onClick={()=>statuses.openGroup(own)}>{own.items.length} {own.items.length===1?'historia activa':'historias activas'}</button>:<p>Aún no hay historias...</p>}</div>:<div className="nexus-profile-post-content" role="tabpanel" aria-label="Posts archivados"><ArchiveIcon size={32} aria-hidden="true"/><p>Archivo de posts</p><small>El archivo de historias todavía no está disponible en Nexus. Las historias activas duran 24 horas.</small></div>}
     </section>
     {postsTab==='posts'&&statuses?.create&&<div className="nexus-profile-post-action"><button className="telegram-profile-post-button" onClick={()=>statuses.create('camera')}><Camera size={20}/>Añadir un post</button></div>}
+    {photoPickerOpen&&onPhoto&&<ProfilePhotoPicker busy={busy} onPhoto={onPhoto} onClose={()=>setPhotoPickerOpen(false)}/>}
     {deleteOpen&&<SettingsDialog title="¿Eliminar foto del perfil?" className="nexus-profile-delete-dialog" onClose={()=>{if(!deleteBusy&&!busy)setDeleteOpen(false);}} actions={<>
       <button type="button" disabled={deleteBusy||busy} onClick={()=>setDeleteOpen(false)}>Cancelar</button>
       <button type="button" className="nexus-profile-delete-option" disabled={deleteBusy||busy} onClick={async()=>{
@@ -259,13 +267,6 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
         finally{setDeleteBusy(false);}
       }}>Eliminar</button>
     </>}><p>Se quitará la foto actual de tu perfil. Tu cuenta y tus conversaciones no se eliminarán.</p>{(deleteError||error)&&<p role="alert">{deleteError||error}</p>}</SettingsDialog>}
-    {field==='name'&&<SettingsDialog title="Editar nombre" onClose={()=>{if(!busy)setField(undefined);}} actions={<>
-      <button type="button" disabled={busy} onClick={()=>setField(undefined)}>Cancelar</button>
-      <button type="button" disabled={busy||!draft.trim()} onClick={async()=>{if(await onIdentity('name',draft))setField(undefined);}}>Guardar</button>
-    </>}>
-      <input className="phone-profile-edit-input" aria-label="Nombre" value={draft} disabled={busy} maxLength={128} onChange={event=>setDraft(event.target.value)}/>
-      {error&&<p role="alert">{error}</p>}
-    </SettingsDialog>}
     {numberOpen&&<SettingsDialog title="Número de Nexus" onClose={()=>setNumberOpen(false)} actions={<>
       <button type="button" onClick={()=>setNumberOpen(false)}>Cerrar</button>
       <button type="button" disabled={!number} onClick={()=>void copyText(number).then(()=>setCopied(true)).catch(()=>setCopied(false))}>Copiar</button>
@@ -273,43 +274,12 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   </div>;
 }
 
-const PROFILE_EMOJIS=[['😀','Sonrisa'],['😎','Gafas de sol'],['🤩','Ojos de estrella'],['🥳','Fiesta'],['💙','Corazón azul'],['⭐','Estrella'],['🚀','Cohete'],['🌈','Arcoíris'],['🐱','Gato'],['🐶','Perro'],['🌻','Girasol'],['🦋','Mariposa']] as const;
-const EMOJI_BACKGROUNDS=[['#3187ca','Azul'],['#2e987a','Verde'],['#8965cf','Violeta'],['#eb8d48','Naranja'],['#d05b88','Rosa'],['#219fb3','Turquesa']] as const;
-async function emojiProfileFile(emoji:string,background:string):Promise<File>{
- const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
- const ctx=canvas.getContext('2d');if(!ctx)throw Error('El navegador no pudo crear la imagen.');
- const gradient=ctx.createLinearGradient(0,0,512,512);gradient.addColorStop(0,background);gradient.addColorStop(1,'#233e66');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,512,512);ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.font='270px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';ctx.fillText(emoji,256,265);
- const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
- if(!blob)throw Error('No se pudo crear la foto.');
- return new File([blob],'perfil-emoji.png',{type:'image/png'});
-}
-export function PhoneProfilePhotoActions({busy, onPhoto}: {
-  hasPhoto: boolean; busy: boolean; onPhoto: (file: File | null) => Promise<boolean>;
-}) {
-  const [emojiOpen,setEmojiOpen]=useState(false),[emoji,setEmoji]=useState<string>(PROFILE_EMOJIS[0][0]),[background,setBackground]=useState<string>(EMOJI_BACKGROUNDS[0][0]),[creating,setCreating]=useState(false),[error,setError]=useState('');
-  const locked=busy||creating;
-  return <div className="phone-profile-photo-actions nexus-profile-photo-options">
-    <div className="nexus-photo-options-intro"><div><Camera size={36}/></div><h3>Establecer foto del perfil</h3><p>Elige una imagen de tu dispositivo o crea tu avatar con un emoji.</p></div>
-    <div className="nexus-photo-options-card">
-    <label><Camera size={23}/><span><strong>Tomar una foto</strong><small>Abre la cámara</small></span><ChevronRight size={19}/><input type="file" accept="image/*" capture="user" aria-label="Tomar foto" disabled={locked} onChange={event=>{
-      const file=event.target.files?.[0];event.target.value='';if(file)void onPhoto(file);
-    }}/></label>
-    <label><Images size={23}/><span><strong>Elegir de la galería</strong><small>JPEG, PNG, WebP o AVIF</small></span><ChevronRight size={19}/><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Elegir foto de la galería" disabled={locked} onChange={event=>{
-      const file=event.target.files?.[0];event.target.value='';if(file)void onPhoto(file);
-    }}/></label>
-    <button type="button" disabled={locked} onClick={()=>{setError('');setEmojiOpen(true);}}><Smile size={23}/><span><strong>Usar un emoji</strong><small>Crea una foto gratis</small></span><ChevronRight size={19}/></button>
-    </div>
-    {emojiOpen&&<SettingsDialog title="Usar un emoji" className="nexus-emoji-avatar-dialog" onClose={()=>{if(!locked)setEmojiOpen(false);}} actions={<>
-      <button type="button" disabled={locked} onClick={()=>setEmojiOpen(false)}>Cancelar</button><button type="button" disabled={locked} className="nexus-profile-apply" onClick={async()=>{
-       if(locked)return;setCreating(true);setError('');try{const file=await emojiProfileFile(emoji,background);if(await onPhoto(file))setEmojiOpen(false);else setError('No se pudo guardar la foto.');}catch(cause){setError(cause instanceof Error?cause.message:'No se pudo crear la foto.');}finally{setCreating(false);}
-      }}>Establecer foto</button>
-    </>}>
-      <div className="nexus-emoji-avatar-preview" style={{'--emoji-background':background} as CSSProperties} aria-label="Vista previa del avatar">{emoji}</div>
-      <h4>Emoji</h4><div className="nexus-emoji-avatar-grid" role="group" aria-label="Emojis de perfil">{PROFILE_EMOJIS.map(([value,label])=><button type="button" key={value} aria-label={label} aria-pressed={emoji===value} onClick={()=>setEmoji(value)} disabled={locked}>{value}</button>)}</div>
-      <h4>Fondo</h4><div className="nexus-emoji-background-grid" role="group" aria-label="Fondos del avatar">{EMOJI_BACKGROUNDS.map(([value,label])=><button type="button" key={value} aria-label={label} aria-pressed={background===value} style={{'--swatch':value} as CSSProperties} onClick={()=>setBackground(value)} disabled={locked}>{background===value&&<Check size={18}/>}</button>)}</div>
-      {error&&<p role="alert">{error}</p>}
-    </SettingsDialog>}
-  </div>;
+// Compatibility for old deep paths; normal profile/settings entry points keep
+// their page mounted and show the same sheet over it.
+export function PhoneProfilePhotoActions({busy,onPhoto,onClose}: {
+ hasPhoto:boolean;busy:boolean;onPhoto:(file:File|null)=>Promise<boolean>;onClose?:()=>void;
+}){
+ const [open,setOpen]=useState(true);
+ return <div className="phone-profile-photo-actions nexus-profile-photo-options"><button type="button" onClick={()=>setOpen(true)} disabled={busy}><Camera size={24}/> Elegir foto del perfil</button>
+ {open&&<ProfilePhotoPicker busy={busy} onPhoto={onPhoto} onClose={()=>{setOpen(false);onClose?.()}}/>}</div>;
 }

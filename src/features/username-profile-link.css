@@ -15,3 +15,16 @@
 .contact-profile-link button>span{display:grid;gap:4px;flex:1;min-width:0;}
 .contact-profile-link small{color:var(--ps-accent,#3297db);overflow-wrap:anywhere;word-break:break-word;}
 .contact-profile-link p[role=status]{padding:0 9px 7px;margin:0;font-size:13px;}
+.username-reference-page .username-reference-field{padding:8px 14px;gap:0;display:flex;align-items:center;flex-wrap:wrap;min-height:50px}
+.username-reference-prefix{font-size:17px;flex:none;max-width:100%;overflow-wrap:anywhere;color:var(--ps-muted,var(--setting-muted));}
+.username-reference-page .username-reference-field input{flex:1 1 6ch;min-width:6ch;width:0;padding:10px 0!important;}
+.username-reference-page .username-reference-link{min-height:52px}
+.username-reference-page .username-contact-policy{margin-top:8px}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="accountUsername"]>.settings-heading{grid-template-columns:48px minmax(0,1fr) 62px!important;gap:4px!important}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="accountUsername"]>.settings-heading>.settings-header-text-action{width:62px!important;padding:6px 2px!important;color:var(--ps-accent,#3297db)!important}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="accountUsername"]>.settings-heading h2{font-size:clamp(16px,4.8vw,19px)!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .username-reference-page>.phone-setting-note{margin:6px 0!important;padding:8px 12px!important;}
+html:root[data-nexus-web=messenger][data-nexus-mode] .settings-center.mobile-settings.telegram-settings-subpage[data-page="accountUsername"]>.settings-heading{grid-template-columns:44px minmax(0,1fr) 58px!important;gap:4px!important}
+html:root[data-nexus-web=messenger][data-nexus-mode] .settings-center.mobile-settings.telegram-settings-subpage[data-page="accountUsername"]>.settings-heading>button:first-child{width:44px!important;height:44px!important}
+html:root[data-nexus-web=messenger][data-nexus-mode] .settings-center.mobile-settings.telegram-settings-subpage[data-page="accountUsername"]>.settings-heading>.settings-header-text-action{width:58px!important}
+html:root[data-nexus-web=messenger][data-nexus-mode] .settings-center.mobile-settings.telegram-settings-subpage[data-page="accountUsername"]>.settings-heading h2{font-size:clamp(15px,4.6vw,19px)!important;padding:0!important;letter-spacing:0!important}

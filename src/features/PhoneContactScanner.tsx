@@ -1,16 +1,19 @@
 import {useEffect, useRef, useState} from 'react';
-import {Flashlight, FlashlightOff, Images} from 'lucide-react';
+import {createPortal} from 'react-dom';
+import {Flashlight, FlashlightOff, Images, X} from 'lucide-react';
 import {parseContactCode} from './contactCode';
+import './phone-qr-reference115.css';
 
 type TorchCapabilities = MediaTrackCapabilities & {torch?: boolean};
 
-export default function PhoneContactScanner({paused, onCode}: {paused: boolean; onCode: (token: string) => void}) {
+export default function PhoneContactScanner({paused, onCode, onClose}: {paused: boolean; onCode: (token: string) => void; onClose:()=>void}) {
   const video = useRef<HTMLVideoElement>(null);
+  const dialog = useRef<HTMLElement>(null),closeButton=useRef<HTMLButtonElement>(null);
   const camera = useRef<MediaStreamTrack | undefined>(undefined);
   const readingFile = useRef(false);
   const lastCameraCode = useRef('');
   const mounted = useRef(false);
-  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useEffect(()=>{mounted.current=true;const before=document.activeElement as HTMLElement|null;closeButton.current?.focus({preventScroll:true});return()=>{mounted.current=false;if(before?.isConnected)before.focus({preventScroll:true});};},[]);
   const callback = useRef(onCode);
   callback.current = onCode;
   const [error, setError] = useState('');
@@ -27,7 +30,7 @@ export default function PhoneContactScanner({paused, onCode}: {paused: boolean; 
   },[]);
 
   useEffect(() => {
-    if (paused||!visible) return;
+    if (paused||!visible) {setReady(false);return;}
     const player = video.current;
     if (!player) return;
     let alive = true, stream: MediaStream | undefined, timer: ReturnType<typeof setInterval> | undefined;
@@ -119,21 +122,38 @@ export default function PhoneContactScanner({paused, onCode}: {paused: boolean; 
     }
   }
 
-  return <div className="phone-qr-scan">
-    <div className="phone-qr-camera"><video ref={video} muted autoPlay playsInline aria-label="Vista de la cámara"/></div>
-    <p>Escanea un código QR de Nexus Chat</p>
-    {error&&<p role="alert">{error}</p>}
-    {!ready&&error&&<button type="button" className="phone-settings-text-action" onClick={()=>setRetry(value=>value+1)}>Reintentar cámara</button>}
-    <footer>
-      <label><Images size={22}/><span className="sr-only">Escanear desde la galería</span><input type="file" accept="image/*" aria-label="Escanear desde la galería" onChange={event=>{
-        const file=event.target.files?.[0];event.target.value='';if(file)void scanImage(file);
-      }}/></label>
-      <button type="button" aria-label={torch?'Apagar linterna':'Encender linterna'} disabled={!hasTorch||paused||!visible} onClick={async()=>{
-        try {
-          await camera.current?.applyConstraints({advanced:[{torch:!torch} as MediaTrackConstraintSet]});
-          setTorch(!torch);
-        } catch {setError('No se pudo usar la linterna.');}
-      }}>{torch?<Flashlight size={22}/>:<FlashlightOff size={22}/>}</button>
-    </footer>
-  </div>;
+  return createPortal(<section ref={dialog} className="nexus-qr-scanner" role="dialog" aria-modal="true" aria-label="Escanear código QR" aria-hidden={paused||undefined} onKeyDown={event=>{
+    if(paused)return;
+    if(event.key==='Escape'){event.stopPropagation();onClose();return;}
+    if(event.key==='Tab'){
+      const controls=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled)')||[]);
+      if(controls.length&&((event.shiftKey&&document.activeElement===controls[0])||(!event.shiftKey&&document.activeElement===controls.at(-1)))){
+        event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
+      }
+    }
+  }}>
+    <video className="nexus-qr-video" ref={video} muted autoPlay playsInline aria-label="Vista de la cámara"/>
+    <header className="nexus-qr-scanner-header">
+      <button ref={closeButton} className="nexus-qr-control" type="button" aria-label="Cerrar escáner" onClick={onClose}><X size={26}/></button>
+      <h2>Escanear código QR</h2>
+    </header>
+    <div className="nexus-qr-scanner-body">
+      <div className="nexus-qr-frame" aria-hidden="true"><i/><i/><i/><i/></div>
+      <div className="nexus-qr-controls-stack">
+        <div className="nexus-qr-scanner-actions">
+          <label className="nexus-qr-control"><Images size={25}/><span className="sr-only">Escanear desde la galería</span><input type="file" accept="image/*" aria-label="Escanear desde la galería" disabled={paused} onChange={event=>{
+            const file=event.target.files?.[0];event.target.value='';if(file)void scanImage(file);
+          }}/></label>
+          <button className="nexus-qr-control" type="button" aria-label={torch?'Apagar linterna':'Encender linterna'} disabled={!hasTorch||paused||!visible||!ready} onClick={async()=>{
+            try {
+              await camera.current?.applyConstraints({advanced:[{torch:!torch} as MediaTrackConstraintSet]});
+              setTorch(!torch);
+            } catch {setError('No se pudo usar la linterna.');}
+          }}>{torch?<Flashlight size={25}/>:<FlashlightOff size={25}/>}</button>
+        </div>
+        {error?<p className="nexus-qr-scanner-description" role="alert">{error}</p>:<p className="nexus-qr-scanner-description">Escanea un código QR de Nexus Chat</p>}
+        {!ready&&error&&<button type="button" className="nexus-qr-retry" disabled={paused} onClick={()=>setRetry(value=>value+1)}>Reintentar cámara</button>}
+      </div>
+    </div>
+  </section>,document.body);
 }

@@ -46,3 +46,12 @@
 .nfc-gold .nfc-emblem>.lucide-star{fill:#ffbb30;stroke:#ffdb78;filter:drop-shadow(0 8px 0 #c28019) drop-shadow(0 0 20px #ffb52f66)}
 .nfc-catalog .nfc-gift-preview>label{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important}
 .nfc-ask-dialog p .nfc-faq-link{display:inline!important;min-height:0!important;padding:0!important;vertical-align:baseline}
+/* Reference reader and two-action question prompt. */
+.nfc-faq .reference-faq-header{text-align:left;padding:12px 4px;margin-bottom:6px}
+.nfc-faq .reference-faq-header h2{font-family:Georgia,serif;font-size:clamp(29px,7vw,38px);line-height:1.12;margin:14px 0}
+.nfc-faq .reference-faq-header>p{color:var(--ps-muted,var(--muted));font-size:16px;margin:0 0 14px}
+.nfc-faq .reference-faq-header blockquote{margin:0 0 8px;padding:8px 14px;border-left:3px solid var(--ps-accent,var(--accent));font-size:16px;line-height:1.5;font-style:italic}
+.reference-help-question{min-height:20vh}
+.reference-question-dialog p{font-size:16px;line-height:1.5}
+.reference-question-dialog footer{justify-content:flex-end!important;gap:16px}
+.reference-question-dialog footer button{color:var(--ps-accent,var(--accent))!important;font-weight:600}

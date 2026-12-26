@@ -52,6 +52,16 @@ jobs:
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-home113" node test-ui/settings-home113.cjs
           NEXUS_SETTINGS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-reference113" node test-ui/settings-reference113.cjs
           NEXUS_PRESENCE_OUTPUT="$RUNNER_TEMP/nexus-inbox-presence" node test-ui/inbox-presence-audit.cjs
+          NEXUS_QR_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-qr-reference115" node test-ui/qr-reference115-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-account115" NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/account-identity115-audit.cjs
+          NEXUS_PHOTO_PICKER_OUTPUT="$RUNNER_TEMP/nexus-profile-photo-picker" NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/profile-photo-picker-audit.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/chat-appearance115.cjs
+          NEXUS_INBOX_CONTACTS_OUTPUT="$RUNNER_TEMP/nexus-contacts-reference115" NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/inbox-contacts-reference115.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_CHAT_REFERENCE_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-conversation-reference115" node test-ui/conversation-reference115-audit.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-contact-profile115" node test-ui/contact-profile115-audit.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_ATTACH_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-mobile-attachments" node test-ui/mobile-attachments-audit.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/phone-expression115.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/sticker-settings115.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,3 +87,10 @@ jobs:
             ${{ runner.temp }}/nexus-settings-reference113/
             ${{ runner.temp }}/nexus-settings-home113/
             ${{ runner.temp }}/nexus-username-profile/
+            ${{ runner.temp }}/nexus-qr-reference115/
+            ${{ runner.temp }}/nexus-account115/
+            ${{ runner.temp }}/nexus-profile-photo-picker/
+            ${{ runner.temp }}/nexus-contacts-reference115/
+            ${{ runner.temp }}/nexus-conversation-reference115/
+            ${{ runner.temp }}/nexus-contact-profile115/
+            ${{ runner.temp }}/nexus-mobile-attachments/
