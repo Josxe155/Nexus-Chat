@@ -8,3 +8,10 @@
 .username-reference-field:focus-within{outline:2px solid var(--ps-accent);outline-offset:-2px;}
 .username-reference-link strong{color:var(--ps-accent)!important;overflow-wrap:anywhere;}
 .username-reference-page{min-width:0;max-width:100%;}
+.contact-profile-link{min-width:0;max-width:100%;}
+.contact-profile-link button{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-width:0;border:0;border-radius:10px;background:transparent;color:inherit;padding:10px 9px;cursor:pointer;}
+.contact-profile-link button:hover,.contact-profile-link button:focus-visible{background:color-mix(in srgb,var(--ps-accent,#3297db) 12%,transparent);}
+.contact-profile-link button>svg{flex:none;color:var(--ps-accent,#3297db);}
+.contact-profile-link button>span{display:grid;gap:4px;flex:1;min-width:0;}
+.contact-profile-link small{color:var(--ps-accent,#3297db);overflow-wrap:anywhere;word-break:break-word;}
+.contact-profile-link p[role=status]{padding:0 9px 7px;margin:0;font-size:13px;}

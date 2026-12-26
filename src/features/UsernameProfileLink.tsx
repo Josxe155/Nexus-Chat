@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {AtSign,UserRound} from 'lucide-react';
 import {SettingsDialog} from './MobileSettingsControls';
 import {resolveRegisteredContact} from './contactResolution';
-import {isUsernameProfilePath,parseUsernameProfilePath} from './profileLinks';
+import {isUsernameProfilePath,parseUsernameProfilePath,usernameProfilePath} from './profileLinks';
 import type {ResolvedContact} from './contactDraft';
 import './username-profile-link.css';
 
@@ -33,6 +33,15 @@ export default function UsernameProfileLink({uid,onContact,lookup=publicLookup,b
   }).catch(()=>{if(live)setError('No se pudo consultar el perfil. Inténtalo de nuevo.');}).finally(()=>{if(live)setPending(false);});
   return()=>{live=false;};
  },[handle,active,uid,lookup,retry,blockedIds.join('|')]);
+ // Normalize legacy, copied percent-encoded or mixed-case links only after login.
+ useEffect(()=>{
+  if(!active||!handle||location.pathname!==path)return;
+  const canonical=usernameProfilePath(handle);
+  if(canonical&&canonical!==path){
+   const url=new URL(location.href);url.pathname=canonical;
+   history.replaceState(history.state,'',url);setPath(url.pathname);
+  }
+ },[path,active,handle]);
  const close=()=>{
   if(busy.current)return;
   // Keep unrelated query parameters or fragments intact (for example invite links).

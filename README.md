@@ -413,3 +413,5 @@ La navegación móvil prioriza las referencias de Telegram Android: fuente Robot
 [Revisión de Ajustes y perfil 26.112](docs/REVISION-AJUSTES-26.112.md): submenús, color de perfil, nuevo chat y confirmación de portapapeles.
 
 [Revisión de perfil y ajustes 26.113](docs/REVISION-PERFIL-Y-AJUSTES-26.113.md): presencia, iconos, perfil expandible, ajustes y catálogo libre.
+
+La actualización **v26.114** adopta enlaces de perfil `/@nombredeusuario`, mantiene la compatibilidad de `/u/nombredeusuario` y añade acciones de compartir y copiar. [Revisión y alcance](docs/REVISION-ENLACES-26.114.md).
