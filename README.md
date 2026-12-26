@@ -416,6 +416,8 @@ La navegación móvil prioriza las referencias de Telegram Android: fuente Robot
 
 La actualización **v26.114** adopta enlaces de perfil `/@nombredeusuario`, mantiene la compatibilidad de `/u/nombredeusuario` y añade acciones de compartir y copiar. [Revisión y alcance](docs/REVISION-ENLACES-26.114.md).
 
+**v26.117** muestra un aviso de desarrollo exclusivo para la versión de escritorio. Continuar permite acceder durante la sesión de la pestaña; Salir cierra la ventana si el navegador lo permite o abandona Nexus Chat.
+
 **v26.116** profundiza en la fidelidad visual de la lista de chats y el perfil propio. [Revisión visual](docs/REVISION-VISUAL-26.116.md).
 
 **v26.115** revisa la fidelidad de QR, perfil, Cuenta, fondos, temas, contactos y ayuda con referencias nuevas. [Cambios y límites reales](docs/REVISION-VISUAL-26.115.md).

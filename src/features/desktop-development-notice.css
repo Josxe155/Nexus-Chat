@@ -1,0 +1,35 @@
+.nexus-desktop-notice{
+ --notice-bg:#f3f8fb;--notice-card:#fff;--notice-text:#142b3a;--notice-muted:#506879;
+ --notice-line:#dae7ef;--notice-accent:#087fbc;--notice-accent-bg:#e7f5fc;--notice-warn:#855000;--notice-warn-bg:#fff7e7;
+ position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+ border:0;padding:clamp(12px,3vw,28px);box-sizing:border-box;overflow:auto;color:var(--notice-text);
+ background:radial-gradient(ellipse at 50% 0,#d7eef9 0%,transparent 65%),var(--notice-bg);
+ font:16px/1.55 Roboto,system-ui,sans-serif;
+}
+.nexus-desktop-notice[data-theme=dark]{
+ --notice-bg:#0e1821;--notice-card:#192633;--notice-text:#f0f7fc;--notice-muted:#afc1ce;
+ --notice-line:#314656;--notice-accent:#7bd2ff;--notice-accent-bg:#203e53;--notice-warn:#ffe0a2;--notice-warn-bg:#3c3020;
+ background:radial-gradient(ellipse at 50% 0,#183a52 0%,transparent 66%),var(--notice-bg);
+}
+.nexus-desktop-notice[open]{display:grid;place-items:center}
+.nexus-desktop-notice::backdrop{background:#0e1821}
+.nexus-desktop-notice-content{width:min(100%,600px);box-sizing:border-box;padding:clamp(22px,4vw,34px);background:var(--notice-card);border:1px solid var(--notice-line);border-radius:30px;box-shadow:0 22px 75px #10293b24;text-align:center}
+.nexus-desktop-notice-brand{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:22px;font-weight:750;letter-spacing:-.03em}
+.nexus-desktop-notice-brand img{display:block;object-fit:contain;border-radius:22px}
+.nexus-desktop-notice-badge{display:inline-flex;gap:7px;align-items:center;margin:20px 0 0;padding:7px 13px;border-radius:999px;background:var(--notice-accent-bg);color:var(--notice-accent);font-size:11px;font-weight:750;letter-spacing:.075em}
+.nexus-desktop-notice h1{margin:14px 0 12px;font-size:clamp(26px,3vw,36px);line-height:1.16;font-weight:760;letter-spacing:-.035em;text-wrap:balance;color:var(--notice-text);outline:none}
+.nexus-desktop-notice-content>p{margin:0;color:var(--notice-muted)}
+.nexus-desktop-notice-warning{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;margin:20px 0;border-radius:15px;background:var(--notice-warn-bg);color:var(--notice-warn);text-align:left;font-size:14px}
+.nexus-desktop-notice-warning svg{margin-top:2px;flex:none}
+.nexus-desktop-notice-warning p{margin:0}
+.nexus-desktop-notice-actions{display:flex;gap:12px}
+.nexus-desktop-notice-actions button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:52px;flex:1;border:1px solid transparent;border-radius:14px;cursor:pointer;font-size:16px;line-height:1.2;font-weight:680;padding:12px}
+.nexus-desktop-notice-actions .nexus-desktop-notice-exit{color:var(--notice-text);background:var(--notice-card);border-color:var(--notice-line)}
+.nexus-desktop-notice-actions .nexus-desktop-notice-continue{color:#fff;background:#087fbc}
+.nexus-desktop-notice-actions .nexus-desktop-notice-continue:hover{background:#006a9e}
+.nexus-desktop-notice-actions .nexus-desktop-notice-exit:hover{background:var(--notice-accent-bg)}
+.nexus-desktop-notice-actions button:focus-visible{outline:3px solid var(--notice-accent);outline-offset:3px}
+.nexus-desktop-notice-actions button:disabled{opacity:.6;cursor:wait}
+.nexus-desktop-notice-content .nexus-desktop-notice-footer{font-size:12px;margin-top:18px}
+@media(max-height:600px){.nexus-desktop-notice[open]{place-items:start center}.nexus-desktop-notice-content{padding:22px}.nexus-desktop-notice-badge{margin-top:14px}.nexus-desktop-notice-warning{margin:16px 0}}
+@media(prefers-reduced-motion:no-preference){.nexus-desktop-notice[open] .nexus-desktop-notice-content{animation:nexus-notice-in .22s ease-out both}@keyframes nexus-notice-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}}

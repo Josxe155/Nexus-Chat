@@ -1,4 +1,5 @@
 import Availability from './features/Availability';
+import DesktopDevelopmentNotice from './features/DesktopDevelopmentNotice';
 
 import ErrorBoundary from './components/ErrorBoundary';
 import {StrictMode} from 'react';
@@ -8,6 +9,6 @@ import './workspaceStyles';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ErrorBoundary><Availability><App /></Availability></ErrorBoundary>
+    <ErrorBoundary><Availability><DesktopDevelopmentNotice><App /></DesktopDevelopmentNotice></Availability></ErrorBoundary>
   </StrictMode>,
 );

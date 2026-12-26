@@ -33,6 +33,7 @@ jobs:
           node --import tsx scripts/saved-messages-shortcut.test.ts
           node --import tsx scripts/tablet-layout.test.ts
           node --import tsx scripts/message-arrival.test.ts
+          node test-ui/desktop-development-audit.cjs
           node test-ui/check.cjs
           node test-ui/viewport-audit.cjs
           node test-ui/dialog-audit.cjs
