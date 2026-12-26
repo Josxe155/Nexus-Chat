@@ -108,7 +108,7 @@ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mod
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-chat-window>.chat-composer .messenger-input-pill>button{color:var(--nx-muted)!important;width:35px;min-width:35px}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-chat-window>.chat-composer .messenger-input-pill textarea{caret-color:var(--nx-accent)!important;color:var(--nx-text)!important;font-size:17px}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-chat-window>.chat-composer .messenger-send{
- background:#2099e3!important;color:white!important;width:41px;height:41px;min-width:41px
+ background:var(--nx-accent,#2099e3)!important;color:var(--nx-accent-ink,white)!important;width:41px;height:41px;min-width:41px
 }
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-chat-window[data-custom-mic=true]>.chat-composer .messenger-send.messenger-microphone{background:var(--mic-color)!important;color:var(--mic-ink)!important}
 .nexus-article-ai{width:100%;display:grid;gap:6px;min-width:0}
