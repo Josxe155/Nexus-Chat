@@ -59,3 +59,6 @@
 .group-leave-confirm {max-width:min(400px,100%);max-height:100%;overflow:auto;border-radius:17px;background:#232e3a;color:#fff;padding:22px;}
 .group-leave-confirm>p {margin:14px 0;line-height:1.5;}.group-leave-confirm>div {display:flex;gap:12px;justify-content:flex-end;}.group-leave-confirm>div>button {padding:10px 14px;color:#6bbdf6;}.group-leave-confirm .group-leave-danger {color:#ff777f;}
 @media(max-height:460px){.group-audio-members{margin-top:0;}.nexus-call-screen.is-group-audio .call-screen-stage{padding:4px 12px;}.group-call-member-heading{padding:3px 4px 9px;}.group-call-person,.group-call-join{min-height:44px;}.nexus-call-screen.is-group-audio .call-more-sheet{max-height:33vh;}}
+
+/* Keep the media mounted while excluding minimized controls from layout hit testing and focus. The badge is portaled to body. */
+.nexus-call-screen.is-minimized{visibility:hidden!important;}
