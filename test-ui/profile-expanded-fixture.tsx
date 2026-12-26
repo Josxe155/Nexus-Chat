@@ -8,7 +8,8 @@ import '../src/features/phone-settings-profile.css';
 import '../src/features/mobile-settings.css';
 const query=new URLSearchParams(location.search);
 const initialPhoto=query.get('empty')==='1'?'':'/nexus.png';
-const account:UserProfile={uid:'profile-expanded-lab',nombre:'Perfil de prueba',username:'nexus_demo',foto:initialPhoto,bio:'Biografía de prueba',estado:'Disponible',online:true,lastSeen:Date.now(),createdAt:Date.now()};
+const stress=query.get('stress')==='1';
+const account:UserProfile={uid:'profile-expanded-lab',nombre:stress?'Perfil de prueba con un nombre extremadamente extenso para validar múltiples líneas sin cortar los botones de acciones':'Perfil de prueba',username:stress?'nexus_demo_usuario_nombre_largo':'nexus_demo',foto:initialPhoto,bio:stress?'Biografía sintética con acentos, saltos lógicos y contenido extenso para probar la adaptación y lectura de los textos en teléfonos pequeños. 这是测试。':'Biografía de prueba',estado:'Disponible',online:true,lastSeen:Date.now(),createdAt:Date.now()};
 function Fixture(){
  const [user,setUser]=useState(account),[section,setSection]=useState('profile'),[busy,setBusy]=useState(false),[deleteCount,setDeleteCount]=useState(0);
  const [theme]=useState(query.get('theme')==='light'?'light':'dark');

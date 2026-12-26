@@ -308,3 +308,67 @@ html:root .phone-settings-dialog .nexus-emoji-background-grid button{background:
  position:sticky;bottom:0;z-index:6;background:linear-gradient(transparent,var(--nx-base,var(--ps-bg)) 25%);padding-bottom:2px
 }
 @media(prefers-reduced-motion:reduce){.phone-profile-page .nexus-profile-hero{animation:none!important;transition:none!important}}
+/* 26.116: refine the owner's portrait profile against the Android reference.
+   Keep the actual single photo and actual profile fields; no gallery history
+   or phone number is fabricated for the expanded presentation. */
+.phone-profile-page .nexus-profile-photo-indicator{
+ position:absolute;z-index:6;left:5px;right:5px;top:2px;height:2px;
+ border-radius:3px;background:#ffffffea;box-shadow:0 1px 2px #0007;pointer-events:none
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu-row{padding:8px 6px}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu-row button{
+ width:42px;height:42px;border:1px solid #ffffff13!important;background:#050608ba!important
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-hero:after{
+ background:linear-gradient(to bottom,rgba(0,0,0,.33),transparent 26%,transparent 47%,rgba(0,0,0,.63) 69%,rgba(0,0,0,.91) 91%,rgba(0,0,0,.95))
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity{left:clamp(16px,4.8vw,23px);right:16px;bottom:84px}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity .telegram-profile-name{font-size:clamp(24px,6.5vw,30px)!important;line-height:1.15!important;letter-spacing:-.25px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity .telegram-profile-online{font-size:14px!important;margin-top:6px!important;color:#dededeea!important}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions{padding:7px 12px 11px;gap:6px}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions button{
+ min-height:52px!important;padding:7px 3px!important;background:#0009!important;
+ border-radius:17px!important;color:#fff!important;font-size:12px!important
+}
+.phone-profile-page .nexus-profile-camera-glyph{display:grid;place-items:center;width:23px;height:22px;position:relative;flex:none}
+.phone-profile-page .nexus-profile-camera-glyph>svg:first-child{width:21px;height:21px}
+.phone-profile-page .nexus-profile-camera-glyph>svg:last-child{position:absolute;right:-2px;bottom:-1px;width:12px;height:12px;stroke-width:3;filter:drop-shadow(0 1px 2px #0007)}
+/* Gesture and browser Back are the normal touch collapse affordances. Keep a
+   separately focusable keyboard/screen-reader control without an extra icon
+   over the photo. It becomes visibly focused when reached by keyboard. */
+.phone-profile-page.is-photo-expanded .nexus-profile-collapse:not(:focus-visible){
+ width:1px!important;height:1px!important;right:0!important;bottom:0!important;
+ clip-path:inset(50%);overflow:hidden;padding:0!important;border:0!important
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-collapse:focus-visible{
+ outline:2px solid white;outline-offset:2px;right:14px;bottom:84px
+}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page=profile] .phone-profile-page .telegram-profile-fields,
+.phone-profile-page .telegram-profile-fields{
+ box-sizing:border-box;border:0;border-radius:17px!important;padding:3px 14px!important;
+ margin:6px 12px 7px!important;overflow:hidden;min-width:0
+}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page=profile] .phone-profile-page .telegram-profile-field,
+.phone-profile-page .telegram-profile-field{
+ box-sizing:border-box;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;
+ min-height:clamp(56px,7.2dvh,61px)!important;height:auto!important;width:100%;min-width:0;
+ gap:5px!important;padding:7px 4px!important;text-align:left;border:0!important
+}
+.phone-profile-page .telegram-profile-field strong{font-size:clamp(16px,4.4vw,18px)!important;font-weight:400!important;line-height:1.23!important;overflow-wrap:anywhere;max-width:100%}
+.phone-profile-page .telegram-profile-field small{font-size:13px!important;line-height:1.25!important;max-width:100%;overflow-wrap:anywhere}
+.phone-profile-page .nexus-profile-post-tabs{border-radius:28px;padding:4px;gap:4px;min-width:0}
+.phone-profile-page .nexus-profile-post-tabs button{font-weight:600;padding:9px 13px;line-height:1.2}
+.phone-profile-page .nexus-profile-post-tabs button[aria-selected=true]{color:#70b8f2;background:color-mix(in srgb,#58a7e9 15%,var(--nx-field))}
+html[data-nexus-mode=light] .phone-profile-page .nexus-profile-post-tabs button[aria-selected=true]{color:#187cc7}
+@media(max-height:450px){
+ .phone-profile-page.is-photo-expanded .nexus-profile-identity{bottom:72px}
+ .phone-profile-page.is-photo-expanded .telegram-profile-actions button{min-height:45px!important;padding:5px 3px!important}
+ .phone-profile-page.is-photo-expanded .nexus-profile-collapse:focus-visible{bottom:74px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .phone-profile-page.is-photo-collapsing .nexus-profile-hero{animation:nexus-profile-collapse .19s cubic-bezier(.2,.65,.2,1) both}
+ @keyframes nexus-profile-collapse{from{transform:translateY(-6px);opacity:.82}to{transform:none;opacity:1}}
+}
+/* In the touch/tablet messenger profile the QR and overflow row IS the title
+   bar, just as on phones. The independent desktop settings header remains. */
+html[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="profile"]>.settings-heading{display:none!important}

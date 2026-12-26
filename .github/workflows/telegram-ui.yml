@@ -62,6 +62,8 @@ jobs:
           NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_ATTACH_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-mobile-attachments" node test-ui/mobile-attachments-audit.cjs
           NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/phone-expression115.cjs
           NEXUS_TEST_URL=http://127.0.0.1:4178 node test-ui/sticker-settings115.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_INBOX_116_OUTPUT="$RUNNER_TEMP/nexus-inbox-reference116" node test-ui/inbox-reference116.cjs
+          NEXUS_TEST_URL=http://127.0.0.1:4178 NEXUS_PROFILE_REFERENCE_OUTPUT="$RUNNER_TEMP/nexus-profile-reference116" node test-ui/profile-reference116.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,3 +96,5 @@ jobs:
             ${{ runner.temp }}/nexus-conversation-reference115/
             ${{ runner.temp }}/nexus-contact-profile115/
             ${{ runner.temp }}/nexus-mobile-attachments/
+            ${{ runner.temp }}/nexus-inbox-reference116/
+            ${{ runner.temp }}/nexus-profile-reference116/

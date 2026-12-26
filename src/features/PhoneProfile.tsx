@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from 'react';
-import {AtSign, Camera, Images, Info, Phone, Trash2, User, Settings, Pencil, QrCode, MoreVertical, Palette, Link2, Check, Sparkles, Star, Heart, Moon, Sun, CircleSlash, Zap, Download, ChevronUp, ChevronRight, ArrowLeft, RotateCcw, Music, Flower2, Cloud, Diamond, Smile, Coffee, Gamepad2, Rocket, Leaf, Shield, Waves, CircleDot, Mountain, Archive as ArchiveIcon} from 'lucide-react';
+import {AtSign, Camera, Images, Info, Phone, Trash2, User, Settings, Pencil, QrCode, MoreVertical, Palette, Link2, Check, Sparkles, Star, Heart, Moon, Sun, CircleSlash, Zap, ImageDown, Plus, ChevronUp, ChevronRight, ArrowLeft, RotateCcw, Music, Flower2, Cloud, Diamond, Smile, Coffee, Gamepad2, Rocket, Leaf, Shield, Waves, CircleDot, Mountain, Archive as ArchiveIcon} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsDialog, SettingsRow} from './MobileSettingsControls';
 import {usernameProfileURL} from './profileLinks';
@@ -136,7 +136,7 @@ function ProfileMenu({user,photo,design,onQr,onUsername,onCopyLink=copyOwnProfil
  useEffect(()=>{if(!menu)return;const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.stopPropagation();setMenu(false);}};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[menu]);
  return <>
     <div className="telegram-profile-menu-row"><button aria-label="Código QR" type="button" onClick={onQr}><QrCode/></button>{collapsed&&<span className="nexus-profile-toolbar-title"><strong>{user.nombre}</strong><small>{storyCount?storyCount+' '+(storyCount===1?'historia':'historias'):'Sin historias'}</small></span>}<button type="button" aria-label="Opciones del perfil" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical/></button></div>
-    {menu&&<><button type="button" className="nexus-profile-menu-dismiss" aria-label="Cerrar opciones del perfil" onClick={()=>setMenu(false)}/><div className="telegram-profile-menu" role="menu"><button role="menuitem" type="button" onClick={()=>{setMenu(false);openColor();}}><Palette/>Cambiar color del perfil</button><button type="button" role="menuitem" onClick={()=>{setMenu(false);onUsername();}}><AtSign/>Cambiar nombre de usuario</button><button type="button" role="menuitem" onClick={async()=>{setMenu(false);setLinkError('');try{await onCopyLink(user.uid,user.username,user.usernameProvisional);}catch{setLinkError('No se pudo copiar el enlace. Inténtalo de nuevo.');}}}><Link2/>Copiar enlace al perfil</button>{expanded&&onDownload&&<button type="button" role="menuitem" title="El navegador descarga la foto en tu dispositivo" disabled={busy} onClick={async()=>{setMenu(false);setLinkError('');try{await onDownload();}catch{setLinkError('No se pudo descargar la foto. Inténtalo de nuevo.');}}}><Download/>Guardar en galería</button>}{expanded&&onDeletePhoto&&<button type="button" role="menuitem" className="nexus-profile-delete-option" disabled={busy} onClick={()=>{setMenu(false);onDeletePhoto();}}><Trash2/>Eliminar foto</button>}</div></>}
+    {menu&&<><button type="button" className="nexus-profile-menu-dismiss" aria-label="Cerrar opciones del perfil" onClick={()=>setMenu(false)}/><div className="telegram-profile-menu" role="menu"><button role="menuitem" type="button" onClick={()=>{setMenu(false);openColor();}}><Palette/>Cambiar color del perfil</button><button type="button" role="menuitem" onClick={()=>{setMenu(false);onUsername();}}><AtSign/>Cambiar nombre de usuario</button><button type="button" role="menuitem" onClick={async()=>{setMenu(false);setLinkError('');try{await onCopyLink(user.uid,user.username,user.usernameProvisional);}catch{setLinkError('No se pudo copiar el enlace. Inténtalo de nuevo.');}}}><Link2/>Copiar enlace al perfil</button>{expanded&&onDownload&&<button type="button" role="menuitem" title="El navegador descarga la foto en tu dispositivo" disabled={busy} onClick={async()=>{setMenu(false);setLinkError('');try{await onDownload();}catch{setLinkError('No se pudo descargar la foto. Inténtalo de nuevo.');}}}><ImageDown/>Guardar en galería</button>}{expanded&&onDeletePhoto&&<button type="button" role="menuitem" className="nexus-profile-delete-option" aria-label="Eliminar foto" disabled={busy} onClick={()=>{setMenu(false);onDeletePhoto();}}><Trash2/>Eliminar</button>}</div></>}
     {colorPicker&&<ProfileColorEditor user={user} photo={photo} design={design}/>}
     {linkError&&<p className="nexus-profile-copy-error" role="alert">{linkError}</p>}
  </>;
@@ -164,12 +164,13 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   const [postsTab,setPostsTab]=useState<'posts'|'archived'>('posts'),[scrolled,setScrolled]=useState(false);
   const hasPhoto=!!user.foto&&photo!==DEFAULT_AVATAR;
   const [photoPickerOpen,setPhotoPickerOpen]=useState(false);
-  const [birthday,setBirthday]=useState<Birthday|null>(null);
-  useEffect(()=>{let active=true;setBirthday(null);void birthdayStore(user.uid).load().then(value=>{if(active)setBirthday(value)}).catch(()=>{});return()=>{active=false}},[user.uid]);
-  const [expanded,setExpanded]=useState(false),[deleteOpen,setDeleteOpen]=useState(false),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('');
+  const [birthday,setBirthday]=useState<Birthday|null>(null),[birthdayLoad,setBirthdayLoad]=useState<'loading'|'ready'|'unavailable'>('loading');
+  useEffect(()=>{let active=true;setBirthday(null);setBirthdayLoad('loading');void birthdayStore(user.uid).load().then(value=>{if(active){setBirthday(value);setBirthdayLoad('ready')}}).catch(()=>{if(active)setBirthdayLoad('unavailable')});return()=>{active=false}},[user.uid]);
+  const [expanded,setExpanded]=useState(false),[photoTransitioned,setPhotoTransitioned]=useState(false),[deleteOpen,setDeleteOpen]=useState(false),[deleteBusy,setDeleteBusy]=useState(false),[deleteError,setDeleteError]=useState('');
   const profilePage=useRef<HTMLDivElement>(null);
   const gesture=useRef<{id:number;x:number;y:number}|null>(null),suppressClick=useRef(false);
   const expandedPhoto=expanded&&hasPhoto;
+  useEffect(()=>{if(expandedPhoto)setPhotoTransitioned(true)},[expandedPhoto]);
   const seen=user.online?'en línea':(!user.privacy?.hideLastSeen&&lastSeenLabel(user.lastSeen,Date.now(),true))||'Sin conexión';
   useEffect(()=>{if(!hasPhoto){setExpanded(false);setDeleteOpen(false);}},[hasPhoto]);
   useMobileBack(expandedPhoto,()=>setExpanded(false),55);
@@ -224,9 +225,10 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   const choosePhoto=()=>{if(onPhoto)setPhotoPickerOpen(true);else go('profilePhotoEdit');};
   const openPhoto=()=>{if(suppressClick.current){suppressClick.current=false;return;}if(!hasPhoto){choosePhoto();return;}if(expandedPhoto)go('profilePhoto');else setExpanded(true);};
   const editUsername=()=>go('accountUsername');
-  const profileActions=<div className="telegram-profile-actions"><button onClick={choosePhoto}><Camera/>Establecer foto</button><button onClick={()=>go('account')}><Pencil/>Editar info.</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:{screen:'settings',fromProfile:true}}))}><Settings/>Ajustes</button></div>;
-  return <div ref={profilePage} className={'phone-profile-page telegram-profile-page'+(expandedPhoto?' is-photo-expanded':'')} style={{'--profile-color':profileColor,'--profile-secondary':profileSecondary,'--profile-name-color':nameDesign.color||'inherit'} as CSSProperties} data-name-customized={!!nameDesign.color}>
+  const profileActions=<div className="telegram-profile-actions"><button onClick={choosePhoto}><span className="nexus-profile-camera-glyph" aria-hidden="true"><Camera/><Plus size={11}/></span>Establecer foto</button><button onClick={()=>go('account')}><Pencil/>Editar info.</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:{screen:'settings',fromProfile:true}}))}><Settings/>Ajustes</button></div>;
+  return <div ref={profilePage} className={'phone-profile-page telegram-profile-page'+(expandedPhoto?' is-photo-expanded':photoTransitioned&&hasPhoto?' is-photo-collapsing':'')} style={{'--profile-color':profileColor,'--profile-secondary':profileSecondary,'--profile-name-color':nameDesign.color||'inherit'} as CSSProperties} data-name-customized={!!nameDesign.color}>
     <div className={'nexus-profile-head'+(scrolled&&!expandedPhoto?' is-profile-scrolled':'')}>
+      {expandedPhoto&&<span className="nexus-profile-photo-indicator" aria-hidden="true"/>}
       <ProfileMenu user={user} photo={photo} design={design} onQr={()=>go('contactQr')} onUsername={editUsername} onCopyLink={onCopyLink}
         expanded={expandedPhoto} busy={busy||deleteBusy} collapsed={scrolled&&!expandedPhoto} storyCount={own?.items.length||0}
         onDownload={hasPhoto?()=>downloadProfileImage(photo):undefined}
@@ -238,18 +240,18 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
         onPointerLeave={event=>{if(!event.currentTarget.hasPointerCapture(event.pointerId))gesture.current=null;}}>
         <ProfilePattern pattern={customized&&!expandedPhoto?profilePattern:'none'}/>
         <div className="phone-profile-photo">
-          <button type="button" className="phone-profile-image-button" aria-label={!hasPhoto?'Establecer foto del perfil':expandedPhoto?'Ver foto del perfil':'Expandir foto del perfil'} aria-expanded={hasPhoto?expandedPhoto:undefined} onClick={openPhoto}><img src={photo} alt="Foto del perfil" draggable={false}/></button>
+          <button type="button" className="phone-profile-image-button" aria-label={!hasPhoto?'Establecer foto del perfil':expandedPhoto?'Ver foto del perfil':'Expandir foto del perfil'} aria-expanded={hasPhoto?expandedPhoto:undefined} aria-description={expandedPhoto?'Desliza hacia arriba o vuelve atrás para contraer la foto.':undefined} onClick={openPhoto}><img src={photo} alt="Foto del perfil" draggable={false}/></button>
         </div>
-        <div className="nexus-profile-identity"><h2 className="telegram-profile-name">{user.nombre}</h2><p className="telegram-profile-online">{seen}</p></div>
+        <div className="nexus-profile-identity"><h2 className="telegram-profile-name" title={user.nombre}>{user.nombre}</h2><p className="telegram-profile-online">{seen}</p></div>
       </div>
       {expandedPhoto&&<button type="button" className="nexus-profile-collapse" aria-label="Contraer foto del perfil" onClick={()=>setExpanded(false)}><ChevronUp size={22}/></button>}
       {profileActions}
     </div>
     <div className="telegram-profile-fields">
-      <button className="telegram-profile-field" onClick={()=>{setNumberOpen(true);setCopied(false);}}><strong>{number||'Número todavía no asignado'}</strong><small>Número de Nexus</small></button>
+      <button className="telegram-profile-field" onClick={()=>{setNumberOpen(true);setCopied(false);}}><strong>{number||'Número no disponible'}</strong><small>Número de Nexus</small></button>
       <button className="telegram-profile-field" onClick={()=>go('info')}><strong>{bio||'Añadir biografía'}</strong><small>Biografía</small></button>
       <button className="telegram-profile-field" onClick={editUsername}><strong className="nexus-profile-username-accent">{user.username?'@'+user.username:'Añadir nombre de usuario'}{nameDesign.pattern!=='none'&&(()=>{const Icon=PROFILE_PATTERNS.find(item=>item.id===nameDesign.pattern)?.Icon;return Icon?<Icon size={18} aria-hidden="true"/>:null;})()}</strong><small>Nombre de usuario</small></button>
-      <button className="telegram-profile-field" onClick={()=>go('account')}><strong>{birthday?new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric'}).format(new Date(birthday.year,birthday.month-1,birthday.day)):'Añadir cumpleaños'}</strong><small>Cumpleaños · Solo tú</small></button>
+      <button className="telegram-profile-field" onClick={()=>go('account')}><strong>{birthday?new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric'}).format(new Date(birthday.year,birthday.month-1,birthday.day)):birthdayLoad==='ready'?'Añadir cumpleaños':birthdayLoad==='loading'?'Consultando cumpleaños…':'Cumpleaños privado'}</strong><small>Cumpleaños · Solo tú</small></button>
     </div>
     <section className={'telegram-profile-posts'+(scrolled?' is-posts-pinned':'')} aria-label="Historias del perfil">
       <div className="nexus-profile-post-tabs" role="tablist" aria-label="Publicaciones del perfil"><button role="tab" type="button" aria-selected={postsTab==='posts'} onClick={()=>setPostsTab('posts')}>Posts</button><button role="tab" type="button" aria-selected={postsTab==='archived'} onClick={()=>setPostsTab('archived')}>Posts archivados</button></div>
@@ -270,7 +272,7 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
     {numberOpen&&<SettingsDialog title="Número de Nexus" onClose={()=>setNumberOpen(false)} actions={<>
       <button type="button" onClick={()=>setNumberOpen(false)}>Cerrar</button>
       <button type="button" disabled={!number} onClick={()=>void copyText(number).then(()=>setCopied(true)).catch(()=>setCopied(false))}>Copiar</button>
-    </>}><p>{number||'Número todavía no asignado'}</p>{copied&&<p role="status">Número copiado.</p>}</SettingsDialog>}
+    </>}><p>{number||'Número no disponible'}</p>{copied&&<p role="status">Número copiado.</p>}</SettingsDialog>}
   </div>;
 }
 
