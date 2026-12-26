@@ -19,7 +19,7 @@ fs.mkdirSync(output,{recursive:true});
   const archive=page.locator('.archive-row'), suggestions=page.locator('.telegram-suggestions');
   await archive.waitFor();await suggestions.waitFor();
   assert.match(await archive.innerText(),/María Demo, Grupo de prueba/);
-  assert.equal(await suggestions.getByRole('button').count(),2);assert.equal(await page.getByText('No hay chats en este filtro').count(),0);
+  assert.equal(await suggestions.getByRole('button').count(),1);assert.match(await suggestions.innerText(),/Carlos Demo/);assert.doesNotMatch(await suggestions.innerText(),/María Demo/);assert.equal(await page.getByText('No hay chats en este filtro').count(),0);
   if(mobile){
    const geometry=await page.evaluate(()=>{const q=s=>{const el=document.querySelector(s),r=el.getBoundingClientRect(),style=getComputedStyle(el);return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,bg:style.backgroundColor}};return {archive:q('.archive-row'),suggestions:q('.telegram-suggestions'),heading:q('.telegram-suggestions h2'),person:q('.telegram-suggestions>button'),search:q('.mobile-search'),bar:q('.telegram-tabbar'),camera:q('.telegram-camera'),compose:q('.new-chat-fab'),header:q('.mobile-header'),shell:q('.mobile-shell')}});
    assert.ok(geometry.archive.y>=geometry.search.bottom && geometry.archive.bottom<=geometry.suggestions.y);
@@ -33,7 +33,7 @@ fs.mkdirSync(output,{recursive:true});
   await archive.click();await page.locator('.mobile-chat-open').first().waitFor();assert.equal(await page.locator('.mobile-chat-open').count(),2);await check('archive');
   await home('');
   const rows=page.locator('.mobile-chat-open');await rows.first().waitFor();assert.equal(await rows.count(),2);
-  assert.equal(await suggestions.count(),0);
+  assert.equal(await suggestions.count(),1);assert.equal(await suggestions.getByRole('button').count(),1);assert.match(await suggestions.innerText(),/Carlos Demo/);
   assert.match(await rows.first().innerText(),/María Demo/);
   await check('active');
   const clipping=await rows.first().evaluate(el=>{const title=el.querySelector(':scope>span:not(.chat-list-avatar)>strong'),small=el.querySelector(':scope>span:not(.chat-list-avatar)>small'),avatar=el.querySelector('.chat-list-avatar'),time=el.querySelector('time');title.textContent='Conversación de prueba con un nombre excesivamente largo para verificar el truncamiento '.repeat(8);small.textContent='Vista de mensaje de prueba muy larga '.repeat(8);const a=avatar.getBoundingClientRect(),t=title.getBoundingClientRect(),m=time.getBoundingClientRect(),p=el.getBoundingClientRect();return{titleOverflow:title.scrollWidth>title.clientWidth,previewOverflow:small.scrollWidth>small.clientWidth,ellipse:getComputedStyle(title).textOverflow,avatarInside:a.x>=p.x&&a.right<t.x,timeInside:m.right<=p.right,titleInside:t.right<=m.x+1};});

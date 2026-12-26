@@ -614,3 +614,53 @@ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mod
 }
 .mobile-shell:not(.desktop-shell)[data-home-inbox=true] .mobile-chat-open>aside{flex:0 0 auto;align-self:flex-start;padding-top:6px;min-width:36px;}
 .mobile-shell:not(.desktop-shell)[data-home-inbox=true] .mobile-chat-open time{font-size:12px!important;}
+
+/* Inbox selection: the normal header becomes the action bar, while rows,
+   archive, contacts and the common floating navigation remain in place. */
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell[data-inbox-selecting=true]>.mobile-header{
+ display:flex!important;align-items:center;gap:2px!important;padding:0 6px!important;justify-content:flex-start;
+}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell[data-inbox-selecting=true]>.mobile-header>button{
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px;order:initial!important;display:grid!important;place-items:center;padding:0!important;background:transparent!important;color:var(--nx-text)!important;
+}
+.mobile-shell[data-inbox-selecting=true]>.mobile-header>button>svg{width:23px!important;height:23px!important;stroke-width:1.9;}
+.mobile-shell[data-inbox-selecting=true] .inbox-selection-count{font-size:19px;font-weight:500;color:var(--nx-text);flex:1;min-width:12px;margin-left:17px;line-height:1;}
+.mobile-shell[data-inbox-selecting=true] .chat-list-avatar{position:relative;overflow:visible!important;}
+.mobile-shell[data-inbox-selecting=true] .inbox-avatar-check{
+ position:absolute;right:-4px;bottom:-4px;width:23px;height:23px;border-radius:50%;background:#5ec33b;color:white;display:grid;place-items:center;box-sizing:border-box;border:2px solid var(--nx-base);z-index:2;
+}
+.mobile-shell[data-inbox-selecting=true] .inbox-avatar-check>svg{width:15px;height:15px;}
+.mobile-shell[data-inbox-selecting=true] .telegram-suggestions button:disabled,.mobile-shell[data-inbox-selecting=true] .archive-row:disabled{opacity:1!important;cursor:default;}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .telegram-selection-menu{
+ top:8px!important;right:12px!important;width:min(246px,calc(100% - 24px))!important;max-height:calc(100% - 18px)!important;overflow:auto!important;background:color-mix(in srgb,var(--nx-field) 84%,var(--nx-accent) 16%)!important;padding:2px 7px!important;
+}
+.telegram-selection-menu>button{min-height:46px!important;height:auto!important;padding:10px 12px!important;gap:15px!important;}
+.telegram-selection-menu>button>span{white-space:normal;line-height:1.25;text-align:left;min-width:0;}
+.telegram-selection-menu>button>svg{width:23px;height:23px;flex:none;}
+.inbox-archive-notice{
+ position:absolute;z-index:31;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));min-height:48px;border-radius:12px;padding:7px 10px;display:flex;align-items:center;gap:10px;color:var(--nx-text);background:color-mix(in srgb,var(--nx-field) 87%,var(--nx-accent) 13%);box-shadow:0 5px 16px #0002;pointer-events:auto;
+}
+.inbox-archive-notice>span:nth-child(2){flex:1;min-width:0;font-size:15px;line-height:1.25;}
+.inbox-archive-notice .archive-notice-icon{width:39px;height:39px;flex:0 0 39px;background:color-mix(in srgb,var(--nx-accent) 14%,var(--nx-field));color:var(--nx-text);border-radius:50%;display:grid;place-items:center;}
+.inbox-archive-notice>button{color:var(--nx-accent);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;min-height:44px;white-space:nowrap;flex:none;}
+.mobile-shell:has(>.inbox-archive-notice)>.telegram-fab{bottom:calc(139px + env(safe-area-inset-bottom))!important;}
+@media(max-width:359px){
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell[data-inbox-selecting=true]>.mobile-header>button{width:40px!important;min-width:40px!important;flex-basis:40px;}
+ .mobile-shell[data-inbox-selecting=true] .inbox-selection-count{margin-left:10px;}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-nexus-web=messenger]:not([data-motion=off]) .inbox-avatar-check{animation:nexus-popup-enter .15s ease-out both;}
+ html[data-nexus-web=messenger]:not([data-motion=off]) .inbox-archive-notice{animation:nexus-popup-enter .18s ease-out both;}
+}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .mobile-shell:not(.desktop-shell)[data-home-inbox=true]:has(>.inbox-archive-notice)>.telegram-fab{
+ bottom:calc(139px + env(safe-area-inset-bottom))!important;
+}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace] .nexus-workspace .mobile-shell[data-inbox-selecting=true]>.mobile-header>button>svg{
+ width:24px!important;height:24px!important;max-width:none!important;max-height:none!important;
+}
+.mobile-shell[data-inbox-selecting=true]>.mobile-header>button[aria-label^="Fijar"]>svg,.mobile-shell[data-inbox-selecting=true]>.mobile-header>button[aria-label^="Desfijar"]>svg{transform:rotate(45deg)!important;}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace] .nexus-workspace .selection-menu-scrim{background:transparent!important;backdrop-filter:none!important;}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=dark][data-nexus-palette=blue] .nexus-workspace .telegram-selection-menu{background:#263543!important;}
+@media(hover:none){
+ .telegram-selection-menu>button:hover:not(:focus-visible),.telegram-selection-menu>button:focus:not(:focus-visible){background:transparent!important;}
+}
