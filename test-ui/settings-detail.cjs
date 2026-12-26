@@ -5,22 +5,22 @@ const path=require('node:path');
 const out=process.env.NEXUS_SETTINGS_AUDIT_OUTPUT||'/tmp/nexus-settings-detail';
 fs.mkdirSync(out,{recursive:true});
 const pages=[
- ['Cuenta','account',['Tu cuenta','Inicio de sesión y seguridad']],
+ ['Cuenta','account',['Tu nombre','Inicio de sesión y seguridad']],
  ['Ajustes de chats','chats',['Tamaño del texto de mensajes','Tema de color','Ajustes de chat']],
  ['Privacidad y seguridad','privacy',['Seguridad','Privacidad','Contactos']],
  ['Notificaciones','notifications',['Chats privados','Grupos','Historias','Llamadas']],
- ['Datos y almacenamiento','storage',['Uso de almacenamiento','Descarga automática de multimedia']],
- ['Carpetas de chats','lists',['Crear nueva carpeta','Tus carpetas']],
+ ['Datos y almacenamiento','storage',['Uso de almacenamiento','Autodescarga de multimedia']],
+ ['Carpetas de chats','lists',['Crear nueva carpeta','Todos los chats']],
  ['Dispositivos','devices',['Nexus Chat Web','Audio y vídeo']],
- ['Ahorro de energía','energy',['Animaciones','Usar menos datos en llamadas']],
+ ['Ahorro de energía','energy',['Opciones de ahorro de energía','Usar menos datos en llamadas']],
  ['Idioma','language',['Idioma de la aplicación','Español']],
- ['Funciones gratuitas de Nexus','freeFeatures',['Personalización','Carpetas de chats']],
- ['Estrellas de Nexus','nexusStars',['Las estrellas son una función','Explorar funciones gratuitas']],
- ['Nexus Business','nexusBusiness',['Herramientas disponibles','Carpetas de chats']],
- ['Enviar un regalo','nexusGift',['El catálogo de regalos','Elegir contacto']],
- ['Hacer una pregunta','helpFeedback',['Escribe tu pregunta','Compartir pregunta']],
- ['Preguntas frecuentes','helpCenter',['Temas de ayuda','Artículos populares']],
- ['Funciones de Nexus','nexusFunctions',['Mensajería y organización','Nexus AI']],
+ ['Funciones gratuitas de Nexus','freeFeatures',['Personalización y herramientas','Carpetas de chats','Acceso gratuito']],
+ ['Estrellas de Nexus','nexusStars',['Las estrellas son una función','Explorar funciones gratuitas','Sin monedero activo']],
+ ['Nexus Business','nexusBusiness',['Herramientas disponibles','Carpetas de chats','Aún no disponibles']],
+ ['Enviar un regalo','nexusGift',['El catálogo de regalos','Tus contactos','Este eres tú']],
+ ['Hacer una pregunta','helpFeedback',['Preguntar a Nexus Assistant','Compartir pregunta']],
+ ['Preguntas frecuentes','helpCenter',['Temas de ayuda','Mensajería y contactos']],
+ ['Funciones de Nexus','nexusFunctions',['Personalización y herramientas','Nexus Assistant','Filtros de chats']],
  ['Política de privacidad','helpPolicy',['Tu cuenta y tus conversaciones','Servicios externos']]
 ];
 (async()=>{
@@ -55,7 +55,8 @@ const pages=[
    if(key==='storage'){
      await settings.getByRole('button',{name:/^Con Wi-Fi/}).click();await p.getByRole('dialog',{name:'Con Wi-Fi',exact:true}).waitFor();await p.getByRole('dialog').getByRole('button',{name:'Cancelar'}).click();
    }
-   if(key==='helpFeedback')assert.ok(await settings.getByRole('button',{name:'Compartir pregunta'}).isDisabled());
+   if(key==='helpFeedback'){const ask=p.getByRole('dialog',{name:'Hacer una pregunta'});await ask.waitFor();await ask.getByRole('button',{name:'Compartir',exact:true}).click();assert.ok(await settings.getByRole('button',{name:'Compartir pregunta'}).isDisabled());await settings.getByRole('textbox',{name:'Escribe tu pregunta'}).waitFor();}
+   if(key==='helpCenter'){await settings.getByRole('navigation',{name:'Temas de ayuda'}).waitFor();await settings.getByRole('searchbox',{name:'Buscar en preguntas frecuentes'}).fill('micrófono');await settings.getByText('Mensajes de voz y llamadas',{exact:true}).waitFor();}
    results.push({name,key});console.log('PASS',name,key);
    await settings.getByRole('button',{name:'Volver a configuración',exact:true}).click();
    await settings.getByRole('button',{name:/^Cuenta/}).waitFor();

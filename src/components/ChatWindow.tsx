@@ -58,6 +58,7 @@ import PhotoEditor from '../features/PhotoEditor';
 import {useDeleteUndo} from '../features/DeleteUndo';
 import {editPollQuestion} from '../features/chatService';
 import {usePersonal,setMessageFlag,hideMessages,flagId,visibleMessage,readDraft,writeDraft} from '../features/PersonalState';
+import {GIFT_DRAFT_EVENT,mergeGiftDraft,type GiftDraftDetail} from '../features/giftDraft';
 import {MessageTick,canReadReceipt} from '../features/Receipts';
 import {retryMessage,discardMessage} from '../features/Outbox';
 import {Forward,Copy,Star,CheckSquare,Clock,ChevronDown} from 'lucide-react';
@@ -217,6 +218,23 @@ export default function ChatWindow({
   const textareaRef=useRef<HTMLTextAreaElement|null>(null);
   const [inputText,setInputText]=useState(()=>readDraft(currentUser.uid,activeChat.id));
   useEffect(()=>{writeDraft(currentUser.uid,activeChat.id,inputText);},[inputText,currentUser.uid,activeChat.id]);
+  const liveDraft=useRef(inputText);
+  liveDraft.current=inputText;
+  useEffect(()=>{
+    const append=(event:Event)=>{
+      const detail=(event as CustomEvent<GiftDraftDetail>).detail;
+      if(!detail||detail.handled||detail.uid!==currentUser.uid||detail.chatId!==activeChat.id||typeof detail.text!=='string'||!detail.text.trim())return;
+      detail.handled=true;
+      try{
+        const next=mergeGiftDraft(liveDraft.current,detail.text);
+        liveDraft.current=next;
+        writeDraft(currentUser.uid,activeChat.id,next);
+        setInputText(next);
+      }catch(error){detail.error=error instanceof Error?error.message:'No se pudo preparar el borrador.';}
+    };
+    window.addEventListener(GIFT_DRAFT_EVENT,append);
+    return()=>window.removeEventListener(GIFT_DRAFT_EVENT,append);
+  },[currentUser.uid,activeChat.id]);
   const [isSending, setIsSending] = useState(false);
   const sendingRef = useRef(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);

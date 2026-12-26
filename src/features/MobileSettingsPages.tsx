@@ -1,25 +1,28 @@
 import {ApplicationLockSettings} from './ApplicationLock';
 import {useEffect,useState,type CSSProperties,type ReactNode} from 'react';
-import {Archive,AtSign,ArrowRight,Bell,CalendarClock,Check,CheckCheck,Clock,Download,Eye,Folder,HardDrive,Image,Info,Lock,Mic,Smile,Sticker,SquarePlay,Timer,CircleGauge,SlidersHorizontal,RefreshCw,MapPin,MessageCircle,Palette,Phone,Shield,Smartphone,Trash2,User,Users,Wifi} from 'lucide-react';
+import {BatteryLow,Archive,AtSign,ArrowRight,Bell,CalendarClock,Check,CheckCheck,Clock,Download,Eye,Folder,HardDrive,Image,Info,Lock,Mic,Smile,Sticker,SquarePlay,Timer,CircleGauge,SlidersHorizontal,RefreshCw,MapPin,MessageCircle,Palette,Phone,Shield,Smartphone,Trash2,User,Users,Wifi} from 'lucide-react';
 import {SettingsRow as Row,SettingsHero as Hero,SettingsChoiceDialog,SettingsDialog,type SettingsChoice} from './MobileSettingsControls';
 import MobileSettingsHelp,{mobileHelpTitles} from './MobileSettingsHelp';
 import {browserConnection,downloadFields,mobileColors,mobileIconURL,mobileIcons,networkProfile,readMobileAccent,readMobileIcon,saveMobileBranding,type DownloadNetwork,type DownloadSelection,type NoticeVibration} from './mobileSettingsModel';
 import {TONE_NAMES} from './Sounds';
 import {useExperience,saveExperience} from './DeviceExperience';
-import {DEFAULT_PREFERENCES,setThemeMode,type Preferences,type ThemeMode} from './preferences';
+import {DEFAULT_PREFERENCES,setThemeMode,useTheme,type Preferences,type ThemeMode} from './preferences';
 import type {PrivacyOptions} from './privacy';
+import {useInterfacePalette,defaultBubble,type Palette as ChatPalette} from './InterfacePalette';
+import {openMediaDB} from './mediaCache';
 import {sizeLabel} from './StorageData';
 import {fileUsage,transferKey} from './transferUsage';
 import {useActiveLocations,stopLiveLocation} from './LiveLocation';
 import './mobile-settings.css';
+import './settings-reference113.css';
 
-type Props={page:string;uid:string;go:(page:string)=>void;chooseAudience:(field:'lastSeen'|'photo'|'info'|'status'|'group')=>void;privacy:PrivacyOptions;updatePrivacy:(patch:Partial<PrivacyOptions>)=>void;audienceNames:Record<string,string>;duration:string;preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;notificationPreference:(patch:Partial<Preferences['notifications']>)=>void;mode:ThemeMode;updateMode:(mode:ThemeMode)=>void;pushControl:ReactNode;chatHistory:ReactNode;storageManage:ReactNode;appearancePreview:ReactNode};
-export const mobilePageTitles={...mobileHelpTitles,noticeBadge:'Contador del icono de la aplicación',appIcon:'Icono de la aplicación',appStyle:'Estilo de la aplicación',animation:'Animación',focus:'Horarios de enfoque',usage:'Uso de datos',livePrivacy:'Ubicación en tiempo real',lockPrivacy:'Bloqueo de aplicación',privacyContact:'Revisión de privacidad',privacyInfo:'Revisión de privacidad',privacyChats:'Revisión de privacidad',privacyAccount:'Revisión de privacidad',chatHistory:'Historial de chats',chatTransfer:'Transferir chats',storageTemporary:'Mensajes temporales',privacyContacts:'Contactos'};
+type Props={onBack?:()=>void;page:string;uid:string;go:(page:string)=>void;chooseAudience:(field:'lastSeen'|'photo'|'info'|'status'|'group')=>void;privacy:PrivacyOptions;updatePrivacy:(patch:Partial<PrivacyOptions>)=>void;audienceNames:Record<string,string>;duration:string;preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;notificationPreference:(patch:Partial<Preferences['notifications']>)=>void;mode:ThemeMode;updateMode:(mode:ThemeMode)=>void;pushControl:ReactNode;chatHistory:ReactNode;storageManage:ReactNode;appearancePreview:ReactNode};
+export const mobilePageTitles={...mobileHelpTitles,noticeBadge:'Contador del icono de la aplicación',appIcon:'Icono de la aplicación',appStyle:'Estilo de la aplicación',animation:'Animación',focus:'Horarios de enfoque',usage:'Uso de datos',livePrivacy:'Ubicación en tiempo real',lockPrivacy:'Bloqueo de aplicación',privacyContact:'Revisión de privacidad',privacyInfo:'Revisión de privacidad',privacyChats:'Revisión de privacidad',privacyAccount:'Revisión de privacidad',chatHistory:'Historial de chats',chatTransfer:'Transferir chats',storageTemporary:'Mensajes temporales',privacyContacts:'Contactos',noticeMessages:'Chats privados',noticeGroups:'Grupos',noticeStories:'Historias',noticeCalls:'Llamadas',noticeReactions:'Reacciones'};
 export const phoneSettingsPages=new Set([...Object.keys(mobilePageTitles),'appAppearance','chats','privacy','privacyReview','accessibility','help','notifications','storage','storageManage']);
 const options=(items:[string,string][])=>items.map(([value,label])=>({value,label}));
 const vibrations=options([['off','Desactivada'],['default','Predeterminada'],['short','Corta'],['long','Larga']]);
 const modeNames={system:'Predeterminado del sistema',light:'Claro',dark:'Oscuro'};
-const networks:{id:DownloadNetwork;label:string}[]=[{id:'mobile',label:'Con datos móviles'},{id:'wifi',label:'Con Wi-Fi'},{id:'roaming',label:'En itinerancia'}];
+const networks:{id:DownloadNetwork;label:string}[]=[{id:'mobile',label:'Con datos móviles'},{id:'wifi',label:'Con Wi-Fi'},{id:'roaming',label:'En roaming'}];
 const labelFor=(downloads:DownloadSelection)=>Object.entries(downloadFields).filter(([key])=>downloads[key as keyof DownloadSelection]).map(([,label])=>label).join(', ')||'Ningún archivo';
 
 function Switch({label,detail,icon:Icon,value,onChange}:{label:string;detail?:string;icon?:typeof Info;value:boolean;onChange:(checked:boolean)=>void}){
@@ -30,8 +33,10 @@ export default function MobileSettingsPages(p:Props){
  const {page,uid,go,chooseAudience,privacy,updatePrivacy,audienceNames,duration,preferences,chatPreference,notificationPreference}=p;
  const [choice,setChoice]=useState<SettingsChoice|null>(null),[resetUsage,setResetUsage]=useState(false),[resetNotices,setResetNotices]=useState(false),[usage,setUsage]=useState(()=>fileUsage(uid)),[accent,setAccent]=useState(readMobileAccent),[icon,setIcon]=useState(readMobileIcon),[locationError,setLocationError]=useState('');
  const [schedule,setSchedule]=useState(()=>preferences.notifications.focus||{start:'22:00',end:'07:00'}),[scheduleOpen,setScheduleOpen]=useState(false);
+ const palette=useInterfacePalette(),theme=useTheme(),[cacheBytes,setCacheBytes]=useState<number>();
  const experience=useExperience(),activeLocations=useActiveLocations(uid,page==='livePrivacy');
  useEffect(()=>{const refresh=()=>setUsage(fileUsage(uid));refresh();window.addEventListener('nexus:transfer-usage',refresh);return()=>window.removeEventListener('nexus:transfer-usage',refresh);},[uid]);
+ useEffect(()=>{if(page!=='storage')return;let live=true;openMediaDB(uid).then(database=>new Promise<number>((resolve,reject)=>{const transaction=database.transaction('files'),cursor=transaction.objectStore('files').openCursor();let bytes=0;cursor.onsuccess=()=>{const row=cursor.result;if(row){bytes+=Number(row.value.size)||0;row.continue();}else resolve(bytes);};cursor.onerror=()=>reject(cursor.error);transaction.oncomplete=()=>database.close();transaction.onerror=()=>database.close();})).then(bytes=>{if(live)setCacheBytes(bytes);},()=>{});return()=>{live=false;};},[page,uid]);
  const radio=(title:string,items:SettingsChoice['options'],selected:string,save:(value:string)=>void,description?:string,accept?:string)=>setChoice({title,options:items,selected:[selected],save:values=>save(values[0]),description,accept});
  const clock=()=>go('temporary');
  const privacyRows=(items:[string,string,()=>void,typeof Info][])=>items.map(([label,detail,onClick,Icon])=><Row key={label} label={label} detail={detail} icon={Icon} end={<ArrowRight size={18}/>} onClick={onClick}/>);
@@ -48,6 +53,9 @@ export default function MobileSettingsPages(p:Props){
   }});
  };
 
+ const value=(text:string)=><small className="phone-setting-value">{text}</small>;
+ const split=(label:string,detail:string,icon:typeof Info|undefined,checked:boolean,onClick:()=>void,onChange:(checked:boolean)=>void)=><div className="reference-split-row" key={label}><Row label={label} detail={detail} icon={icon} onClick={onClick}/><Switch label={'Activar '+label.toLowerCase()} value={checked} onChange={onChange}/></div>;
+ const noticeRow=(key:'messages'|'groups'|'statuses'|'calls',title:string,icon:typeof Info,next:string)=>split(title,'Toca para cambiar',icon,preferences.notifications[key].enabled,()=>go(next),enabled=>notificationPreference({[key]:{...preferences.notifications[key],enabled}}));
  function notificationSection(key:'messages'|'groups'|'statuses'|'calls',title:string){
   const settings=preferences.notifications[key],calls=key==='calls';
   const update=(patch:Partial<typeof settings>)=>notificationPreference({[key]:{...settings,...patch}});
@@ -55,9 +63,9 @@ export default function MobileSettingsPages(p:Props){
   const toneOptions=options([['0','Silencio'],...TONE_NAMES.map((name,index):[string,string]=>[String(index+1),name])]);
   return group(title,<>
     <Switch label={calls?'Notificaciones de llamadas':'Mostrar notificaciones'} value={settings.enabled} onChange={enabled=>update({enabled})}/>
-    <Row label={tone} detail={toneOptions.find(option=>option.value===String(settings.tone))?.label}
+    <Row label={tone} end={value(toneOptions.find(option=>option.value===String(settings.tone))?.label||'Silencio')}
       onClick={()=>radio(tone,toneOptions,String(settings.tone),value=>update({tone:Number(value)}),undefined,'Guardar')}/>
-    <Row label="Vibración" detail={vibrations.find(option=>option.value===(settings.vibration||'off'))?.label}
+    <Row label="Vibración" end={value(vibrations.find(option=>option.value===(settings.vibration||'off'))?.label||'Desactivada')}
       onClick={()=>radio('Vibración',vibrations,settings.vibration||'off',value=>update({vibration:value as NoticeVibration}))}/>
     {!calls&&<Switch label="Prioridad de avisos" detail="Muestra avisos en la parte superior cuando Nexus está abierto."
       value={('highPriority' in settings?settings.highPriority:undefined)??preferences.notifications.banner==='always'} onChange={highPriority=>update({highPriority})}/>}
@@ -100,10 +108,13 @@ export default function MobileSettingsPages(p:Props){
       <div className="telegram-chat-preview" data-size={experience.font} aria-label="Vista previa del tamaño de mensajes">
         <div className="telegram-preview-in">¡Hola! Así se verán tus mensajes.<small>12:00</small></div><div className="telegram-preview-out">¡Me gusta! <small>12:01 ✓✓</small></div>
       </div>
-    </>)}
-    {group('Tema de color',<>
-      <Row label="Modo nocturno" detail={modeNames[p.mode]} icon={Palette} onClick={()=>go('theme')}/>
       <Row label="Cambiar fondo de chat" icon={Image} onClick={()=>go('background')}/>
+      <Row label="Cambiar color de mensajes" icon={Palette} end={p.appearancePreview} onClick={()=>go('bubble')}/>
+    </>)}
+    {group('Tema de color' ,<>
+      <div className="reference-theme-strip">{([['graphite','Grafito'],['green','Verde'],['blue','Azul'],['purple','Violeta']] as [ChatPalette,string][]).map(([id,title])=><button key={id} type="button" aria-label={'Tema '+title} aria-pressed={palette===id} style={{'--reference-bubble':defaultBubble(id,theme)} as CSSProperties} onClick={()=>{localStorage.setItem('nexus-interface-palette',id);window.dispatchEvent(new Event('nexus:interface-palette'));}}><span aria-hidden="true"><i/><i/></span><small>{title}</small></button>)}</div>
+      <Row label={theme==='dark'?'Cambiar al modo diurno':'Cambiar al modo nocturno'} icon={Palette} onClick={()=>{const next=theme==='dark'?'light':'dark';setThemeMode(next);p.updateMode(next);}}/>
+      <Row label="Modo de pantalla" end={value(modeNames[p.mode])} onClick={()=>go('theme')}/>
       <Row label="Estilo y colores de chat" detail="Temas, burbujas y fondo" end={p.appearancePreview} onClick={()=>go('appearance')}/>
       <Row label="Icono y color de la aplicación" icon={Smartphone} onClick={()=>go('appAppearance')}/>
     </>)}
@@ -125,20 +136,20 @@ export default function MobileSettingsPages(p:Props){
  case 'privacy':content=
   <>
     {group('Seguridad',<>
-      <Row label="Bloqueo de aplicación" icon={Lock} onClick={()=>go('lockPrivacy')}/>
       <Row label="Contraseña" icon={Shield} onClick={()=>go('accountPassword')}/>
-      <Row label="Notificaciones de seguridad" icon={Bell} onClick={()=>go('security')}/>
+      <Row label="Autoeliminar mensajes" end={value(duration)} icon={Timer} onClick={clock}/>
+      <Row label="Bloqueo de aplicación" icon={Lock} onClick={()=>go('lockPrivacy')}/>
+      <Row label="Usuarios bloqueados" icon={User} end={value(String(privacy.blockedIds.length))} onClick={()=>go('blocked')}/>
       <Row label="Dispositivos" icon={Smartphone} onClick={()=>go('devices')}/>
-      <Row label="Autoeliminar mensajes" detail={duration} icon={Timer} onClick={clock}/>
+      <Row label="Notificaciones de seguridad" icon={Bell} onClick={()=>go('security')}/>
     </>)}
     {group('Privacidad',<>
-      <Row label="Usuarios bloqueados" end={<small className="phone-setting-value">{privacy.blockedIds.length}</small>} onClick={()=>go('blocked')}/>
-      <Row label="Última vez y en línea" detail={audienceNames[privacy.lastSeenAudience]} onClick={()=>chooseAudience('lastSeen')}/>
-      <Row label="Fotos de perfil" detail={audienceNames[privacy.photoAudience]} onClick={()=>chooseAudience('photo')}/>
-      <Row label="Biografía" detail={audienceNames[privacy.infoAudience]} onClick={()=>chooseAudience('info')}/>
-      <Row label="Historias" detail={audienceNames[privacy.statusAudience]} onClick={()=>chooseAudience('status')}/>
-      <Row label="Llamadas" detail={privacy.silenceUnknown?'Desconocidos silenciados':'Todas las llamadas'} onClick={()=>go('callPrivacy')}/>
-      <Row label="Grupos" detail={audienceNames[privacy.groupAudience]} onClick={()=>chooseAudience('group')}/>
+      <Row label="Última vez y en línea" end={value(audienceNames[privacy.lastSeenAudience])} onClick={()=>chooseAudience('lastSeen')}/>
+      <Row label="Fotos de perfil" end={value(audienceNames[privacy.photoAudience])} onClick={()=>chooseAudience('photo')}/>
+      <Row label="Llamadas" end={value(privacy.silenceUnknown?'Desconocidos silenciados':'Todas')} onClick={()=>go('callPrivacy')}/>
+      <Row label="Biografía" end={value(audienceNames[privacy.infoAudience])} onClick={()=>chooseAudience('info')}/>
+      <Row label="Historias" end={value(audienceNames[privacy.statusAudience])} onClick={()=>chooseAudience('status')}/>
+      <Row label="Invitaciones a grupos" end={value(audienceNames[privacy.groupAudience])} onClick={()=>chooseAudience('group')}/>
       <Switch label="Confirmaciones de lectura" detail="Si las desactivas, tampoco podrás ver las confirmaciones en chats privados." value={privacy.readReceipts} onChange={readReceipts=>updatePrivacy({readReceipts})}/>
     </>)}
     {group('Contactos',<>
@@ -162,12 +173,15 @@ export default function MobileSettingsPages(p:Props){
  case 'livePrivacy':content=<><Hero icon={MapPin} title="Ubicación en tiempo real" detail={activeLocations.length?'Compartes tu ubicación en los siguientes chats.':'No estás compartiendo tu ubicación en tiempo real con ningún chat en este navegador.'}/>{activeLocations.map(item=><Row key={item.id} label={item.chat.title||'Conversación'} detail="Dejar de compartir" icon={MapPin} onClick={()=>void stopLiveLocation(item.id).catch(()=>setLocationError('No se pudo confirmar el cierre en el servidor.'))}/>)}{locationError&&<p className="phone-setting-note" role="alert">{locationError}</p>}</>;break;
  case 'notifications':content=
   <div className="phone-notification-settings">
-    {notificationSection('messages','Chats privados')}
-    {notificationSection('groups','Grupos')}
-    {notificationSection('statuses','Historias')}
-    {notificationSection('calls','Llamadas')}
+    {group('Notificaciones de mensajes',<>
+      {noticeRow('messages','Chats privados',User,'noticeMessages')}
+      {noticeRow('groups','Grupos',Users,'noticeGroups')}
+      {noticeRow('statuses','Historias',SquarePlay,'noticeStories')}
+      <Row label="Reacciones" icon={Smile} detail="Configura por tipo de conversación" onClick={()=>go('noticeReactions')}/>
+    </>)}
+    {group('Llamadas',noticeRow('calls','Notificaciones de llamadas',Phone,'noticeCalls'))}
+    {group('Globo en el icono',<Row label="Contador del icono de la aplicación" end={value(preferences.notifications.badge==='never'?'No':preferences.notifications.badge==='always'?'Sí':'En segundo plano')} onClick={()=>go('noticeBadge')}/>)}
     <div className="phone-settings-group">
-      <Row label="Contador del icono de la aplicación" detail="Configura el contador de Nexus" onClick={()=>go('noticeBadge')}/>
       <Row label="Horarios de enfoque" detail={preferences.notifications.focus?preferences.notifications.focus.start+" – "+preferences.notifications.focus.end:'Silencia los avisos en los horarios que elijas'} onClick={()=>go('focus')}/>
     </div>
     {group('Notificaciones en la aplicación',<>
@@ -179,6 +193,11 @@ export default function MobileSettingsPages(p:Props){
     {group('Avisos del navegador',p.pushControl)}
     {group('Restablecer',<Row label="Restablecer todas las notificaciones" icon={RefreshCw} onClick={()=>setResetNotices(true)}/>)}
   </div>;break;
+ case 'noticeMessages':content=notificationSection('messages','Chats privados');break;
+ case 'noticeGroups':content=notificationSection('groups','Grupos');break;
+ case 'noticeStories':content=notificationSection('statuses','Historias');break;
+ case 'noticeCalls':content=notificationSection('calls','Llamadas');break;
+ case 'noticeReactions':content=group('Notificaciones de reacciones',<>{(['messages','groups','statuses'] as const).map((key,index)=><Switch key={key} label={['Chats privados','Grupos','Historias'][index]} value={preferences.notifications[key].reactions} onChange={reactions=>notificationPreference({[key]:{...preferences.notifications[key],reactions}})}/>)}</>);break;
  case 'noticeBadge':content=<>
    <p className="phone-setting-note">Elige cómo se muestra el contador de mensajes en Nexus.</p>
    {options([['always','Mostrar mientras haya chats sin leer'],['unfocused','Ocultar cuando Nexus está visible'],['never','Desactivado']]).map(option=><label className="settings-radio" key={option.value}>
@@ -187,14 +206,32 @@ export default function MobileSettingsPages(p:Props){
    </label>)}
  </>;break;
  case 'focus':content=<><Hero icon={CalendarClock} title="Horarios de enfoque" detail="Silencia los avisos y sonidos de mensajes, grupos y estados a las horas que elijas en este navegador. Las llamadas siguen disponibles."/><Row label="Horario personalizado" detail={preferences.notifications.focus?`${preferences.notifications.focus.start} – ${preferences.notifications.focus.end}`:'Elige cuándo empieza y termina'} icon={Clock} onClick={()=>{setSchedule(preferences.notifications.focus||{start:'22:00',end:'07:00'});setScheduleOpen(true);}}/>{preferences.notifications.focus&&<button className="phone-settings-text-action" onClick={()=>notificationPreference({focus:null})}>Desactivar horario</button>}</>;break;
- case 'storage':content=<><div className="phone-settings-group"><Row label="Uso de almacenamiento" detail="Copias guardadas en este navegador" icon={Folder} onClick={()=>go('storageManage')}/><Row label="Uso de datos de red" detail={`${sizeLabel(usage.sent)} enviados · ${sizeLabel(usage.received)} recibidos`} icon={CircleGauge} onClick={()=>go('usage')}/><Switch label="Usar menos datos para llamadas" value={preferences.chat.lessCallData===true} onChange={lessCallData=>chatPreference({lessCallData})}/></div><div className="phone-settings-group"><Row label="Calidad de subida de archivos multimedia" detail={preferences.chat.uploadQuality==='hd'?'Calidad HD':'Calidad estándar'} icon={Image} onClick={()=>radio('Calidad de subida de archivos multimedia',[{value:'standard',label:'Calidad estándar',detail:'Archivos de fotos más pequeños.'},{value:'hd',label:'Calidad HD',detail:'Conserva más detalles de las fotos.'}],preferences.chat.uploadQuality,value=>chatPreference({uploadQuality:value as Preferences['chat']['uploadQuality']}),'Selecciona la calidad con la que se enviarán las fotos en los chats.','Guardar')}/></div>{group('Descarga automática de multimedia',<><p className="phone-setting-note">Los mensajes de voz se descargan automáticamente.</p>{networks.map(network=><Row key={network.id} label={network.label} detail={labelFor(preferences.chat.networkDownloads?.[network.id]||preferences.chat.downloads)} onClick={()=>mediaChoices(network.id)}/>)}<Row label="Descarga automática general" detail={labelFor(preferences.chat.downloads)} icon={Wifi} onClick={()=>mediaChoices()}/><p className="phone-setting-note">{networkProfile(browserConnection())?'Nexus usa la regla de la conexión detectada.':'Tu navegador no identifica la red actual. Se aplica la regla general.'}</p></>)}</>;break;
+ case 'storage':content=<>{group('Uso de almacenamiento y red',<><Row label="Uso de almacenamiento" end={cacheBytes===undefined?undefined:value(sizeLabel(cacheBytes))} icon={Folder} onClick={()=>go('storageManage')}/><Row label="Uso de datos de red" end={value(sizeLabel(usage.sent+usage.received))} icon={CircleGauge} onClick={()=>go('usage')}/></>)}
+ {group('Autodescarga de multimedia',<>{networks.map(network=>{
+  const current=preferences.chat.networkDownloads?.[network.id]||preferences.chat.downloads;
+  return split(network.label,labelFor(current),undefined,Object.values(current).some(Boolean),()=>mediaChoices(network.id),enabled=>chatPreference({networkDownloads:{...preferences.chat.networkDownloads,[network.id]:enabled?{...DEFAULT_PREFERENCES.chat.downloads}:{photos:false,audio:false,videos:false,documents:false}}}));
+ })}<Row label="Descarga automática general" detail={labelFor(preferences.chat.downloads)} icon={Wifi} onClick={()=>mediaChoices()}/>
+ <button type="button" className="phone-setting-row settings-danger" onClick={()=>setChoice({title:'Restablecer ajustes de autodescarga',description:'Se restaurarán las preferencias de descarga automática.',options:[],selected:[],save:()=>chatPreference({networkDownloads:{mobile:{...DEFAULT_PREFERENCES.chat.downloads},wifi:{...DEFAULT_PREFERENCES.chat.downloads},roaming:{...DEFAULT_PREFERENCES.chat.downloads}},downloads:{...DEFAULT_PREFERENCES.chat.downloads}}),accept:'Restablecer'})}>Restablecer ajustes de autodescarga</button></>)}
+ <p className="phone-setting-note">Los mensajes de voz se descargan automáticamente. {networkProfile(browserConnection())?'Nexus usa la regla de la conexión detectada.':'Si el navegador no identifica la red, se aplica la regla general.'}</p>
+ {group('Subida de archivos multimedia',<Row label="Calidad de subida de archivos multimedia" end={value(preferences.chat.uploadQuality==='hd'?'HD':'Estándar')} icon={Image} onClick={()=>radio('Calidad de subida de archivos multimedia',[{value:'standard',label:'Calidad estándar',detail:'Archivos de fotos más pequeños.'},{value:'hd',label:'Calidad HD',detail:'Conserva más detalles de las fotos.'}],preferences.chat.uploadQuality,value=>chatPreference({uploadQuality:value as Preferences['chat']['uploadQuality']}),'Selecciona la calidad con la que se enviarán las fotos en los chats.','Guardar')}/>)}
+ {group('Llamadas',<Switch label="Usar menos datos para llamadas" value={preferences.chat.lessCallData===true} onChange={lessCallData=>chatPreference({lessCallData})}/>)}</>;break;
  case 'storageManage':content=<>{p.storageManage}<Row label="Activa los mensajes temporales" detail="Elige cuándo caducarán los mensajes nuevos." icon={Clock} onClick={()=>go('storageTemporary')}/></>;break;
  case 'storageTemporary':content=<><Hero icon={Timer} title="Mensajes temporales" detail="Configura la duración de los mensajes nuevos. Los miembros del chat verán que activaste este ajuste."/>{group('Ajuste para tu cuenta',<Row label="Duración predeterminada" detail={duration} icon={User} onClick={clock}/>)}{group('Ajuste para tus chats actuales',<Row label="Aplica la duración de los mensajes a tus chats" icon={MessageCircle} onClick={()=>go('applyTemporary')}/>)}</>;break;
  case 'usage':content=<><div className="phone-usage-totals"><small>Uso de datos de archivos</small><h3>{sizeLabel(usage.sent+usage.received)}</h3><span>↑ Enviados<br/><strong>{sizeLabel(usage.sent)}</strong></span><span>↓ Recibidos<br/><strong>{sizeLabel(usage.received)}</strong></span></div><p className="phone-setting-note">El contador mide archivos transferidos por esta cuenta en este navegador. Las llamadas y el tráfico de mensajes tienen un consumo separado.</p><Row label="Reiniciar estadísticas" onClick={()=>setResetUsage(true)}/></>;break;
- default:content=<MobileSettingsHelp key={page} page={page} uid={uid} go={go}/>;
+ default:content=<MobileSettingsHelp key={page} page={page} uid={uid} go={go} onBack={p.onBack}/>;
  }
  return <>{content}{choice&&<SettingsChoiceDialog choice={choice} onClose={()=>setChoice(null)}/>}{scheduleOpen&&<SettingsDialog title="Horario personalizado" onClose={()=>setScheduleOpen(false)} actions={<><button type="button" onClick={()=>setScheduleOpen(false)}>Cancelar</button><button type="button" disabled={!schedule.start||!schedule.end||schedule.start===schedule.end} onClick={()=>{notificationPreference({focus:schedule});setScheduleOpen(false);}}>Guardar</button></>}><div className="phone-focus-times"><label>Empieza<input type="time" value={schedule.start} onChange={event=>setSchedule({...schedule,start:event.target.value})}/></label><label>Termina<input type="time" value={schedule.end} onChange={event=>setSchedule({...schedule,end:event.target.value})}/></label></div></SettingsDialog>}{resetNotices&&<SettingsDialog title="¿Restablecer los ajustes de notificaciones?" onClose={()=>setResetNotices(false)} actions={<>
    <button type="button" onClick={()=>setResetNotices(false)}>Cancelar</button>
    <button type="button" onClick={()=>{notificationPreference({...DEFAULT_PREFERENCES.notifications,focus:null,conversationTones:true});setResetNotices(false);}}>Restablecer</button>
  </>}/>}{resetUsage&&<SettingsDialog title="¿Reiniciar estadísticas de uso de red?" onClose={()=>setResetUsage(false)} actions={<><button type="button" onClick={()=>setResetUsage(false)}>Cancelar</button><button type="button" onClick={()=>{localStorage.removeItem(transferKey(uid));setUsage(fileUsage(uid));window.dispatchEvent(new Event('nexus:transfer-usage'));setResetUsage(false);}}>Reiniciar</button></>}/> }</>;
+}
+
+export function EnergySettings({preferences,chatPreference,go}:{preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;go:(page:string)=>void}){
+ const experience=useExperience(),reduced=experience.animation==='off';
+ return <><section className="phone-settings-group"><h3 className="phone-setting-section-title">Modo ahorro de energía {reduced?'· ACTIVADO':'· APAGADO'}</h3><div className="reference-energy-card"><div className="reference-energy-state"><span className={!reduced?'active':''}>Apagado</span><BatteryLow size={21}/><span className={reduced?'active':''}>Activado</span></div><input type="range" min={0} max={1} value={reduced?1:0} aria-label="Modo ahorro de energía" onChange={event=>saveExperience({animation:event.target.value==='1'?'off':'system'})}/></div></section>
+ <p className="phone-setting-note">Reduce el movimiento de la interfaz en este navegador. El modo de ahorro se activa manualmente.</p>
+ <section className="phone-settings-group"><h3 className="phone-setting-section-title">Opciones de ahorro de energía</h3>
+ {(['sticker','emoji','gif'] as const).map((key,index)=><Switch key={key} label={['Stickers animados','Emojis animados','Autorreproducir GIF'][index]} icon={[Sticker,Smile,SquarePlay][index]} value={experience.mediaMotion?.[key]!==false} onChange={value=>saveExperience({mediaMotion:{...experience.mediaMotion,[key]:value}})}/>)}
+ <Switch label="Reducir animaciones" detail="Reduce el movimiento de la interfaz y de los mensajes." value={reduced} onChange={value=>saveExperience({animation:value?'off':'system'})}/></section>
+ <section className="phone-settings-group"><h3 className="phone-setting-section-title">Uso de datos</h3><Switch label="Usar menos datos en llamadas" value={!!preferences.chat.lessCallData} onChange={lessCallData=>chatPreference({lessCallData})}/><Row label="Accesibilidad" detail="Contraste, pantalla completa y animación" onClick={()=>go('accessibility')}/></section></>;
 }

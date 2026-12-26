@@ -1,16 +1,46 @@
-import {useEffect,useState} from 'react';
-import {AtSign,Pencil,Trash2} from 'lucide-react';
+import {useEffect,useState,useRef} from 'react';
+import {AtSign,Copy,Link2} from 'lucide-react';
 import type {UserProfile} from '../types';
-import {SettingsDialog} from './MobileSettingsControls';
 import {usernameAvailableAt} from './profileIdentity';
+import {canonicalUsername,usernameProfileURL} from './profileLinks';
+import {copyText} from './copyText';
 import './account-reference.css';
-export default function AccountUsernamePage({user,go}:{user:UserProfile;go:(page:string)=>void}){
- const [editing,setEditing]=useState(false),available=usernameAvailableAt(user.usernameChangedAt),locked=available>Date.now();
- useEffect(()=>{const edit=()=>{if(!locked)setEditing(true);};window.addEventListener('nexus:edit-account-username',edit);return()=>window.removeEventListener('nexus:edit-account-username',edit);},[locked]);
- return <div className="reference-account-page reference-username-page"><AtSign className="reference-username-art"/><h3>{user.username}</h3><p>{locked?'Podrás cambiar tu nombre de usuario el '+new Date(available).toLocaleDateString('es')+'.':'Tu nombre de usuario está listo para usarse en Nexus Chat.'}</p><a className="reference-info-link" href="/guia.html" target="_blank" rel="noopener noreferrer">Más información</a>
- <button className="reference-username-contact" onClick={()=>go('accountUsernameContact')}><span>Contactarme con mi nombre de usuario</span><small>Todos</small></button>
- {editing&&<SettingsDialog title="Edita el nombre de usuario" className="reference-username-sheet" onClose={()=>setEditing(false)} actions={null}>
- <button className="reference-icon-row" disabled title="Pendiente de la referencia del formulario de cambio"><Pencil/><span>Cambiar nombre de usuario</span></button>
- <button className="reference-icon-row settings-danger" disabled title="Pendiente del proceso de eliminación y su referencia"><Trash2/><span>Eliminar nombre de usuario</span></button></SettingsDialog>}</div>;
+import './username-profile-link.css';
+export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProfile;go:(page:string)=>void;onSave:(value:string)=>Promise<boolean>;busy?:boolean}){
+ const [draft,setDraft]=useState(user.username||''),[error,setError]=useState(''),[copied,setCopied]=useState(false);
+ const available=usernameAvailableAt(user.usernameChangedAt),locked=available>Date.now(),input=useRef<HTMLInputElement>(null),pending=useRef(false);
+ const currentURL=user.usernameProvisional?null:usernameProfileURL(user.username||''),parsed=canonicalUsername(draft);
+ useEffect(()=>{setDraft(user.username||'');setError('');},[user.username]);
+ useEffect(()=>{if(!copied)return;const id=setTimeout(()=>setCopied(false),2200);return()=>clearTimeout(id);},[copied]);
+ const submit=async()=>{
+  if(locked||busy||pending.current)return;
+  if(!parsed){setError('Usa entre 3 y 32 letras sin tildes, números, puntos o guiones bajos.');input.current?.focus();return;}
+  if(parsed===user.username&&!user.usernameProvisional){setError('');return;}
+  pending.current=true;setError('');
+  try{if(await onSave(parsed))setDraft(parsed);else setError('No se pudo guardar el nombre. Revisa el aviso de la cuenta.');}
+  catch{setError('No se pudo guardar el nombre de usuario.');}
+  finally{pending.current=false;}
+ };
+ useEffect(()=>{
+  const save=()=>void submit(),edit=()=>{if(!locked)input.current?.focus();};
+  window.addEventListener('nexus:save-account-username',save);window.addEventListener('nexus:edit-account-username',edit);
+  return()=>{window.removeEventListener('nexus:save-account-username',save);window.removeEventListener('nexus:edit-account-username',edit);};
+ });
+ return <div className="username-reference-page">
+ <section className="phone-settings-group">
+ <h3 className="phone-setting-section-title">Nombre de usuario</h3>
+ <form className="username-reference-field" onSubmit={event=>{event.preventDefault();void submit();}}>
+  <AtSign size={21}/><input ref={input} aria-label="Nombre de usuario" autoCapitalize="none" autoComplete="off" spellCheck={false} value={draft} maxLength={33} disabled={locked||busy} onChange={event=>{setDraft(event.target.value);setError('');}}/>
+ </form>
+ </section>
+ <p className="phone-setting-note">Puedes elegir un nombre público para que otras personas te encuentren sin conocer tu número de Nexus.</p>
+ {locked?<p className="phone-setting-note">Podrás cambiar tu nombre de usuario el {new Date(available).toLocaleDateString('es')}.</p>:<p className="phone-setting-note">Usa entre 3 y 32 letras sin tildes, números, puntos o guiones bajos. Después de cambiarlo, tendrás que esperar 30 días para volver a editarlo.</p>}
+ {error&&<p role="alert" className="phone-setting-note settings-danger">{error}</p>}
+ <section className="phone-settings-group"><h3 className="phone-setting-section-title">Enlace público</h3>
+ {currentURL?<button type="button" className="phone-setting-row username-reference-link" aria-label="Copiar enlace de usuario" onClick={()=>{void copyText(currentURL).then(()=>setCopied(true)).catch(()=>setError('No se pudo copiar el enlace.'));}}><Link2 size={21}/><span><strong>{currentURL}</strong><small>{copied?'Copiado al portapapeles':'Toca para copiar el enlace'}</small></span><Copy size={19}/></button>:<p className="phone-setting-note">Tu enlace estará disponible cuando elijas y guardes un nombre de usuario.</p>}
+ {currentURL&&<p className="phone-setting-note">Si cambias tu nombre de usuario, el enlace cambiará también.</p>}
+ </section>
+ <button className="phone-setting-row" onClick={()=>go('accountUsernameContact')}><span><strong>Contactarme con mi nombre de usuario</strong><small>Todos</small></span></button>
+ </div>;
 }
-export function AccountUsernameContact(){return <div className="reference-account-page reference-username-contact-page"><h3>Quién puede contactarme por nombre de usuario</h3><label><input type="radio" name="accountUsernameContact" checked readOnly/><span>Todos</span></label><label title="Pendiente de la función de clave de contacto"><input type="radio" name="accountUsernameContact" disabled/><span>Personas que conocen mi clave</span></label></div>}
+export function AccountUsernameContact(){return <div className="reference-account-page reference-username-contact-page"><h3>Quién puede contactarme por nombre de usuario</h3><label><input type="radio" name="accountUsernameContact" checked readOnly/><span>Todos</span></label><p className="phone-setting-note">Esta es la disponibilidad actual de Nexus. Puedes bloquear contactos en Privacidad y seguridad.</p></div>}

@@ -1,0 +1,59 @@
+/* Reference-specific settings refinements. Keep shell/navigation separate from desktop. */
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings.telegram-settings-subpage>.settings-heading {
+ display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px!important;
+ min-height:64px!important;padding:6px 8px!important;border-bottom:0!important;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings.telegram-settings-subpage>.settings-heading h2{
+ grid-column:2;text-align:center;font-weight:500!important;font-size:19px!important;line-height:1.2!important;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings.telegram-settings-subpage>.settings-heading>button:first-child{
+ width:48px!important;height:48px!important;border-radius:50%!important;background:var(--ps-surface)!important;border:1px solid var(--ps-line)!important;
+}
+.settings-center.telegram-settings-subpage .settings-scroll :is(.phone-settings-group,.account-settings-group) > :is(.phone-setting-row,.phone-setting-toggle,.setting-toggle,.reference-split-row):not(:last-child){
+ border-bottom:1px solid var(--ps-line)!important;
+}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit{display:grid;padding:8px 16px 12px;gap:8px;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit :is(input,textarea){width:100%;max-width:100%;min-width:0;box-sizing:border-box;resize:vertical;color:var(--ps-text);background:transparent!important;border:0!important;font:inherit;font-size:17px;padding:9px 0;outline:none;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit :is(input,textarea):focus-visible{outline:2px solid var(--ps-accent);outline-offset:2px;border-radius:6px;}
+.reference-edit-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;}
+.reference-edit-actions small{color:var(--ps-muted);font-size:12px;}
+.reference-edit-actions button,.reference-inline-link{color:var(--ps-accent)!important;background:none!important;border:0!important;padding:4px!important;font:inherit;cursor:pointer;}
+.reference-edit-actions button:disabled{opacity:.4;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-info>.phone-setting-row>svg{box-sizing:content-box;flex:0 0 21px!important;padding:7px;color:white;background:#279bd8;border-radius:11px;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-info>.phone-setting-row:nth-child(2)>svg{background:#43b536}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-info>.phone-setting-row:nth-child(3)>svg{background:#e88a28}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-split-row{display:flex;align-items:center;width:100%;gap:0;min-width:0;box-sizing:border-box;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-split-row>.phone-setting-row{flex:1 1 0;min-width:0;width:auto;border:0!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-split-row .phone-setting-toggle{flex:0 0 auto;min-width:0;width:auto;min-height:40px;padding:8px 14px!important;border:0!important;border-inline-start:1px solid var(--ps-line)!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-split-row .phone-setting-toggle>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.settings-center.telegram-settings-subpage .settings-scroll .phone-setting-value{color:var(--ps-accent)!important;text-align:end;font-size:14px!important;}
+.reference-energy-card{padding:10px 14px 16px;}
+.reference-energy-state{display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--ps-muted);font-size:14px;}
+.reference-energy-state .active{color:var(--ps-accent);font-weight:500;}
+.reference-energy-card input{width:100%;accent-color:var(--ps-accent);}
+.reference-folder-intro{text-align:center;padding:22px 14px;}
+.reference-folder-icon{position:relative;margin:4px auto 20px;width:90px;height:76px;color:#e7b57d;display:grid;place-items:center;}
+.reference-folder-icon>svg{width:88px;height:72px;fill:#e7b57d;filter:drop-shadow(0 6px 10px #0002);stroke:#b88756;}
+.reference-folder-icon:before{content:'';width:44px;height:15px;background:#7289ec;border-radius:5px;position:absolute;top:4px;left:32px;transform:rotate(-5deg);}
+.reference-folder-intro p{color:var(--ps-muted);margin:0 auto;line-height:1.45;max-width:36ch;font-size:14px}
+.settings-center.telegram-settings-subpage .settings-scroll .official-chat-lists .reference-folder-group{padding:6px 0;background:var(--ps-surface);border-radius:18px;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-folder-group :is(.list-built-in,.list-create,.list-entry){margin:0!important;padding:12px 14px!important;box-sizing:border-box;border-radius:0!important;min-height:48px;border-bottom:1px solid var(--ps-line)!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-folder-group .list-create{color:var(--ps-accent)!important;justify-content:start;gap:12px;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-folder-group .list-create>span{flex:1;}
+.reference-folder-group .list-built-in>span{min-width:0;overflow-wrap:anywhere;}
+.reference-theme-strip{display:flex;gap:7px;overflow-x:auto;padding:9px 12px 6px;}
+.reference-theme-strip button{flex:1 0 56px;min-width:0;background:none!important;border:0!important;color:var(--ps-muted)!important;display:grid;gap:5px;padding:0!important;text-align:center;font-size:12px!important;}
+.reference-theme-strip button>span{position:relative;aspect-ratio:3/4;display:flex;justify-content:center;flex-direction:column;gap:9px;min-height:58px;border:2px solid transparent;border-radius:10px;padding:5px;background:radial-gradient(circle at 80% 10%,color-mix(in srgb,var(--reference-bubble) 66%,#0e1824),#14212f 70%);}
+.reference-theme-strip button>span>i{display:block;height:12px;width:78%;border-radius:6px;background:#536176;}
+.reference-theme-strip button>span>i+i{background:var(--reference-bubble);align-self:end;}
+.reference-theme-strip button[aria-pressed=true]>span{border-color:var(--ps-accent);}
+.reference-theme-strip button[aria-pressed=true]{color:var(--ps-accent)!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .phone-setting-toggle input[role=switch]{background:color-mix(in srgb,var(--ps-muted) 60%,var(--ps-bg));width:38px;height:19px;flex-basis:38px;}
+.settings-center.telegram-settings-subpage .settings-scroll .phone-setting-toggle input[role=switch]:before{top:-2px;width:23px;height:23px;border:2px solid color-mix(in srgb,var(--ps-muted) 72%,var(--ps-bg));background:var(--ps-surface);box-shadow:none;box-sizing:border-box;left:-2px;inset-inline-start:-2px;}
+.settings-center.telegram-settings-subpage .settings-scroll .phone-setting-toggle input[role=switch]:checked{background:var(--ps-accent);}
+.settings-center.telegram-settings-subpage .settings-scroll .phone-setting-toggle input[role=switch]:checked:before{inset-inline-start:auto;inset-inline-end:-2px;border-color:var(--ps-accent);background:var(--ps-surface);}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit textarea{resize:none;}
+.settings-center.telegram-settings-subpage .settings-scroll .account-settings-group+.phone-setting-note{margin:-4px 0 10px!important;padding:6px 9px 4px!important;}
+.settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit .reference-edit-actions{margin-top:-4px;}
+html:root[data-nexus-mode] .settings-center.telegram-settings-subpage .settings-scroll .phone-setting-row>.phone-setting-end>small.phone-setting-value{color:var(--ps-accent)!important;}
+html:root[data-nexus-mode] .settings-center.telegram-settings-subpage .settings-scroll .phone-setting-row>.phone-setting-end:has(>small.phone-setting-value){max-width:49%;flex:0 1 auto;min-width:0;text-align:end;}

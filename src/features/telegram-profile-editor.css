@@ -39,3 +39,254 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .ne
  .nexus-profile-color-dialog>p{grid-area:note;margin:0!important}
  .phone-settings-dialog.nexus-profile-color-dialog footer{grid-area:footer;margin:0}
 }
+
+/* Pull-down profile picture. The compact profile retains its original actions.
+   In the expanded state the same actions overlay the actual photo; no extra
+   profile photos, gallery history or personal fields are fabricated. */
+.phone-profile-page .nexus-profile-top {position:relative;isolation:isolate;min-width:0;}
+.phone-profile-page .nexus-profile-hero.has-profile-photo {touch-action:pan-x;user-select:none;-webkit-user-select:none;}
+.phone-profile-page .nexus-profile-hero.has-profile-photo img { -webkit-user-drag:none;user-select:none; }
+.nexus-profile-menu-dismiss {position:fixed!important;inset:0!important;z-index:8!important;cursor:default;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;}
+.phone-profile-page.is-photo-expanded .nexus-profile-top {
+  overflow:hidden;min-height:0;
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-hero {
+  margin:0!important;
+  width:100%;
+  border-radius:0!important;
+  padding:0!important;
+  position:relative;
+  isolation:isolate;
+  aspect-ratio:1/1;
+  min-height:min(268px,66dvh);
+  max-height:min(540px,72dvh);
+  background:#101923!important;
+  overflow:hidden;
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-hero:after {
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.42),transparent 28%,transparent 45%,rgba(0,0,0,.68) 75%,rgba(0,0,0,.92));
+}
+.phone-profile-page.is-photo-expanded .phone-profile-photo {
+  position:absolute!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;aspect-ratio:auto;padding:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.phone-profile-page.is-photo-expanded .phone-profile-image-button,.phone-profile-page.is-photo-expanded .phone-profile-image-button img {
+  position:relative;width:100%;height:100%;border-radius:0!important;object-fit:cover;object-position:center;display:block;
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity {
+  position:absolute;z-index:2;bottom:82px;left:16px;right:58px;
+  text-align:left;pointer-events:none;
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity :is(.telegram-profile-name,.telegram-profile-online) {
+  margin:0!important;text-align:left!important;color:#fff!important;line-height:1.15;
+  text-shadow:0 1px 5px #000a;overflow-wrap:anywhere;
+}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity .telegram-profile-name {font-size:25px!important;font-weight:600!important;}
+.phone-profile-page.is-photo-expanded .nexus-profile-identity .telegram-profile-online {font-size:14px!important;margin-top:5px!important;color:#ffffffe0!important;}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu-row {
+  z-index:5;position:absolute;inset:0 0 auto;padding:10px 12px;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu-row button,
+.phone-profile-page.is-photo-expanded .nexus-profile-collapse {
+  background:rgba(0,0,0,.42)!important;color:#fff!important;border:1px solid #ffffff26!important;box-shadow:none!important;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu {
+  top:10px;right:12px;max-height:calc(min(540px,72dvh) - 14px);overflow-y:auto;z-index:11;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions {
+  position:absolute;z-index:3;left:0;right:0;bottom:0;
+  padding:7px 12px 12px;gap:7px;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions button{
+  border:1px solid #ffffff24!important;background:rgba(45,53,61,.72)!important;color:#fff!important;min-width:0;
+  padding:9px 3px!important;line-height:1.15;font-size:12px!important;text-align:center;overflow-wrap:anywhere;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-actions button svg{color:white!important;}
+.phone-profile-page.is-photo-expanded .nexus-profile-collapse{
+  z-index:4;position:absolute;right:15px;bottom:85px;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;
+}
+.phone-profile-page.is-photo-expanded .telegram-profile-fields{margin-top:12px;}
+.phone-profile-page .nexus-profile-delete-option,.nexus-profile-delete-dialog .nexus-profile-delete-option {color:#ff7474!important;}
+html[data-nexus-mode=light] .phone-profile-page .nexus-profile-delete-option,html[data-nexus-mode=light] .nexus-profile-delete-dialog .nexus-profile-delete-option{color:#cf303d!important;}
+.phone-profile-page.is-photo-expanded .nexus-profile-copy-error{position:absolute;z-index:12;top:56px;left:0;right:0;}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .phone-profile-page.is-photo-expanded .nexus-profile-hero{animation:nexus-profile-expand .24s cubic-bezier(.2,.65,.2,1) both;}
+ @keyframes nexus-profile-expand {from {clip-path:inset(0 0 30% 0 round 20px);opacity:.74;}to{clip-path:inset(0 round 0);opacity:1;}}
+}
+@media(max-height:450px){
+ .phone-profile-page.is-photo-expanded .nexus-profile-hero{min-height:220px;max-height:min(320px,80dvh)}
+ .phone-profile-page.is-photo-expanded .nexus-profile-identity{bottom:72px}
+ .phone-profile-page.is-photo-expanded .nexus-profile-collapse{bottom:75px}
+ .phone-profile-page.is-photo-expanded .telegram-profile-menu{max-height:calc(min(320px,80dvh) - 14px)}
+ .phone-profile-page.is-photo-expanded .telegram-profile-actions button{padding:7px 3px!important;gap:3px}
+}
+
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page="profile"]>.settings-scroll:has(.phone-profile-page.is-photo-expanded) {
+ padding-top:0!important;
+}
+
+/* Two independent local color palettes and a day/night preview. */
+.nexus-profile-hero.is-customized{background:linear-gradient(155deg,var(--profile-color),color-mix(in srgb,var(--profile-secondary,var(--profile-color)) 70%,#152335));}
+.phone-settings-dialog.nexus-profile-color-dialog{display:block;width:min(100%,460px);max-height:calc(100dvh - 22px);padding:14px;overflow:auto;box-sizing:border-box}
+.nexus-profile-color-dialog>h3{text-align:center;font-size:20px!important;margin:0 0 10px!important}
+.nexus-profile-editor-content{display:block;min-width:0}
+.nexus-profile-editor-toolbar{display:flex;justify-content:center;align-items:center;position:relative;width:100%;min-width:0;margin-bottom:12px}
+.nexus-profile-editor-tabs{display:flex;gap:3px;padding:4px;background:var(--ps-bg);border:1px solid var(--ps-line);border-radius:24px}
+.phone-settings-dialog .nexus-profile-editor-tabs button{border:0;border-radius:20px;min-height:33px;padding:7px 18px;font-weight:500;color:var(--ps-muted);background:none}
+.phone-settings-dialog .nexus-profile-editor-tabs button[aria-selected=true]{background:var(--ps-surface);color:var(--ps-accent);box-shadow:0 1px 4px #0002}
+.phone-settings-dialog .nexus-profile-preview-theme{display:grid;place-items:center;padding:5px;width:36px;height:36px;min-height:0;position:absolute;right:0;color:var(--ps-accent);border-radius:50%;background:var(--ps-bg)}
+.nexus-color-preview-area{background:var(--ps-bg);padding:8px;border-radius:18px;margin-bottom:12px;overflow:hidden}
+.nexus-color-preview-area[data-preview-mode=light]{background:#e5edf5;color:#1e2b3a}
+.nexus-color-preview-area[data-preview-mode=dark]{background:#14222f;color:#eef4fa}
+.nexus-profile-color-preview{background:linear-gradient(150deg,var(--preview-color),color-mix(in srgb,var(--preview-secondary,var(--preview-color)) 65%,#152335));margin:0;min-height:134px;align-content:center;padding:12px 8px}
+.nexus-color-preview-area[data-preview-mode=light] .nexus-profile-color-preview{background:linear-gradient(150deg,color-mix(in srgb,var(--preview-color) 82%,white),var(--preview-secondary,var(--preview-color)))}
+.nexus-profile-color-preview img{width:64px;height:64px;outline:3px solid #77d8a7;outline-offset:3px}
+.nexus-name-preview{display:grid;gap:8px;position:relative}
+.nexus-name-preview article{min-width:0;display:flex;gap:8px;align-items:flex-start;max-width:95%;width:max-content}
+.nexus-name-preview article>img{width:31px;height:31px;border-radius:50%;flex:none;object-fit:cover}
+.nexus-name-preview article>div{background:#294154;border-radius:12px;padding:9px 10px 6px;min-width:0;color:#f3f5f8;font-size:13px;box-shadow:0 1px 4px #0002}
+.nexus-color-preview-area[data-preview-mode=light] .nexus-name-preview article>div{background:white;color:#142636}
+.nexus-name-preview article>div>strong,.nexus-name-preview-quote strong,.nexus-name-preview-link{color:color-mix(in srgb,var(--preview-color) 90%,white)!important;font-weight:600}
+.nexus-color-preview-area[data-preview-mode=light] :is(.nexus-name-preview article>div>strong,.nexus-name-preview-quote strong,.nexus-name-preview-link){color:color-mix(in srgb,var(--preview-color) 78%,#071725)!important}
+.nexus-profile-color-dialog .nexus-name-preview p{font-size:13px!important;color:inherit;margin:3px 0 0!important;overflow-wrap:anywhere}
+.nexus-name-preview article small{display:block;text-align:right;opacity:.65;font-size:10px;margin-top:3px}
+.nexus-name-preview-reply{justify-self:end}
+.nexus-name-preview-quote{position:relative;isolation:isolate;overflow:hidden;border-inline-start:3px solid var(--preview-color);padding:6px 8px;border-radius:6px;background:color-mix(in srgb,var(--preview-color) 18%,transparent)}
+.nexus-name-preview-quote .nexus-profile-pattern{color:var(--preview-color);opacity:.16;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nexus-name-preview-link{display:block;overflow-wrap:anywhere}
+.nexus-profile-editor-content h4{margin:11px 2px 8px!important}
+.nexus-profile-palette{gap:7px 5px;padding:3px}
+.nexus-profile-palette.is-profile-palette{grid-template-columns:repeat(8,minmax(0,1fr))}
+.nexus-profile-palette.is-name-palette{grid-template-columns:repeat(7,minmax(0,1fr))}
+.phone-settings-dialog .nexus-profile-palette button{max-width:41px;min-width:0;min-height:0}
+.phone-settings-dialog .nexus-profile-palette button svg{width:min(18px,75%);height:auto;filter:drop-shadow(0 1px 1px #0006)}
+.phone-settings-dialog .nexus-profile-icon-picker,.phone-settings-dialog .nexus-profile-reset{display:flex;gap:10px;align-items:center;min-width:0;width:100%;min-height:43px;background:var(--ps-bg);color:var(--ps-text);padding:8px 12px;margin-top:12px;border-radius:14px;text-align:start}
+.phone-settings-dialog .nexus-profile-icon-picker span{flex:1;min-width:0}
+.phone-settings-dialog .nexus-profile-icon-picker svg{flex:none;color:var(--ps-accent)}
+.nexus-profile-pattern-popover{margin-top:7px;border-radius:15px;padding:8px;background:var(--ps-bg)}
+.nexus-profile-pattern-popover .nexus-profile-pattern-options{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.phone-settings-dialog .nexus-profile-pattern-options button{color:var(--ps-muted);border:0;background:transparent}
+.phone-settings-dialog .nexus-profile-pattern-options button svg{max-width:100%;height:auto}
+.phone-settings-dialog .nexus-profile-reset{color:var(--ps-accent);font-weight:500;background:transparent;min-height:36px;padding:6px 10px}
+.nexus-profile-color-dialog .nexus-profile-editor-content>p{font-size:12px!important;line-height:1.35!important;margin:5px 2px 4px!important}
+.phone-settings-dialog.nexus-profile-color-dialog footer{position:sticky;bottom:-14px;z-index:2;background:var(--ps-surface);padding-block:8px;margin-top:8px}
+.phone-settings-dialog.nexus-profile-color-dialog .nexus-profile-apply{background:var(--ps-accent);color:#fff;line-height:1.2}
+@media(max-width:480px){
+ .phone-settings-mask:has(.nexus-profile-color-dialog){padding:8px!important}
+ .phone-settings-dialog.nexus-profile-color-dialog{width:100%;max-height:calc(100dvh - 16px);padding:10px 12px}
+ .nexus-profile-color-dialog>h3{margin-bottom:7px!important}
+ .phone-settings-dialog .nexus-profile-editor-tabs button{padding-inline:13px}
+ .nexus-profile-color-preview{min-height:118px}
+}
+@media(max-height:480px) and (min-width:650px){
+ .phone-settings-dialog.nexus-profile-color-dialog{display:block;width:min(100%,720px);max-height:calc(100dvh - 12px);padding:10px 14px}
+ .nexus-profile-editor-content{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.2fr);column-gap:14px;align-items:start}
+ .nexus-profile-editor-toolbar{grid-column:1/-1;margin-bottom:5px}
+ .nexus-color-preview-area{grid-column:1;grid-row:2/span 6;align-self:stretch;margin:0}
+ .nexus-profile-editor-content>:not(.nexus-profile-editor-toolbar):not(.nexus-color-preview-area){grid-column:2}
+ .nexus-profile-editor-content>h4{margin-top:4px!important}
+ .nexus-profile-icon-picker{margin-top:6px!important}
+ .nexus-profile-reset{margin-top:5px!important}
+}
+
+/* Compact profile → pinned toolbar while scrolling; the one menu instance
+   remains attached to the toolbar in both compact and expanded states. */
+.phone-profile-page .nexus-profile-head{position:sticky;top:0;z-index:15;min-width:0;isolation:isolate}
+.phone-profile-page .nexus-profile-head.is-profile-scrolled{background:var(--nx-base,var(--ps-bg));border-bottom:1px solid var(--nx-border);box-shadow:0 2px 8px #0001}
+.phone-profile-page .nexus-profile-toolbar-title{position:absolute;left:65px;right:65px;display:grid;justify-items:center;min-width:0;gap:3px;color:var(--nx-text);pointer-events:none}
+.phone-profile-page .nexus-profile-toolbar-title :is(strong,small){max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.phone-profile-page .nexus-profile-toolbar-title strong{font-weight:600;font-size:17px}
+.phone-profile-page .nexus-profile-toolbar-title small{font-size:12px;color:var(--nx-muted)}
+.phone-profile-page .telegram-profile-menu-row{align-items:center;min-height:56px}
+.phone-profile-page:not(.is-photo-expanded) .phone-profile-photo{width:96px!important;margin:10px auto 12px!important}
+.phone-profile-page:not(.is-photo-expanded) .telegram-profile-name{text-align:center!important;font-size:23px!important}
+.phone-profile-page:not(.is-photo-expanded) .telegram-profile-online{color:var(--nx-muted)!important}
+.phone-profile-page[data-name-customized=true]:not(.is-photo-expanded) .nexus-profile-hero:not(.is-customized) .telegram-profile-name,
+.phone-profile-page[data-name-customized=true] .nexus-profile-toolbar-title strong,
+.phone-profile-page[data-name-customized=true] .nexus-profile-username-accent{color:var(--profile-name-color)!important}
+.phone-profile-page .nexus-profile-username-accent{display:flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.phone-profile-page .nexus-profile-username-accent>svg{flex:none;color:inherit}
+.phone-profile-page.is-photo-expanded .nexus-profile-head{height:0;position:sticky;top:0;z-index:15}
+.phone-profile-page.is-photo-expanded .telegram-profile-menu-row{min-height:0}
+.phone-profile-page .telegram-profile-fields>.telegram-profile-field+.telegram-profile-field{border-top:0!important}
+.phone-profile-page .telegram-profile-posts{display:flex;flex-direction:column;align-items:center;gap:12px;padding:3px 12px 8px;min-height:clamp(160px,38dvh,340px);box-sizing:border-box}
+.nexus-profile-post-tabs{display:flex;justify-content:center;align-items:center;gap:4px;box-sizing:border-box;border:1px solid var(--nx-border);border-radius:28px;background:var(--nx-field);padding:4px;max-width:100%}
+.phone-profile-page .nexus-profile-post-tabs button{min-width:0;white-space:nowrap;border-radius:22px;padding:9px 12px;background:transparent;color:var(--nx-muted);font-weight:500;font-size:14px}
+.phone-profile-page .nexus-profile-post-tabs button[aria-selected=true]{background:color-mix(in srgb,var(--nx-accent) 14%,transparent);color:var(--nx-accent)}
+.phone-profile-page .nexus-profile-post-content{display:grid;justify-items:center;align-content:center;gap:8px;text-align:center;flex:1;width:100%;padding:12px 8px;min-height:95px}
+.phone-profile-page .nexus-profile-post-content p{color:var(--nx-muted);font-size:17px;font-weight:500;margin:0!important}
+.phone-profile-page .nexus-profile-post-content small{color:var(--nx-muted);font-size:13px;line-height:1.4;max-width:28ch}
+.phone-profile-page .nexus-profile-post-content svg{color:var(--nx-accent)}
+.phone-profile-page .telegram-profile-posts.is-posts-pinned .nexus-profile-post-tabs{position:sticky;top:60px;z-index:5}
+.phone-profile-page .nexus-profile-post-action{position:sticky;bottom:5px;z-index:6;display:flex;justify-content:center;padding:4px 12px 8px}
+.phone-profile-page .telegram-profile-post-button{background:var(--nx-accent)!important;color:white!important;min-height:46px}
+/* Keep title, mode switch, tabs and Apply visible while the color/emoji list
+   scrolls independently. A short landscape phone still has usable controls. */
+.phone-settings-dialog.nexus-profile-color-dialog{display:flex!important;flex-direction:column;overflow:hidden;min-width:0}
+.phone-settings-dialog.nexus-profile-color-dialog>h3{flex:none}
+.nexus-profile-color-dialog .nexus-profile-editor-content{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 5px;scrollbar-width:thin}
+.nexus-profile-color-dialog .nexus-profile-editor-toolbar{position:sticky;top:0;z-index:4;background:var(--ps-surface);padding-block:3px 6px}
+.phone-settings-dialog.nexus-profile-color-dialog>footer{flex:none;position:static;margin-top:4px;padding:6px 0 0}
+/* At the very end of the profile the posts selector can reach the collapsed
+   toolbar instead of being held below fields by an undersized empty state. */
+.phone-profile-page .telegram-profile-posts{min-height:max(220px,calc(100dvh - 180px));}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page="profile"]>.settings-scroll:has(.nexus-profile-head.is-profile-scrolled){padding-top:0!important;padding-bottom:5px!important}
+.phone-profile-page .nexus-profile-post-action{bottom:0;padding-block:4px 2px}
+/* Mobile editor is a full page like the native settings surface. In desktop
+   it remains a bounded dialog and the ordinary Cancel button stays visible. */
+.nexus-profile-color-dialog .nexus-profile-editor-back{display:none}
+@media(max-width:1023px),(pointer:coarse) and (max-width:1366px){
+ .phone-settings-mask:has(.nexus-profile-color-dialog){padding:0!important;display:flex;background:var(--ps-bg)!important}
+ .phone-settings-dialog.nexus-profile-color-dialog{width:100%!important;height:100dvh;max-height:100dvh!important;min-height:0;border-radius:0!important;box-shadow:none!important;background:var(--ps-bg)!important;padding:max(7px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))!important}
+ .phone-settings-dialog.nexus-profile-color-dialog>h3{position:absolute!important;width:1px;height:1px;padding:0!important;margin:-1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+ .nexus-profile-color-dialog .nexus-profile-editor-toolbar{background:var(--ps-bg);min-height:48px;margin:0 0 9px;padding-inline:42px;box-sizing:border-box}
+ .nexus-profile-editor-tabs{background:var(--ps-surface)}
+ .phone-settings-dialog .nexus-profile-editor-tabs button[aria-selected=true]{background:color-mix(in srgb,var(--ps-accent) 14%,transparent)}
+ .phone-settings-dialog .nexus-profile-editor-back{display:grid;place-items:center;min-height:40px;width:40px;padding:0;position:absolute;left:0;border-radius:50%;color:var(--ps-text);background:var(--ps-surface)}
+ .phone-settings-dialog .nexus-profile-preview-theme{width:40px;height:40px;background:var(--ps-surface)}
+ .phone-settings-dialog.nexus-profile-color-dialog>footer{display:block;background:var(--ps-bg);padding:8px 0 0}
+ .phone-settings-dialog.nexus-profile-color-dialog>footer>button:first-child{display:none}
+ .phone-settings-dialog.nexus-profile-color-dialog>footer>.nexus-profile-apply{width:100%;border-radius:24px;min-height:48px}
+ .nexus-profile-color-dialog .nexus-profile-editor-content>.nexus-profile-icon-picker,.nexus-profile-color-dialog .nexus-profile-pattern-popover{background:var(--ps-surface)}
+}
+@media(min-height:600px) and (max-width:1023px){
+ .nexus-profile-color-dialog .nexus-profile-color-preview{min-height:176px}
+ .nexus-profile-color-dialog .nexus-profile-palette{gap:10px 5px;margin-bottom:8px}
+ .nexus-profile-color-dialog .nexus-profile-palette button{max-width:44px}
+}
+.phone-profile-page .nexus-profile-post-action{position:relative;z-index:0;bottom:auto}
+.settings-center.mobile-settings .phone-profile-photo-actions.nexus-profile-photo-options{
+ display:block!important;width:100%;box-sizing:border-box;min-width:0;padding:8px 12px 24px!important
+}
+.nexus-photo-options-intro{display:grid;justify-items:center;text-align:center;padding:20px 8px}
+.nexus-photo-options-intro>div{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--nx-accent);color:white;margin-bottom:12px}
+.nexus-photo-options-intro>div svg{color:white!important}
+.nexus-photo-options-intro h3{font-size:21px;font-weight:600;margin:0;color:var(--nx-text)}
+.nexus-photo-options-intro p{font-size:14px;line-height:1.4;color:var(--nx-muted);margin:8px 0 0;max-width:32ch}
+.nexus-photo-options-card{display:grid;background:var(--nx-field);border-radius:18px;padding:6px 0;overflow:hidden}
+.settings-center.mobile-settings .nexus-profile-photo-options .nexus-photo-options-card :is(label,button){
+ position:relative;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;max-width:none!important;min-height:60px!important;height:auto!important;box-sizing:border-box;
+ padding:12px 14px!important;gap:13px!important;text-align:left!important;background:transparent!important;border:0!important;border-radius:0!important;color:var(--nx-text)!important;
+}
+.nexus-photo-options-card :is(label,button)>span{display:grid;gap:3px;flex:1;min-width:0}
+.nexus-photo-options-card :is(label,button) strong{font-size:16px;font-weight:500}
+.nexus-photo-options-card :is(label,button) small{font-size:12px;color:var(--nx-muted)}
+.nexus-photo-options-card :is(label,button)>svg{flex:none;color:var(--nx-accent)}
+.nexus-photo-options-card input[type=file]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0;cursor:pointer}
+.phone-settings-dialog.nexus-emoji-avatar-dialog{width:min(100%,430px);padding:14px 18px;max-height:calc(100dvh - 22px)}
+.nexus-emoji-avatar-preview{width:116px;height:116px;border-radius:50%;margin:4px auto 12px;background:linear-gradient(135deg,var(--emoji-background),#233e66);font-size:62px;display:grid;place-items:center}
+.nexus-emoji-avatar-dialog h4{font-size:14px;font-weight:500;color:var(--ps-accent);margin:12px 0 8px}
+.nexus-emoji-avatar-grid,.nexus-emoji-background-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.phone-settings-dialog.nexus-emoji-avatar-dialog :is(.nexus-emoji-avatar-grid,.nexus-emoji-background-grid) button{
+ display:grid;place-items:center;min-width:0;width:100%;aspect-ratio:1;min-height:0;max-width:48px;font-size:23px;border-radius:13px;padding:0;color:#fff
+}
+.phone-settings-dialog .nexus-emoji-avatar-grid button[aria-pressed=true]{background:color-mix(in srgb,var(--ps-accent) 22%,transparent);outline:2px solid var(--ps-accent)}
+html:root .phone-settings-dialog .nexus-emoji-background-grid button{background:var(--swatch)!important;border-radius:50%!important}
+.nexus-emoji-background-grid button[aria-pressed=true]{outline:2px solid var(--ps-accent);outline-offset:2px}
+@media(max-width:1023px),(pointer:coarse) and (max-width:1366px){
+ html[data-nexus-surface=workspace] .phone-settings-mask:has(>.nexus-profile-color-dialog)>.phone-settings-dialog.nexus-profile-color-dialog{
+  height:var(--nexus-visible-height,100dvh)!important;max-height:var(--nexus-visible-height,100dvh)!important;overflow:hidden!important;margin:0!important;
+ }
+}

@@ -28,6 +28,7 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 25); do curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4178/test-ui/fixture.html >/dev/null
+          node --import tsx --test scripts/profile-links.test.ts
           node --import tsx scripts/viewport-fit.test.ts
           node --import tsx scripts/saved-messages-shortcut.test.ts
           node --import tsx scripts/tablet-layout.test.ts
@@ -45,6 +46,12 @@ jobs:
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-group-duration" node test-ui/group-duration-audit.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-profile-color" node test-ui/profile-color-audit.cjs
           NEXUS_SETTINGS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-detail" node test-ui/settings-detail.cjs
+          NEXUS_TEST_URL="http://127.0.0.1:4178" NEXUS_CATALOG_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-catalog-audit" node test-ui/nexus-catalog-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-profile-expanded" node test-ui/profile-expanded-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-username-profile" node test-ui/username-profile-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-home113" node test-ui/settings-home113.cjs
+          NEXUS_SETTINGS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-reference113" node test-ui/settings-reference113.cjs
+          NEXUS_PRESENCE_OUTPUT="$RUNNER_TEMP/nexus-inbox-presence" node test-ui/inbox-presence-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -64,3 +71,9 @@ jobs:
             ${{ runner.temp }}/nexus-group-duration/
             ${{ runner.temp }}/nexus-profile-color/
             ${{ runner.temp }}/nexus-settings-detail/
+            ${{ runner.temp }}/nexus-catalog-audit/
+            ${{ runner.temp }}/nexus-inbox-presence/
+            ${{ runner.temp }}/nexus-profile-expanded/
+            ${{ runner.temp }}/nexus-settings-reference113/
+            ${{ runner.temp }}/nexus-settings-home113/
+            ${{ runner.temp }}/nexus-username-profile/

@@ -26,6 +26,7 @@ import EmailVerificationGate from './features/EmailVerificationGate';
 import {admitAccount} from './features/admission';
 import ModerationNotices,{useRemovedAccount} from './features/ModerationNotices';
 import {ContactCodeLink} from './features/PhoneContactCode';
+import UsernameProfileLink from './features/UsernameProfileLink';
 import GroupInvite from './features/GroupInvite';import {saveContact,useContactNames} from './features/contacts';
 import StartupScreen from './components/StartupScreen';
 import {apiFetch} from './features/api';
@@ -426,6 +427,6 @@ export default function App() {
         onOpenContact={handleCreateChat} onSendMessage={handleSendMessage} onReactMessage={handleReactMessage} onEditMessage={handleEditMessage}
         onDeleteMessage={handleDeleteMessage} onClearChatHistory={handleClearChatHistory} setTypingStatus={handleSetTypingStatus} />
         : <WorkspaceWelcome onSendDocument={()=>{handleCreateChat(currentUser.uid).then(()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('[title="Adjuntar archivo"]')?.click(),100));}}/>}
-    </WorkspaceLayout><ChannelAccess key={currentUser.uid} uid={currentUser.uid} chats={chats} onSelect={id=>{setActiveChatId(id);setMobileView('chat');}}/><MaintenanceNotice uid={currentUser.uid}/><PermissionReview/><GroupInvite uid={currentUser.uid}/><ContactCodeLink key={currentUser.uid} uid={currentUser.uid} onContact={handleCreateChat}/><ModerationNotices uid={currentUser.uid}/><NotificationToast/>{showHub&&<WorkspaceHub user={currentUser} users={users} chats={chats} onSelect={handleSelectChat} onClose={()=>setShowHub(false)} onUserChange={setCurrentUser}/>}</RealtimeProvider></PersonalContext.Provider></ContactChatContext.Provider>
+    </WorkspaceLayout><ChannelAccess key={currentUser.uid} uid={currentUser.uid} chats={chats} onSelect={id=>{setActiveChatId(id);setMobileView('chat');}}/><MaintenanceNotice uid={currentUser.uid}/><PermissionReview/><GroupInvite uid={currentUser.uid}/><ContactCodeLink key={currentUser.uid} uid={currentUser.uid} onContact={handleCreateChat}/><UsernameProfileLink key={currentUser.uid} uid={currentUser.uid} blockedIds={currentUser.privacy?.blockedIds} onContact={handleCreateChat}/><ModerationNotices uid={currentUser.uid}/><NotificationToast/>{showHub&&<WorkspaceHub user={currentUser} users={users} chats={chats} onSelect={handleSelectChat} onClose={()=>setShowHub(false)} onUserChange={setCurrentUser}/>}</RealtimeProvider></PersonalContext.Provider></ContactChatContext.Provider>
   );
 }
