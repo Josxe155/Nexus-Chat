@@ -57,3 +57,20 @@ html:root[data-nexus-web=messenger] .settings-center.mobile-settings.telegram-se
 .settings-center.telegram-settings-subpage .settings-scroll .reference-account-edit .reference-edit-actions{margin-top:-4px;}
 html:root[data-nexus-mode] .settings-center.telegram-settings-subpage .settings-scroll .phone-setting-row>.phone-setting-end>small.phone-setting-value{color:var(--ps-accent)!important;}
 html:root[data-nexus-mode] .settings-center.telegram-settings-subpage .settings-scroll .phone-setting-row>.phone-setting-end:has(>small.phone-setting-value){max-width:49%;flex:0 1 auto;min-width:0;text-align:end;}
+
+/* The photo viewer has two toolbar actions, not the single-action width. */
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="profilePhoto"]>.settings-heading {
+ grid-template-columns:48px minmax(0,1fr) 88px!important;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="profilePhoto"]>.settings-heading>.phone-settings-actions{
+ width:88px;min-width:0;gap:4px;margin:0;justify-content:flex-end;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="profilePhoto"]>.settings-heading>.phone-settings-actions>button{
+ width:42px!important;height:44px!important;padding:8px!important;box-sizing:border-box;flex:0 0 42px;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="accountUsername"]>.settings-heading{
+ grid-template-columns:48px minmax(0,1fr) 78px!important;
+}
+html:root[data-nexus-web=messenger] .settings-center.mobile-settings[data-page="accountUsername"]>.settings-heading>.settings-header-text-action{
+ width:78px!important;min-width:0;padding:8px 4px!important;box-sizing:border-box;font-size:14px!important;
+}
