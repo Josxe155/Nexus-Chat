@@ -405,3 +405,5 @@ La navegación móvil prioriza las referencias de Telegram Android: fuente Robot
 [Tabletas y limpieza visual 26.108](docs/TABLETAS-Y-LIMPIEZA-26.108.md): modo dividido opcional, estilos compartidos y eliminación de reglas visuales obsoletas.
 
 [Llamadas y movimiento 26.109](docs/LLAMADAS-Y-MOVIMIENTO-26.109.md): lista de participantes y controles de llamada grupal, confirmación de salida y animación de envío.
+
+[Teclado de escritorio 26.110](docs/TECLADO-ESCRITORIO-26.110.md): recorrer conversaciones, abrirlas con Enter y buscar mensajes sin ratón.

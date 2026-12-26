@@ -149,3 +149,6 @@ html:root[data-nexus-web=messenger][data-nexus-surface=workspace] {--nx-ui-famil
  html:not([data-motion=off]):not([data-sticker-motion=off]) .message-bubble[data-arrival=sticker]{transform-origin:bottom right;animation:nexus-sticker-arrival 270ms cubic-bezier(.2,.8,.2,1) both;}
  html:not([data-motion=off]):not([data-emoji-motion=off]) .message-reaction-summary:active{transform:scale(.93);transition:transform .12s ease;}
 }
+
+/* Keyboard focus remains distinct from the selected conversation. */
+html[data-nexus-web="desktop"] .mobile-chat-open:focus-visible{outline:2px solid var(--nexus-accent,#3390ec);outline-offset:-3px;border-radius:6px;}

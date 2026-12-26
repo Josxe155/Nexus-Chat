@@ -167,7 +167,7 @@ export default function ChatWindow({
   const moveGesture=(event:React.PointerEvent)=>{const value=gesture.current;if(!value)return;const dx=event.clientX-value.x,dy=event.clientY-value.y;if(Math.abs(dx)>12||Math.abs(dy)>12){clearTimeout(value.timer);value.moved=true;}if(Math.abs(dy)<25&&dx>20)(event.currentTarget as HTMLElement).style.transform='translateX('+Math.min(70,dx/2)+'px)';};
   const endGesture=(event:React.PointerEvent,message:Message)=>{const value=gesture.current;(event.currentTarget as HTMLElement).style.transform='';if(value){clearTimeout(value.timer);if(event.clientX-value.x>80&&Math.abs(event.clientY-value.y)<30&&!selectedIds.length){setReplyTarget(message);textareaRef.current?.focus();}}gesture.current=undefined;};
   useEffect(()=>()=>{if(gesture.current)clearTimeout(gesture.current.timer);},[]);
-  useEffect(()=>{const listener=(event:KeyboardEvent)=>{if(event.defaultPrevented)return;if(event.key==='Escape'&&(event.target as HTMLElement)?.closest('[role=dialog],.floating-message-menu'))return;if(event.key==='Escape'){setBackgroundMenu(null);setSelectingMessages(false);setSelectedIds([]);setOpenMessageId(null);setShowContact(false);}if((event.ctrlKey||event.metaKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();setIsSearchingMessages(true);}};document.addEventListener('keydown',listener);return()=>document.removeEventListener('keydown',listener);},[]);
+  useEffect(()=>{const listener=(event:KeyboardEvent)=>{if(event.defaultPrevented)return;if(event.key==='Escape'&&(event.target as HTMLElement)?.closest('[role=dialog],.floating-message-menu'))return;if(event.key==='Escape'){setBackgroundMenu(null);setSelectingMessages(false);setSelectedIds([]);setOpenMessageId(null);setShowContact(false);}if((event.ctrlKey||event.metaKey)&&!event.altKey&&event.key.toLowerCase()==='f'&&!event.isComposing&&!(event.target as HTMLElement)?.closest('[role=dialog],[role=menu]')&&(event.shiftKey||desktopWeb&&chatRoot.current?.contains(event.target as Node))){event.preventDefault();setIsSearchingMessages(true);requestAnimationFrame(()=>chatRoot.current?.querySelector<HTMLInputElement>('[aria-label="Buscar en esta conversación"]')?.focus());}};document.addEventListener('keydown',listener);return()=>document.removeEventListener('keydown',listener);},[desktopWeb]);
   const palette=useInterfacePalette();const bubbleDefault=defaultBubble(palette,theme);
   const preferences=usePreferences(currentUser.uid),mediaMotion=useExperience().mediaMotion;const [manualMedia,setManualMedia]=useState<Record<string,string>>({});
   const appearance=useAppearance(currentUser.uid,activeChat.id),resolvedMedia=useMediaURLs(messages.filter(message=>!isViewOnceVisual(message)&&!realtime?.media[message.transferId||'']),currentUser.uid);
@@ -515,7 +515,7 @@ export default function ChatWindow({
           <button 
             onClick={() => setIsSearchingMessages(!isSearchingMessages)}
             className={`p-2 rounded-full cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 active:scale-95 transition-all ${isSearchingMessages ? 'bg-black/15' : ''}`}
-            title="Buscar mensajes"
+            title="Buscar mensajes" aria-label="Buscar mensajes" aria-keyshortcuts={desktopWeb?'Control+F Meta+F Control+Shift+F Meta+Shift+F':undefined}
           >
             <Search className="w-4.5 h-4.5" />
           </button>
@@ -561,7 +561,7 @@ export default function ChatWindow({
             <Search className="w-4 h-4 opacity-50" />
             <input 
               type="text" 
-              aria-label="Buscar en esta conversación" placeholder="Buscar en esta conversación..." 
+              aria-label="Buscar en esta conversación" onKeyDown={event=>{if(event.key==='Escape'&&desktopWeb){event.preventDefault();event.stopPropagation();setIsSearchingMessages(false);setSearchQuery('');requestAnimationFrame(()=>chatRoot.current?.querySelector<HTMLButtonElement>('[aria-label="Buscar mensajes"]')?.focus());}}} placeholder="Buscar en esta conversación..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-transparent border-none outline-none text-xs"
