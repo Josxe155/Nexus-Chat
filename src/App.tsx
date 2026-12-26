@@ -1,3 +1,4 @@
+import WorkspaceWelcome from './components/WorkspaceWelcome';
 import {purgeExpiredMessages} from './features/messageRetention';
 import BlockedAccount from './features/BlockedAccount';
 import {awaitGuestCreation} from './features/guestAccount';
@@ -65,7 +66,7 @@ import { UserProfile, Chat, Message, ReactionMap } from './types';
 import AuthScreen from './components/AuthScreen';
 import Sidebar from './components/Sidebar';
 import ChatWindow from './components/ChatWindow';
-import { MessageCircle, Sparkles, FileText, UserPlus, Mail } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import WorkspaceLayout from './components/WorkspaceLayout';
 import RealtimeProvider from './features/RealtimeProvider';
 import WorkspaceHub from './features/WorkspaceHub';
@@ -424,7 +425,7 @@ export default function App() {
         messages={activeMessages} chats={visibleChats} hasOlder={paged.hasMore} loadingOlder={paged.loading} historyError={paged.error} onRetryHistory={paged.retry} onLoadOlder={paged.loadMore} users={visibleUsers} theme={theme} onBack={() => {setActiveChatId(null);setMobileView('sidebar');}}
         onOpenContact={handleCreateChat} onSendMessage={handleSendMessage} onReactMessage={handleReactMessage} onEditMessage={handleEditMessage}
         onDeleteMessage={handleDeleteMessage} onClearChatHistory={handleClearChatHistory} setTypingStatus={handleSetTypingStatus} />
-        : <div className="workspace-empty"><span className="empty-mark"><img src="/nexus-icon.svg?v=4" width="76" height="76" alt=""/></span><span className="eyebrow">TU ESPACIO, TUS CONVERSACIONES</span><h1>Un hola puede<br />ser el comienzo.</h1><p>Elige una conversación o busca un contacto<br />para empezar a compartir.</p><div className="desktop-welcome-actions"><button onClick={()=>{handleCreateChat(currentUser.uid).then(()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('[title="Adjuntar archivo"]')?.click(),100));}}><span><FileText size={23}/></span>Enviar documento</button><button onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:'contacts'}))}><span><UserPlus size={23}/></span>Añadir contacto</button><button onClick={()=>navigator.clipboard.writeText(location.origin).catch(()=>{})}><span><Mail size={23}/></span>Invitar a un amigo</button><button className="nexus-ai-entry" onClick={()=>window.dispatchEvent(new CustomEvent('nexus:navigate',{detail:'assistant'}))}><span className="nexus-ai-mark"><Sparkles size={23}/></span>Pregúntale a Nexus AI</button></div><span className="empty-footnote">Sin tarjeta SIM. Solo internet.</span></div>}
+        : <WorkspaceWelcome onSendDocument={()=>{handleCreateChat(currentUser.uid).then(()=>setTimeout(()=>document.querySelector<HTMLButtonElement>('[title="Adjuntar archivo"]')?.click(),100));}}/>}
     </WorkspaceLayout><ChannelAccess key={currentUser.uid} uid={currentUser.uid} chats={chats} onSelect={id=>{setActiveChatId(id);setMobileView('chat');}}/><MaintenanceNotice uid={currentUser.uid}/><PermissionReview/><GroupInvite uid={currentUser.uid}/><ContactCodeLink key={currentUser.uid} uid={currentUser.uid} onContact={handleCreateChat}/><ModerationNotices uid={currentUser.uid}/><NotificationToast/>{showHub&&<WorkspaceHub user={currentUser} users={users} chats={chats} onSelect={handleSelectChat} onClose={()=>setShowHub(false)} onUserChange={setCurrentUser}/>}</RealtimeProvider></PersonalContext.Provider></ContactChatContext.Provider>
   );
 }

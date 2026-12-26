@@ -34,6 +34,7 @@ jobs:
           node test-ui/dialog-audit.cjs
           node test-ui/stress-audit.cjs
           node test-ui/feature-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-platform-parity" node test-ui/platform-parity.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,3 +46,4 @@ jobs:
             ${{ runner.temp }}/nexus-dialog-audit/
             ${{ runner.temp }}/nexus-stress-audit/
             ${{ runner.temp }}/nexus-feature-audit/
+            ${{ runner.temp }}/nexus-platform-parity/

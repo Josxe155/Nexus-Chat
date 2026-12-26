@@ -92,3 +92,5 @@ import './features/permission-recovery.css';
 import './telegram-interface.css';
 
 import './viewport-fit.css';
+
+import "./desktop-telegram-refinement.css";
