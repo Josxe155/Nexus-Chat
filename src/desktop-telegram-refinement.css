@@ -139,3 +139,13 @@ html:root[data-nexus-web=desktop][data-nexus-surface=workspace] .nexus-workspace
 
 html:root[data-nexus-web=desktop][data-nexus-surface=workspace] {--nx-ui-family:'Nexus Open Sans',NexusEmoji,'Apple Color Emoji',Arial,sans-serif;}
 html:root[data-nexus-web=messenger][data-nexus-surface=workspace] {--nx-ui-family:'Nexus Roboto',NexusEmoji,'Apple Color Emoji',Roboto,Arial,sans-serif;}
+/* Lightweight native-style message sending motion, only for new outgoing
+ * items. Historical messages, reduced motion and disabled media motion are
+ * excluded by the component and the CSS preference gate. */
+@keyframes nexus-message-arrival {from{transform:translateY(8px) scale(.97);opacity:.75;}to{transform:none;opacity:1;}}
+@keyframes nexus-sticker-arrival {from{transform:translateY(14px) scale(.88);opacity:.72;}70%{transform:translateY(-2px) scale(1.025);opacity:1;}to{transform:none;opacity:1;}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) .message-bubble[data-arrival=message]{transform-origin:bottom right;animation:nexus-message-arrival 210ms cubic-bezier(.2,.8,.2,1) both;}
+ html:not([data-motion=off]):not([data-sticker-motion=off]) .message-bubble[data-arrival=sticker]{transform-origin:bottom right;animation:nexus-sticker-arrival 270ms cubic-bezier(.2,.8,.2,1) both;}
+ html:not([data-motion=off]):not([data-emoji-motion=off]) .message-reaction-summary:active{transform:scale(.93);transition:transform .12s ease;}
+}

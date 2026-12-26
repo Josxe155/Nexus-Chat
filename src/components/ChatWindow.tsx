@@ -1,3 +1,4 @@
+import {useMessageArrivalMotion} from '../features/messageArrivalMotion';
 import TelegramAvatar from '../features/TelegramAvatar';
 import SavedMessagesShortcutDialog from '../features/SavedMessagesShortcutDialog';
 import {mayEditMessage,deletionLabel} from '../features/messagePolicy';
@@ -175,6 +176,7 @@ export default function ChatWindow({
   useEffect(()=>{invalidateVoice(activeChat.id,new Set(messages.filter(message=>!message.deletedAt&&(!message.expiresAt||message.expiresAt>Date.now())).map(message=>message.id)),new Set(incomingMessages.map(message=>message.id)));},[activeChat.id,incomingMessages.map(message=>message.id+':'+message.deletedAt+':'+message.expiresAt).join('|')]);
   const [showAppearance,setShowAppearance]=useState(false),[appearanceSection,setAppearanceSection]=useState<'all'|'background'>('all'),[showSavedShortcut,setShowSavedShortcut]=useState(false);const presenceNow=useServerClock();
   const [clipboardMessage,setClipboardMessage]=useState<Message|null>(null);const chatRoot=useRef<HTMLDivElement>(null);
+  useMessageArrivalMotion(chatRoot,activeChat.id,messages,currentUser.uid);
   const newMessages=useChatNewMessages(activeChat.id,currentUser.uid,messages,nearBottom||desktopWeb);useComposerInset(chatRoot);
   useEffect(()=>{setSelectedIds([]);setSelectingMessages(false);setNearBottom(true);lastScrollCount.current=0;},[activeChat.id]);
 

@@ -31,6 +31,7 @@ jobs:
           node --import tsx scripts/viewport-fit.test.ts
           node --import tsx scripts/saved-messages-shortcut.test.ts
           node --import tsx scripts/tablet-layout.test.ts
+          node --import tsx scripts/message-arrival.test.ts
           node test-ui/check.cjs
           node test-ui/viewport-audit.cjs
           node test-ui/dialog-audit.cjs
@@ -39,6 +40,7 @@ jobs:
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-platform-parity" node test-ui/platform-parity.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-saved-messages" node test-ui/saved-messages-audit.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-tablet-audit" node test-ui/tablet-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-calls-motion" node test-ui/calls-motion-audit.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,3 +55,4 @@ jobs:
             ${{ runner.temp }}/nexus-platform-parity/
             ${{ runner.temp }}/nexus-saved-messages/
             ${{ runner.temp }}/nexus-tablet-audit/
+            ${{ runner.temp }}/nexus-calls-motion/
