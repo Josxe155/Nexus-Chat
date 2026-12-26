@@ -43,6 +43,8 @@ jobs:
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-calls-motion" node test-ui/calls-motion-audit.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-desktop-keyboard" node test-ui/desktop-keyboard-audit.cjs
           NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-group-duration" node test-ui/group-duration-audit.cjs
+          NEXUS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-profile-color" node test-ui/profile-color-audit.cjs
+          NEXUS_SETTINGS_AUDIT_OUTPUT="$RUNNER_TEMP/nexus-settings-detail" node test-ui/settings-detail.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,3 +62,5 @@ jobs:
             ${{ runner.temp }}/nexus-calls-motion/
             ${{ runner.temp }}/nexus-desktop-keyboard/
             ${{ runner.temp }}/nexus-group-duration/
+            ${{ runner.temp }}/nexus-profile-color/
+            ${{ runner.temp }}/nexus-settings-detail/

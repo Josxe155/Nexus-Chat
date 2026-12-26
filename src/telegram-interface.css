@@ -249,7 +249,7 @@ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mod
 .telegram-overflow>button:first-child {border-bottom:5px solid var(--nx-border)!important;}
 .telegram-fab {display:flex;flex-direction:column;align-items:center;gap:10px;}
 .telegram-fab .telegram-camera{width:42px;height:42px;display:grid;place-items:center;background:var(--nx-base);color:var(--nx-text);border:1px solid var(--nx-border);box-shadow:0 2px 6px #0001;border-radius:50%;}
-.telegram-fab .new-chat-fab{position:relative;} .telegram-compose-plus{position:absolute;top:19px;left:19px;}
+.telegram-fab .new-chat-fab{position:relative;display:grid!important;place-items:center;padding:0!important;} .telegram-compose-icon{display:block;position:static;flex:none;overflow:visible;}
 .telegram-compose-page>main{padding-bottom:20px!important;}
 
 .telegram-archive-icon {width:52px;height:52px;display:grid;place-items:center;background:var(--nx-selected);color:var(--nx-accent);border-radius:50%;flex:none;}

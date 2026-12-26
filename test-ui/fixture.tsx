@@ -1,6 +1,9 @@
 import React,{useState,useEffect} from 'react';
 import {createRoot} from 'react-dom/client';
 import Sidebar from '../src/components/Sidebar';
+import PhoneProfile from '../src/features/PhoneProfile';
+import {copyText} from '../src/features/copyText';
+import {contactCodeURL} from '../src/features/contactCode';
 import WorkspaceLayout from '../src/components/WorkspaceLayout';
 import WorkspaceWelcome from '../src/components/WorkspaceWelcome';
 import ChatWindow from '../src/components/ChatWindow';
@@ -29,6 +32,7 @@ const noop=()=>{},asyncNoop=async()=>{};
 const sidebar=<Sidebar currentUser={currentUser} chats={chats} activeChatId={active} users={users} theme={theme} onToggleTheme={()=>setTheme(theme==='dark'?'light':'dark')} onChatSelect={setActive} onHome={()=>setActive(null)} onCreateChat={id=>{if(id===currentUser.uid&&chats.some(c=>c.id==='chat-lab-self'))setActive('chat-lab-self');}} onUpdateProfile={asyncNoop} onTogglePin={noop} onToggleArchive={noop} onDeleteChat={noop} onLogout={noop}/>;
 const selected=chats.find(c=>c.id===active);
 const call=new URLSearchParams(location.search).get('call');
+if(new URLSearchParams(location.search).has('profile-copy'))return <PhoneProfile user={currentUser} photo="/assents/nexus.png" bio="Usuario de prueba" number="" busy={false} error="" go={noop} onIdentity={async()=>true} onCopyLink={async()=>{if(new URLSearchParams(location.search).get('profile-copy')==='failure')throw Error('Prueba de error');await copyText(contactCodeURL('0123456789abcdef0123456789abcdef'));}}/>;
 return <><WorkspaceLayout theme={theme} showChat={!!selected} sidebar={sidebar}>{selected?<ChatWindow currentUser={currentUser} activeChat={selected} chats={chats} messages={selected.id===chats[0].id?items:[]} users={users} theme={theme} onBack={()=>setActive(null)} onSendMessage={async val=>{setItems(old=>[...old,mockMessage('m'+Date.now(),selected.id,currentUser.uid,val)]);}} onReactMessage={asyncNoop} onEditMessage={asyncNoop} onDeleteMessage={asyncNoop} onClearChatHistory={asyncNoop} setTypingStatus={noop}/>:<WorkspaceWelcome onSendDocument={()=>setActive(chats.find(chat=>chat.participants.length===1&&chat.participants[0]===currentUser.uid)?.id||null)}/>}</WorkspaceLayout>{!ended&&(call==='incoming'?<IncomingCallNotice uid="lab-owner" id="call-demo" name={stress?'María Demo Nombre muy largo para una llamada':'María Demo'} video={false} onAccept={asyncNoop} onDecline={asyncNoop}/>:call?<CallScreen uid="lab-owner" title={stress?'Grupo de prueba con nombre extremadamente largo':'Llamada de prueba'} outgoing connectedAt={now} connecting={false} people={users.slice(1).map(u=>({id:u.uid,name:u.nombre}))} muted={false} cameraOn={call==='video'} sharing={false} canShare canInvite contacts={users.slice(1).map(u=>({id:u.uid,name:u.nombre}))} group={call==='group'} participants={users.slice(1).map(u=>({id:u.uid,name:u.nombre,joined:true,hand:false,state:'connected'}))} onMute={noop} onCamera={asyncNoop} onSwitchCamera={asyncNoop} onShare={asyncNoop} onInvite={asyncNoop} onReaction={asyncNoop} onMessage={noop} onCopy={asyncNoop} onEnd={()=>setEnded(true)}/>:null)}</>
 }
 createRoot(document.getElementById('root')!).render(<Fixture/>);

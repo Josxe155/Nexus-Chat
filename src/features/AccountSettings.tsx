@@ -1,4 +1,4 @@
-import {AtSign, FileText, KeyRound, LockKeyhole, LogOut, Mail, MoreVertical, Phone, Shield, Trash2} from 'lucide-react';
+import {AtSign, User, Info, FileText, KeyRound, LockKeyhole, LogOut, Mail, MoreVertical, Phone, Shield, Trash2} from 'lucide-react';
 import {useState} from 'react';
 import FloatingMenu from './FloatingMenu';
 import {SettingsRow} from './MobileSettingsControls';
@@ -12,16 +12,21 @@ export function AccountMenu({go}:{go:(page:string)=>void}) {
  <button type="button" role="menuitem" className="settings-danger" onClick={()=>{setAt(undefined);go('delete');}}><Trash2 size={22}/><span>Eliminar cuenta</span></button>
  </FloatingMenu>}</>;
 }
-export default function AccountSettings({username,go,onLogout}:{username:string;go:(page:string)=>void;onLogout:()=>void}) {
+export default function AccountSettings({username,name,bio,number,go,onLogout}:{username:string;name:string;bio:string;number:string;go:(page:string)=>void;onLogout:()=>void}) {
  return <div className="account-settings-page">
+ <section className="account-settings-group" aria-labelledby="account-identity-title">
+ <h3 id="account-identity-title">Tu cuenta</h3>
+ <SettingsRow label={number||'Número de Nexus'} detail="Identificador de Nexus" icon={Phone} onClick={()=>go('accountNumber')}/>
+ <SettingsRow label={username?'@'+username:'Elegir nombre de usuario'} detail="Nombre de usuario" icon={AtSign} onClick={()=>go('accountUsername')}/>
+ <SettingsRow label={name||'Nombre'} detail="Nombre de perfil" icon={User} onClick={()=>go('profile')}/>
+ <SettingsRow label={bio||'Añadir biografía'} detail="Biografía" icon={Info} onClick={()=>go('info')}/>
+ </section><p className="phone-setting-note">Tu nombre de usuario permite que otras personas te encuentren sin compartir tu número de teléfono.</p>
  <section className="account-settings-group" aria-labelledby="account-security-title"><h3 id="account-security-title">Inicio de sesión y seguridad</h3>
- <SettingsRow label="Bloqueo de aplicación" icon={LockKeyhole} onClick={()=>go('lockPrivacy')}/>
- <SettingsRow label="Contraseña" icon={KeyRound} onClick={()=>go('accountPassword')}/>
  <SettingsRow label="Dirección de correo electrónico" icon={Mail} onClick={()=>go('accountEmail')}/>
- <SettingsRow label="Notificaciones de seguridad" icon={Shield} onClick={()=>go('security')}/></section>
- <section className="account-settings-group" aria-labelledby="account-identity-title"><h3 id="account-identity-title">Tu cuenta</h3>
- <SettingsRow label="Nombre de usuario" detail={username?'@'+username:''} icon={AtSign} onClick={()=>go('accountUsername')}/>
- <SettingsRow label="Número de Nexus" icon={Phone} onClick={()=>go('accountNumber')}/></section>
- <button type="button" className="phone-setting-row account-logout settings-danger" onClick={onLogout}><LogOut size={23}/><span>Cerrar sesión</span></button>
+ <SettingsRow label="Contraseña" icon={KeyRound} onClick={()=>go('accountPassword')}/>
+ <SettingsRow label="Bloqueo de aplicación" icon={LockKeyhole} onClick={()=>go('lockPrivacy')}/>
+ <SettingsRow label="Notificaciones de seguridad" icon={Shield} onClick={()=>go('security')}/>
+ </section>
+ <section className="account-settings-group"><SettingsRow label="Solicitar información de mi cuenta" icon={FileText} onClick={()=>go('report')}/><button type="button" className="phone-setting-row account-logout settings-danger" onClick={onLogout}><LogOut size={23}/><span>Cerrar sesión</span></button></section>
  </div>;
 }
