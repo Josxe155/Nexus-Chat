@@ -1,3 +1,0 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {savedMessagesShortcut,consumeSavedMessagesShortcut} from '../src/features/savedMessagesShortcut';
-test('portable saved messages URL includes no private chat or user information',()=>{assert.equal(savedMessagesShortcut('https://nexus-chat-nc.web.app'),'https://nexus-chat-nc.web.app/?open=saved');});
-test('consume only saved shortcut, preserve other state',()=>{assert.equal(consumeSavedMessagesShortcut('https://nexus.invalid/?theme=dark&open=saved#chat'),'/?theme=dark#chat');assert.equal(consumeSavedMessagesShortcut('https://nexus.invalid/?open=group'),null);assert.equal(consumeSavedMessagesShortcut('https://nexus.invalid/'),null);});

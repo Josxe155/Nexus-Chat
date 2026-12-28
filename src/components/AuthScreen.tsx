@@ -121,9 +121,9 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
       </header>
       <main className="auth-main">
         <section className="welcome-story" aria-labelledby="welcome-heading">
-          <span className="eyebrow"><span className="live-dot" /> MENSAJERÍA EN LA NUBE</span>
-          <h1 id="welcome-heading">Nexus<br /><span>Chat.</span></h1>
-          <p className="hero-description">Tus conversaciones, grupos y llamadas en un solo lugar.</p>
+          <span className="eyebrow"><span className="live-dot" /> TU CONEXIÓN ES INTERNET.</span>
+          <h1 id="welcome-heading">Sin SIM.<br /><span>Conéctate.</span><span className="headline-star" aria-hidden="true">✳</span></h1>
+          <p className="hero-description">¿Para qué comprar una tarjeta SIM?<br className="desktop-break" /> Chatea gratis por internet.</p>
           <div className="conversation-preview" aria-hidden="true">
             <div className="preview-top"><span className="preview-avatars"><span>M</span><span>A</span><span>Tú</span></span><span>Pequeños mensajes.<br /><strong>Grandes conexiones.</strong></span><MessageCircle size={20} /></div>
             <div className="preview-bubble received">¿Y si hacemos algo diferente hoy? <span>10:24</span></div>
@@ -133,9 +133,9 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
           <div className="hero-caption"><span className="caption-line" /><span>MENOS DISTANCIA. MÁS CONVERSACIÓN.</span></div>
         </section>
         <section className="auth-card" aria-labelledby={recovering?'recovery-heading':'signin-heading'}>
-          <div className="card-topline"><span className="card-icon"><Sparkles size={22} /></span><span>BIENVENIDO A NEXUS CHAT</span></div>
-          {!recovering&&<><h2 id="signin-heading">Inicia sesión</h2>
-          <p className="card-description">Accede a tus conversaciones desde cualquier dispositivo.</p></>}
+          <div className="card-topline"><span className="card-icon"><Sparkles size={22} /></span><span>ESTE ES TU ESPACIO</span></div>
+          {!recovering&&<><h2 id="signin-heading">Qué bueno<br /> tenerte aquí.</h2>
+          <p className="card-description">Entra a Nexus Chat y dale vida a tu próxima conversación.</p></>}
           {error && <div role="alert" className="auth-error">{error}</div>}
           {recovering?<PasswordRecovery initialEmail={email} onBack={()=>{setRecovering(false);setEmailMode(true);setError('');}}/>:emailMode ? <form className="guest-form" onSubmit={handleEmail} aria-label={signUp?'Registro por correo':'Acceso por correo'}>
             <h3>{signUp?'Regístrate en Nexus Chat':'Entrar con correo'}</h3>

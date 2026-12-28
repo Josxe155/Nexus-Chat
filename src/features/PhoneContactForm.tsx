@@ -2,7 +2,7 @@ import {useNexusNumber} from './profileIdentity';
 import GoogleContactSync,{useGoogleContactSync} from './GoogleContactSync';
 import ContactQrOverlay from './ContactQrOverlay';
 import {ArrowLeft,AtSign,Phone,QrCode,User} from 'lucide-react';
-import {useDesktopWeb} from './useDesktopWeb';
+import {usePhoneExpressions} from './PhoneExpressionSheet';
 import React,{useContext,useEffect,useRef,useState} from 'react';
 import {auth} from '../firebase';
 import PhoneField from './PhoneField';
@@ -17,7 +17,7 @@ export default function PhoneContactForm({user,onClose,contact}:{user:UserProfil
  const [country,setCountry]=useState(contact?'OTHER':''),[number,setNumber]=useState(contact?.phone||''),[first,setFirst]=useState(contact?.first||''),[last,setLast]=useState(contact?.last||''),[username,setUsername]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[invite,setInvite]=useState(false);
  useEffect(()=>{if(!contact&&!countryChosen.current&&identity.country)setCountry(identity.country);},[identity.country,contact]);
  const googleSync=useGoogleContactSync(user.uid,setError);
- const phone=!useDesktopWeb();const [qrOpen,setQrOpen]=useState(false);
+ const phone=usePhoneExpressions();const [qrOpen,setQrOpen]=useState(false);
  const valid=(()=>{try{prepareContactDraft({first,last,username,country,number});return true;}catch{return false;}})();
  const open=useContext(ContactChatContext),lock=useRef(false),mounted=useRef(true);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
@@ -45,5 +45,5 @@ export default function PhoneContactForm({user,onClose,contact}:{user:UserProfil
  <GoogleContactSync sync={googleSync} disabled={busy||googleSync.connecting}/>
  {error&&<p role="alert">{error}</p>}
  {invite&&<button type="button" disabled={busy||googleSync.connecting} onClick={async()=>{try{const text='Te invito a Nexus Chat: '+location.origin;if(navigator.share)await navigator.share({title:'Nexus Chat',text});else await navigator.clipboard.writeText(text);}catch(cause){if(!(cause instanceof DOMException&&cause.name==='AbortError'))setError('No se pudo compartir la invitación.');}}}>Invitar a Nexus Chat</button>}
- <button className="pcm-save-contact" disabled={busy||googleSync.connecting||googleSync.loading||!valid}>{busy?'Guardando…':phone?'Crear contacto':'Guardar contacto'}</button></form>{qrOpen&&open&&<ContactQrOverlay user={user} onClose={()=>setQrOpen(false)} onContact={async uid=>{await open(uid,false);setQrOpen(false);onClose();}}/>}</div>;
+ <button className="pcm-save-contact" disabled={busy||googleSync.connecting||googleSync.loading||!valid}>{busy?'Guardando…':phone?'Guardar':'Guardar contacto'}</button></form>{qrOpen&&open&&<ContactQrOverlay user={user} onClose={()=>setQrOpen(false)} onContact={async uid=>{await open(uid,false);setQrOpen(false);onClose();}}/>}</div>;
 }

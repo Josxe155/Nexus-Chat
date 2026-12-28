@@ -1,4 +1,0 @@
-Sample sticker images distributed in the Telegram Android sticker-import example repository.
-Source: https://github.com/DrKLO/TelegramStickersImport/tree/af4b5bab520bd64876542a3372b4d7c85f3509a0/app/src/main/res/raw
-Repository license: https://github.com/DrKLO/TelegramStickersImport/blob/af4b5bab520bd64876542a3372b4d7c85f3509a0/LICENSE
-These are nine examples, not the entire Telegram sticker catalog. Nexus Chat is independent and is not affiliated with Telegram.

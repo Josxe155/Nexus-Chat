@@ -19,9 +19,9 @@ export function SettingsRow({label,detail,icon:Icon,end,onClick}:{label:string;d
 export function SettingsHero({icon:Icon,title,detail}:{icon:ComponentType<{size?:number}>;title:string;detail:string}){
  return <div className="phone-settings-hero"><span><Icon size={44}/></span><h3>{title}</h3><p>{detail}</p></div>;
 }
-export function SettingsDialog({title,children,onClose,actions,className='',backPriority=75}:{title:string;children?:ReactNode;onClose:()=>void;actions:ReactNode;className?:string;backPriority?:number}){
+export function SettingsDialog({title,children,onClose,actions,className=''}:{title:string;children?:ReactNode;onClose:()=>void;actions:ReactNode;className?:string}){
  const box=useRef<HTMLDivElement>(null);
- useMobileBack(true,onClose,backPriority);
+ useMobileBack(true,onClose,75);
  useEffect(()=>{
   const before=document.activeElement as HTMLElement|null;
   const dialog=box.current;

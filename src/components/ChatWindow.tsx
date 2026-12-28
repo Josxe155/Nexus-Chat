@@ -1,6 +1,3 @@
-import {useMessageArrivalMotion} from '../features/messageArrivalMotion';
-import TelegramAvatar from '../features/TelegramAvatar';
-import SavedMessagesShortcutDialog from '../features/SavedMessagesShortcutDialog';
 import {mayEditMessage,deletionLabel} from '../features/messagePolicy';
 import {isChatRestricted} from '../features/chatRestrictions';
 import {setDoc} from 'firebase/firestore';
@@ -15,15 +12,12 @@ import MobileMessageSelection,{type MobileSelectionAction} from '../features/Mob
 import {useChatNewMessages,useComposerInset} from '../features/useChatNewMessages';
 import {keepMessage} from '../features/keepMessage';
 import {MobileVoiceDiscardHost} from '../features/MobileVoiceMotion';
-import {ChevronsDown,ChevronRight,Bell,BrushCleaning} from 'lucide-react';
-import './chat-reference115.css';
-import {useStickerEmojiPreferences} from '../features/stickerSettingsModel';
+import {ChevronsDown} from 'lucide-react';
 import DesktopBackgroundMenu from '../features/DesktopBackgroundMenu';
-import DesktopChatComposer from '../features/DesktopChatComposer';import DesktopSelectionBar from '../features/DesktopSelectionBar';import {Bookmark,Ban,CircleX,Palette} from 'lucide-react';
+import DesktopChatComposer from '../features/DesktopChatComposer';import DesktopSelectionBar from '../features/DesktopSelectionBar';import {Bookmark,Ban,CircleX} from 'lucide-react';
 import DesktopMessageActions from '../features/DesktopMessageActions';
 import useServerClock from '../features/useServerClock';
 import MobileChatComposer from '../features/MobileChatComposer';
-import MobileAttachmentSheet from '../features/MobileAttachmentSheet';
 import PhoneExpressionSheet,{usePhoneExpressions} from '../features/PhoneExpressionSheet';
 import {rememberRecentSticker} from '../features/stickerLibrary';
 import SingleListenAudio from '../features/SingleListenAudio';
@@ -61,7 +55,6 @@ import PhotoEditor from '../features/PhotoEditor';
 import {useDeleteUndo} from '../features/DeleteUndo';
 import {editPollQuestion} from '../features/chatService';
 import {usePersonal,setMessageFlag,hideMessages,flagId,visibleMessage,readDraft,writeDraft} from '../features/PersonalState';
-import {GIFT_DRAFT_EVENT,mergeGiftDraft,type GiftDraftDetail} from '../features/giftDraft';
 import {MessageTick,canReadReceipt} from '../features/Receipts';
 import {retryMessage,discardMessage} from '../features/Outbox';
 import {Forward,Copy,Star,CheckSquare,Clock,ChevronDown} from 'lucide-react';
@@ -75,26 +68,26 @@ import {useMediaURLs,downloadMedia,isPrivateMedia,uploadMedia} from '../features
 import {avatar,DEFAULT_AVATAR} from '../features/avatar';
 import React, { useState, useRef, useEffect } from 'react';
 import { UserProfile, Chat, Message, ReactionMap } from '../types';
-import {
+import { 
   Camera, UserRound, AudioLines,
-  Send,
-  Smile,
-  Paperclip,
-  Mic,
-  Image as ImageIcon,
-  File,
-  Video,
-  X,
-  Check,
-  CheckCheck,
-  CornerUpLeft,
-  Edit3,
-  Trash2,
-  ArrowLeft,
-  MoreVertical,
-  Search,
-  Info,
-  Play,
+  Send, 
+  Smile, 
+  Paperclip, 
+  Mic, 
+  Image as ImageIcon, 
+  File, 
+  Video, 
+  X, 
+  Check, 
+  CheckCheck, 
+  CornerUpLeft, 
+  Edit3, 
+  Trash2, 
+  ArrowLeft, 
+  MoreVertical, 
+  Search, 
+  Info, 
+  Play, 
   Pause,
   Download,
   AlertCircle, Pin, Languages, BarChart3, Sparkles, Type
@@ -121,8 +114,8 @@ interface ChatWindowProps {
   theme: "light" | "dark";
   onBack: () => void;
   onSendMessage: (
-    content: string,
-    type: Message['type'],
+    content: string, 
+    type: Message['type'], 
     fileDetails?: { fileUrl: string; fileName: string; fileSize: number; transferId?: string; viewOnce?: boolean; contact?: {uid:string;name:string;username:string} },
     replyTo?: { id: string; senderName: string; content: string; type: string }
   ) => Promise<void>;
@@ -133,14 +126,6 @@ interface ChatWindowProps {
   setTypingStatus: (isTyping: boolean) => void;
 }
 
-function isLargeEmojiText(value:string){
- try{
-  if(!value||value.length>100||typeof Intl.Segmenter!=='function')return false;
-  const parts=Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(value.trim()),part=>part.segment).filter(part=>!/^\s+$/.test(part));
-  return parts.length>0&&parts.length<=3&&parts.every(part=>/^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F|\p{Emoji_Modifier})*(?:\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F|\p{Emoji_Modifier})*)*)$/u.test(part));
- }catch{return false;}
-}
-const reactionEventTarget=(target:EventTarget|null)=>target instanceof HTMLElement&&!!target.closest('.message-bubble')&&!target.closest('button,a,input,textarea,video,audio,select,[contenteditable],.message-actions');
 function safeMediaURL(value?:string){if(!value)return undefined;try{const url=new URL(value);if(url.protocol==='https:'&&!url.username&&!url.password)return value;if(url.protocol==='blob:'&&value.startsWith('blob:'+location.origin+'/'))return value;}catch{}return undefined;}
 
 export default function ChatWindow({
@@ -164,8 +149,6 @@ export default function ChatWindow({
   useEffect(()=>{const host=document.querySelector('.workspace-chat');host?.setAttribute('data-voice-chat',activeChat.id);return()=>host?.removeAttribute('data-voice-chat');},[activeChat.id]);
   const messages=incomingMessages.filter(message=>visibleMessage(message,personal.conversations[activeChat.id],personal.flags));
   const [backgroundMenu,setBackgroundMenu]=useState<{x:number;y:number}|null>(null);useEffect(()=>{setBackgroundMenu(null);},[activeChat.id]);
-  const stickerPreferences=useStickerEmojiPreferences(currentUser.uid);
-  const touchTap=useRef<{id:string;x:number;y:number;time:number}|null>(null),lastTouch=useRef(0),quickReactionBusy=useRef(new Set<string>());
   const [selectedIds,setSelectedIds]=useState<string[]>([]),[forwarding,setForwarding]=useState<Message[]|null>(null),[deleting,setDeleting]=useState<Message[]|null>(null),[information,setInformation]=useState<Message|null>(null),[showContact,setShowContact]=useState(false),[menuAt,setMenuAt]=useState({x:0,y:0}),[dragging,setDragging]=useState(false),[nearBottom,setNearBottom]=useState(true);
   const ignoreMessageClick=useRef<string|null>(null);
   const gesture=useRef<any>(undefined),dragDepth=useRef(0),lastScrollCount=useRef(0),previousHeight=useRef(0);
@@ -177,26 +160,19 @@ export default function ChatWindow({
   const mine=async(list:Message[])=>{deleteUndo.offer(await hideMessages(currentUser.uid,list));excludeVoice(activeChat.id,new Set(list.map(message=>message.id)));for(const message of list)if(message.localState)await discardMessage(message.id);setSelectedIds([]);};
   const everyone=async(list:Message[])=>{for(const message of list)await onDeleteMessage(message.id);setSelectedIds([]);};
   const star=async(list:Message[])=>{const add=list.some(message=>!personal.flags[flagId(message.chatId,message.id)]?.starred);for(const message of list)await setMessageFlag(currentUser.uid,message,{starred:add});};
-  const beginGesture=(event:React.PointerEvent,message:Message)=>{ignoreMessageClick.current=null;if(event.pointerType!=='mouse')lastTouch.current=Date.now();if(desktopWeb||event.pointerType==='mouse'||selectedIds.length||selectingMessages||!reactionEventTarget(event.target)){touchTap.current=null;return;}ignoreMessageClick.current=null;gesture.current={id:message.id,x:event.clientX,y:event.clientY,time:Date.now(),moved:false,timer:setTimeout(()=>{ignoreMessageClick.current=message.id;setSelectedIds([message.id]);setSelectingMessages(true);gesture.current=undefined;navigator.vibrate?.(20);},500)};};
-  const moveGesture=(event:React.PointerEvent)=>{const value=gesture.current;if(!value)return;const dx=event.clientX-value.x,dy=event.clientY-value.y;if(Math.abs(dx)>12||Math.abs(dy)>12){clearTimeout(value.timer);value.moved=true;touchTap.current=null;}if(Math.abs(dy)<25&&dx>20)(event.currentTarget as HTMLElement).style.transform='translateX('+Math.min(70,dx/2)+'px)';};
-  const endGesture=(event:React.PointerEvent,message:Message)=>{const value=gesture.current;(event.currentTarget as HTMLElement).style.transform='';if(value){clearTimeout(value.timer);if(event.clientX-value.x>80&&Math.abs(event.clientY-value.y)<30&&!selectedIds.length){touchTap.current=null;setReplyTarget(message);textareaRef.current?.focus();}
-    else if(!value.moved&&!selectedIds.length&&!selectingMessages&&Date.now()-value.time<420&&reactionEventTarget(event.target)){
-      const previous=touchTap.current,now=Date.now();
-      if(previous?.id===message.id&&now-previous.time<360&&Math.hypot(previous.x-event.clientX,previous.y-event.clientY)<36){touchTap.current=null;lastTouch.current=now;void quickReact(message);}
-      else touchTap.current={id:message.id,x:event.clientX,y:event.clientY,time:now};
-    }else touchTap.current=null;
-  }else touchTap.current=null;gesture.current=undefined;};
+  const beginGesture=(event:React.PointerEvent,message:Message)=>{ignoreMessageClick.current=null;if(desktopWeb||event.pointerType==='mouse'||selectedIds.length||!(event.target as HTMLElement).closest('.message-bubble')||(event.target as HTMLElement).closest('button,a,input,textarea,video,audio'))return;ignoreMessageClick.current=null;gesture.current={id:message.id,x:event.clientX,y:event.clientY,moved:false,timer:setTimeout(()=>{ignoreMessageClick.current=message.id;setSelectedIds([message.id]);setSelectingMessages(true);gesture.current=undefined;navigator.vibrate?.(20);},500)};};
+  const moveGesture=(event:React.PointerEvent)=>{const value=gesture.current;if(!value)return;const dx=event.clientX-value.x,dy=event.clientY-value.y;if(Math.abs(dx)>12||Math.abs(dy)>12){clearTimeout(value.timer);value.moved=true;}if(Math.abs(dy)<25&&dx>20)(event.currentTarget as HTMLElement).style.transform='translateX('+Math.min(70,dx/2)+'px)';};
+  const endGesture=(event:React.PointerEvent,message:Message)=>{const value=gesture.current;(event.currentTarget as HTMLElement).style.transform='';if(value){clearTimeout(value.timer);if(event.clientX-value.x>80&&Math.abs(event.clientY-value.y)<30&&!selectedIds.length){setReplyTarget(message);textareaRef.current?.focus();}}gesture.current=undefined;};
   useEffect(()=>()=>{if(gesture.current)clearTimeout(gesture.current.timer);},[]);
-  useEffect(()=>{const listener=(event:KeyboardEvent)=>{if(event.defaultPrevented)return;if(event.key==='Escape'&&(event.target as HTMLElement)?.closest('[role=dialog],.floating-message-menu'))return;if(event.key==='Escape'){setBackgroundMenu(null);setSelectingMessages(false);setSelectedIds([]);setOpenMessageId(null);setShowContact(false);}if((event.ctrlKey||event.metaKey)&&!event.altKey&&event.key.toLowerCase()==='f'&&!event.isComposing&&!(event.target as HTMLElement)?.closest('[role=dialog],[role=menu]')&&(event.shiftKey||desktopWeb&&chatRoot.current?.contains(event.target as Node))){event.preventDefault();setIsSearchingMessages(true);requestAnimationFrame(()=>chatRoot.current?.querySelector<HTMLInputElement>('[aria-label="Buscar en esta conversación"]')?.focus());}};document.addEventListener('keydown',listener);return()=>document.removeEventListener('keydown',listener);},[desktopWeb]);
+  useEffect(()=>{const listener=(event:KeyboardEvent)=>{if(event.defaultPrevented)return;if(event.key==='Escape'&&(event.target as HTMLElement)?.closest('[role=dialog],.floating-message-menu'))return;if(event.key==='Escape'){setBackgroundMenu(null);setSelectingMessages(false);setSelectedIds([]);setOpenMessageId(null);setShowContact(false);}if((event.ctrlKey||event.metaKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();setIsSearchingMessages(true);}};document.addEventListener('keydown',listener);return()=>document.removeEventListener('keydown',listener);},[]);
   const palette=useInterfacePalette();const bubbleDefault=defaultBubble(palette,theme);
   const preferences=usePreferences(currentUser.uid),mediaMotion=useExperience().mediaMotion;const [manualMedia,setManualMedia]=useState<Record<string,string>>({});
   const appearance=useAppearance(currentUser.uid,activeChat.id),resolvedMedia=useMediaURLs(messages.filter(message=>!isViewOnceVisual(message)&&!realtime?.media[message.transferId||'']),currentUser.uid);
   const voiceTrack=(message:Message):VoiceTrack=>({key:currentUser.uid+':'+activeChat.id+':'+message.id,uid:currentUser.uid,chatId:activeChat.id,messageId:message.id,src:manualMedia[message.id]||resolvedMedia[message.id]||realtime?.media[message.transferId||'']||(!isPrivateMedia(message.fileUrl)?message.fileUrl||'':''),label:message.senderId===currentUser.uid?currentUser.nombre:users.find(user=>user.uid===message.senderId)?.nombre||'Contacto Nexus',photo:users.find(user=>user.uid===message.senderId)?.foto||(message.senderId===currentUser.uid?currentUser.foto:''),expiresAt:message.expiresAt});
   const followingVoice=(id:string)=>{const after=messages.slice(messages.findIndex(message=>message.id===id)+1),stop=after.findIndex(message=>message.type!=='audio'||!!message.deletedAt||!!isOneTimeMedia(message));return (stop<0?after:after.slice(0,stop)).map(voiceTrack).reduce<VoiceTrack[]>((list,track,index,tracks)=>{if(track.src&&tracks.slice(0,index).every(value=>!!value.src))list.push(track);return list;},[]);};
   useEffect(()=>{invalidateVoice(activeChat.id,new Set(messages.filter(message=>!message.deletedAt&&(!message.expiresAt||message.expiresAt>Date.now())).map(message=>message.id)),new Set(incomingMessages.map(message=>message.id)));},[activeChat.id,incomingMessages.map(message=>message.id+':'+message.deletedAt+':'+message.expiresAt).join('|')]);
-  const [showAppearance,setShowAppearance]=useState(false),[appearanceSection,setAppearanceSection]=useState<'all'|'background'>('all'),[showSavedShortcut,setShowSavedShortcut]=useState(false);const presenceNow=useServerClock();
+  const [showAppearance,setShowAppearance]=useState(false);const presenceNow=useServerClock();
   const [clipboardMessage,setClipboardMessage]=useState<Message|null>(null);const chatRoot=useRef<HTMLDivElement>(null);
-  useMessageArrivalMotion(chatRoot,activeChat.id,messages,currentUser.uid);
   const newMessages=useChatNewMessages(activeChat.id,currentUser.uid,messages,nearBottom||desktopWeb);useComposerInset(chatRoot);
   useEffect(()=>{setSelectedIds([]);setSelectingMessages(false);setNearBottom(true);lastScrollCount.current=0;},[activeChat.id]);
 
@@ -237,29 +213,12 @@ export default function ChatWindow({
   const textareaRef=useRef<HTMLTextAreaElement|null>(null);
   const [inputText,setInputText]=useState(()=>readDraft(currentUser.uid,activeChat.id));
   useEffect(()=>{writeDraft(currentUser.uid,activeChat.id,inputText);},[inputText,currentUser.uid,activeChat.id]);
-  const liveDraft=useRef(inputText);
-  liveDraft.current=inputText;
-  useEffect(()=>{
-    const append=(event:Event)=>{
-      const detail=(event as CustomEvent<GiftDraftDetail>).detail;
-      if(!detail||detail.handled||detail.uid!==currentUser.uid||detail.chatId!==activeChat.id||typeof detail.text!=='string'||!detail.text.trim())return;
-      detail.handled=true;
-      try{
-        const next=mergeGiftDraft(liveDraft.current,detail.text);
-        liveDraft.current=next;
-        writeDraft(currentUser.uid,activeChat.id,next);
-        setInputText(next);
-      }catch(error){detail.error=error instanceof Error?error.message:'No se pudo preparar el borrador.';}
-    };
-    window.addEventListener(GIFT_DRAFT_EVENT,append);
-    return()=>window.removeEventListener(GIFT_DRAFT_EVENT,append);
-  },[currentUser.uid,activeChat.id]);
   const [isSending, setIsSending] = useState(false);
   const sendingRef = useRef(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);const [headerMenuAt,setHeaderMenuAt]=useState({x:0,y:0});const jumpTarget=useRef<string|undefined>(undefined);
-  useEffect(()=>{if(!showAttachMenu&&!showChatMenu)return;const close=(event:PointerEvent)=>{if((event.target as HTMLElement).closest('.attachment-panel,.mobile-attachment-mask,[role="menu"],.inbox-submenu-portal,[aria-label="Opciones del chat"],[title="Adjuntar archivo"]'))return;setShowAttachMenu(false);setShowChatMenu(false);};const timer=setTimeout(()=>document.addEventListener('pointerdown',close,true),0);return()=>{clearTimeout(timer);document.removeEventListener('pointerdown',close,true);};},[showAttachMenu,showChatMenu]);
+  useEffect(()=>{if(!showAttachMenu&&!showChatMenu)return;const close=(event:PointerEvent)=>{if((event.target as HTMLElement).closest('.attachment-panel,[role="menu"],.inbox-submenu-portal,[aria-label="Opciones del chat"],[title="Adjuntar archivo"]'))return;setShowAttachMenu(false);setShowChatMenu(false);};const timer=setTimeout(()=>document.addEventListener('pointerdown',close,true),0);return()=>{clearTimeout(timer);document.removeEventListener('pointerdown',close,true);};},[showAttachMenu,showChatMenu]);
   const [openMessageId, setOpenMessageId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchingMessages, setIsSearchingMessages] = useState(false);
@@ -283,7 +242,6 @@ export default function ChatWindow({
   const contactBlocked=activeChat.kind!=='group'&&activeChat.kind!=='channel'&&activeChat.participants.some(uid=>uid!==currentUser.uid&&currentUser.privacy?.blockedIds?.includes(uid));
   const blockHistory=useContactBlockHistory(currentUser.uid,activeChat.id);
   const blockOperation=useRef(false);
-  const [unblocking,setUnblocking]=useState(false);
   const unblock=async()=>{const target=activeChat.participants.find(uid=>uid!==currentUser.uid);if(!target)return;const updated=await setContactBlocked(currentUser,target,false,activeChat.id);window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));};
   const canSend=(activeChat.sendPolicy!=='admins'||!!activeChat.admins?.includes(currentUser.uid))&&!contactBlocked&&!activeChat.channelDeletedAt;
   const clipboardRead=useRef(false),clipboardContext=useRef({key:'',canSend:false,mounted:true});
@@ -299,10 +257,7 @@ export default function ChatWindow({
     finally{clipboardRead.current=false;}
   };
   const groupAvatar=useMediaURLs(activeChat.photoURL?[{id:activeChat.id,fileUrl:activeChat.photoURL,force:true,fileSize:1}]:[],currentUser.uid);
-  const selfChat=activeChat.kind!=='group'&&activeChat.kind!=='channel'&&activeChat.participants.length===1;
-  const directChat=activeChat.kind!=='group'&&activeChat.kind!=='channel'&&!selfChat;
-  const phoneDirect=!desktopWeb&&directChat;
-  const otherUser = (activeChat.kind==='group'||activeChat.kind==='channel') ? {nombre:activeChat.title||'Espacio Nexus',uid:activeChat.id,online:false,foto:groupAvatar[activeChat.id]||activeChat.photoURL||'',bio:activeChat.description||'',username:'',estado:'',lastSeen:0,typing:false,privacy:undefined} : activeChat.participants.length===1?{...currentUser,nombre:'Mensajes guardados'}:users.find(u => u.uid === activeChat.participants.find(p => p !== currentUser.uid));
+  const otherUser = (activeChat.kind==='group'||activeChat.kind==='channel') ? {nombre:activeChat.title||'Espacio Nexus',uid:activeChat.id,online:false,foto:groupAvatar[activeChat.id]||activeChat.photoURL||'',bio:activeChat.description||'',username:'',estado:'',lastSeen:0,typing:false,privacy:undefined} : activeChat.participants.length===1?{...currentUser,nombre:currentUser.nombre+' (Tú)'}:users.find(u => u.uid === activeChat.participants.find(p => p !== currentUser.uid));
 
   useEffect(()=>{const element=messageAreaRef.current;if(!element)return;if(previousHeight.current){element.scrollTop+=element.scrollHeight-previousHeight.current;previousHeight.current=0;}else if(nearBottom||lastScrollCount.current===0)messagesEndRef.current?.scrollIntoView({behavior:lastScrollCount.current?'smooth':'instant'});lastScrollCount.current=messages.length;},[messages.length]);
 
@@ -315,7 +270,7 @@ export default function ChatWindow({
     setTypingStatus(true);
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
-
+    
     typingTimeoutRef.current = setTimeout(() => {
       setTypingStatus(false);
     }, 2000);
@@ -342,7 +297,7 @@ export default function ChatWindow({
       if (!inputText.trim()) return;
       const contentToSend = preferences.chat.emojiReplacement?replaceEmojiText(inputText.trim()):inputText.trim();setInputText('');
       setTypingStatus(false);
-
+      
       await onSendMessage(
         contentToSend,
         'text',
@@ -359,7 +314,7 @@ export default function ChatWindow({
             }
           : undefined
       );
-
+      
       setReplyTarget(null);
     }
     } catch (error) { if(!editingTarget)setInputText(current=>inputText+(current?'\n'+current:''));setUploadError('No se pudo enviar. Tu mensaje se conserva para reintentar.'); }
@@ -384,16 +339,6 @@ export default function ChatWindow({
     await onReactMessage(messageId, emoji);
   };
 
-  const quickReact=async(message:Message)=>{
-    if(selectedIds.length||selectingMessages||contactBlocked||message.deletedAt||message.localState||message.sealed||message.decryptionFailed||isOneTimeMedia(message)||message.content==='🚫 Este mensaje fue eliminado'||(message.expiresAt&&message.expiresAt<=Date.now())||quickReactionBusy.current.has(message.id))return;
-    const emoji=stickerPreferences.quickReaction;if(!canChannelReact(activeChat,emoji))return;
-    const current=activeChat.kind==='channel'&&activeChat.channelVersion===2?channelOwnReactions[message.id]:message.reactions?.[currentUser.uid];
-    if(current===emoji)return;
-    quickReactionBusy.current.add(message.id);
-    try{await handleReactionClick(message.id,emoji);}catch(error){setUploadError(error instanceof Error?error.message:'No se pudo guardar la reacción.');}
-    finally{quickReactionBusy.current.delete(message.id);}
-  };
-
   const sendMedia = async(file:File,type:Message['type'],caption='',single=false)=>{
     if(!realtime)throw new Error('La conexión directa no está disponible.');
     if(type==='image')file=await preparePhoto(file,preferences.chat.uploadQuality);
@@ -404,15 +349,6 @@ export default function ChatWindow({
     await onSendMessage(single?(type==='video'?'Video de visualización única':'Foto de visualización única'):caption.trim()||(attachment.voiceNote?'Mensaje de voz':file.name),type,attachment,replyTarget?{id:replyTarget.id,senderName:replyTarget.senderId===currentUser.uid?'Tú':users.find(user=>user.uid===replyTarget.senderId)?.nombre||'Contacto',content:replyTarget.content,type:replyTarget.type}:undefined);
     if(type==='sticker')void rememberRecentSticker(currentUser.uid,file).catch(()=>{});
     setReplyTarget(null);
-  };
-  const [greetingSending,setGreetingSending]=useState(false),greetingLock=useRef(false);
-  const sendGreeting=async()=>{
-    if(!canSend||greetingLock.current)return;
-    greetingLock.current=true;setGreetingSending(true);setUploadError('');
-    try{const response=await fetch('/stickers/nexus-greeting.svg');if(!response.ok)throw Error('No se pudo cargar el sticker de saludo.');
-      await sendMedia(await stickerFile(await response.blob(),'saludo-nexus'),'sticker');
-    }catch(error){setUploadError(error instanceof Error?error.message:'No se pudo enviar el sticker.');}
-    finally{greetingLock.current=false;setGreetingSending(false);}
   };
   const handleFileChange=async(e:React.ChangeEvent<HTMLInputElement>,mediaType:Message['type'])=>{
     const file=e.target.files?.[0];e.target.value='';if(!file)return;setShowAttachMenu(false);setUploadError('');
@@ -442,21 +378,20 @@ export default function ChatWindow({
   const getFriendlyDateHeader = (dateStr: string) => {
     const d = new Date(dateStr + 'T00:00:00');
     const today = new Date();
-    if(!desktopWeb)return d.toLocaleDateString('es',{day:'numeric',month:'long',...(d.getFullYear()===today.getFullYear()?{}:{year:'numeric'})});
     if (d.toDateString() === today.toDateString()) return 'Hoy';
-
+    
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
     if (d.toDateString() === yesterday.toDateString()) return 'Ayer';
-
+    
     return d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
   };
 
   const searchableMessages=messages.filter(message=>!searchDate||new Date(message.timestamp).toLocaleDateString('en-CA')===new Date(searchDate+'T00:00:00').toLocaleDateString('en-CA'));
   const conversationAction=(action:string)=>{if(action==='restrict'){window.dispatchEvent(new CustomEvent(restrictEvent,{detail:isChatRestricted(currentUser.uid,activeChat.id)?'disable':'setup'}));return;}if(action==='search'){setShowContact(false);setIsSearchingMessages(true);return;}if(action==='mute'||action==='lists'||action==='temporary'){setConversationTool(action);return;}if(action==='appearance'){setShowAppearance(true);return;}if(action==='report'){setReporting(true);return;}const perform=async()=>{if(action==='favorite')await changeConversation(currentUser.uid,activeChat.id,{favorite:!personal.conversations[activeChat.id]?.favorite});if(action==='export')await exportConversation(activeChat,currentUser,users,personal);if(action==='clear'&&confirm('¿Vaciar solo tu historial de esta conversación?'))await onClearChatHistory(activeChat.id);if(action==='delete'&&confirm('¿Eliminar esta conversación solo para ti?')){await clearForMe(currentUser.uid,activeChat,true);onBack();}if(action==='block'&&otherUser?.uid){if(blockOperation.current)return;const blocked=!!currentUser.privacy?.blockedIds?.includes(otherUser.uid);if(!confirm((blocked?'¿Desbloquear a ':'¿Bloquear a ')+otherUser.nombre+'?'))return;blockOperation.current=true;try{const updated=await setContactBlocked(currentUser,otherUser.uid,!blocked,activeChat.id);window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));}finally{blockOperation.current=false;}}};perform().catch(error=>setUploadError(error.message||'No se pudo completar la operación.'));};
   const messageGroups = groupMessagesByDate(
-    searchQuery.trim()
-      ? searchableMessages.filter(m => (m.content+' '+(m.fileName||'')).toLowerCase().includes(searchQuery.toLowerCase()) && (searchKind==='all'||m.type===searchKind||searchKind==='video'&&m.type==='video-note'||(searchKind==='links'&&/https?:\/\//.test(m.content))))
+    searchQuery.trim() 
+      ? searchableMessages.filter(m => (m.content+' '+(m.fileName||'')).toLowerCase().includes(searchQuery.toLowerCase()) && (searchKind==='all'||m.type===searchKind||searchKind==='video'&&m.type==='video-note'||(searchKind==='links'&&/https?:\/\//.test(m.content)))) 
       : searchableMessages.filter(m=>searchKind==='all'||m.type===searchKind||searchKind==='video'&&m.type==='video-note'||(searchKind==='links'&&/https?:\/\//.test(m.content)))
   );
 
@@ -524,8 +459,8 @@ export default function ChatWindow({
   };
   return (<>
     {restriction}
-    <div hidden={restricted} data-phone-conversation={!desktopWeb||undefined} data-direct-conversation={phoneDirect||undefined} data-saved-chat={selfChat?'true':undefined} data-custom-mic={appearance.microphoneColor?'true':undefined} ref={chatRoot} onDragEnter={event=>{if(event.dataTransfer.types.includes('Files')){event.preventDefault();dragDepth.current++;setDragging(true);}}} onDragOver={event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault();}} onDragLeave={()=>{dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false);}} onDrop={event=>{if(!event.dataTransfer.files.length)return;event.preventDefault();dragDepth.current=0;setDragging(false);if(event.dataTransfer.files.length>10){setUploadError('Selecciona hasta diez archivos.');return;}uploadKind.current='media';setPendingFiles(Array.from(event.dataTransfer.files));}} style={{'--nexus-wallpaper':[appearance.doodles!==false?'url("/chat-doodles.svg")':'',appearance.background?`linear-gradient(#10141e25,#10141e25),url("${appearance.background}")`:''].filter(Boolean).join(',')||'none','--nexus-wallpaper-size':appearance.doodles!==false?'280px 280px,cover,cover':'cover','--nexus-wallpaper-repeat':appearance.doodles!==false?'repeat,no-repeat,no-repeat':'no-repeat','--own-bubble':appearance.bubble||bubbleDefault,'--own-ink':contrastColor(appearance.bubble||bubbleDefault),'--mic-color':appearance.microphoneColor||bubbleDefault,'--mic-ink':contrastColor(appearance.microphoneColor||bubbleDefault)} as React.CSSProperties} data-doodles={appearance.doodles!==false} data-bubble={appearance.bubbleShape||'soft'} data-microphone={appearance.microphone||'round'} className={`nexus-chat-window flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden relative ${theme === 'dark' ? 'bg-[#101218]' : 'bg-[#efeae2]'}`}>
-
+    <div hidden={restricted} ref={chatRoot} onDragEnter={event=>{if(event.dataTransfer.types.includes('Files')){event.preventDefault();dragDepth.current++;setDragging(true);}}} onDragOver={event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault();}} onDragLeave={()=>{dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragging(false);}} onDrop={event=>{if(!event.dataTransfer.files.length)return;event.preventDefault();dragDepth.current=0;setDragging(false);if(event.dataTransfer.files.length>10){setUploadError('Selecciona hasta diez archivos.');return;}uploadKind.current='media';setPendingFiles(Array.from(event.dataTransfer.files));}} style={{'--nexus-wallpaper':[appearance.doodles!==false?'url("/chat-doodles.svg")':'',appearance.background?`linear-gradient(#10141e25,#10141e25),url("${appearance.background}")`:''].filter(Boolean).join(',')||'none','--nexus-wallpaper-size':appearance.doodles!==false?'280px 280px,cover,cover':'cover','--nexus-wallpaper-repeat':appearance.doodles!==false?'repeat,no-repeat,no-repeat':'no-repeat','--own-bubble':appearance.bubble||bubbleDefault,'--own-ink':contrastColor(appearance.bubble||bubbleDefault),'--mic-color':appearance.microphoneColor||bubbleDefault,'--mic-ink':contrastColor(appearance.microphoneColor||bubbleDefault)} as React.CSSProperties} data-doodles={appearance.doodles!==false} data-bubble={appearance.bubbleShape||'soft'} data-microphone={appearance.microphone||'round'} className={`nexus-chat-window flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden relative ${theme === 'dark' ? 'bg-[#101218]' : 'bg-[#efeae2]'}`}>
+      
       {dragging&&<div className="chat-drop-overlay"><Paperclip size={42}/><strong>Suelta los archivos para enviarlos</strong></div>}
       {!desktopWeb&&(selectedIds.length>0||selectingMessages)&&<MobileMessageSelection
        ids={selectedIds} mine={selectedMessage?.senderId===currentUser.uid} editable={!!selectedMessage&&canEditSelected(selectedMessage)}
@@ -538,8 +473,8 @@ export default function ChatWindow({
        onMoreReactions={()=>setReactionTarget(selected[0].id)}/>}
       {/* ---------------- HEADER ----------------- */}
       <header hidden={!desktopWeb&&(selectedIds.length>0||selectingMessages)} className={`px-4 h-[60px] flex items-center justify-between shrink-0 select-none z-10 shadow-sm ${theme === 'dark' ? 'bg-[#232732]' : 'bg-[#f0f2f5]'}`}>
-        <div className="flex items-center gap-3 min-w-0 nexus-conversation-header-left">
-          <button
+        <div className="flex items-center gap-3 min-w-0">
+          <button 
             aria-label="Volver a conversaciones"
             onClick={onBack}
             className={`p-1 rounded-full workspace-back-button cursor-pointer ${theme === 'dark' ? 'text-gray-300 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-200'}`}
@@ -547,9 +482,14 @@ export default function ChatWindow({
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <div className="nexus-conversation-contact-pill"><button className="contact-avatar-trigger relative shrink-0" aria-label={activeChat.kind==='channel'?'Información del canal':activeChat.kind==='group'?'Información del grupo':'Información del contacto'} onClick={()=>{setContactView('info');setShowContact(true);}}>
-            {selfChat?<span className="saved-message-avatar" aria-hidden="true"><Bookmark size={23}/></span>:<TelegramAvatar name={otherUser?.nombre||'Contacto Nexus'} photo={otherUser?.foto} seed={otherUser?.uid||activeChat.id}/>}
-            {!phoneDirect&&!selfChat&&otherUser?.online && (
+          <button className="contact-avatar-trigger relative shrink-0" aria-label={activeChat.kind==='channel'?'Información del canal':activeChat.kind==='group'?'Información del grupo':'Información del contacto'} onClick={()=>{setContactView('info');setShowContact(true);}}>
+            <img 
+              src={avatar(otherUser?.foto)} 
+              alt="Foto del contacto" 
+              className="w-10 h-10 rounded-full border bg-white object-cover"
+              referrerPolicy="no-referrer"
+            />
+            {otherUser?.online && (
               <span className="absolute bottom-0 right-0 w-3 h-3 bg-indigo-500 border-2 border-white dark:border-[#232732] rounded-full" />
             )}
           </button>
@@ -558,47 +498,41 @@ export default function ChatWindow({
             <h2 className={`font-semibold text-sm truncate ${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'}`}>
               {otherUser?.nombre || 'Contacto Nexus'}
             </h2>
-            {!selfChat&&<p data-online={!!otherUser?.online} className={`text-[11px] truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.participants.length===1?'Tu espacio personal':activeChat.kind==='group' ? `${activeChat.participants.length} miembros` : otherUser?.online ? (
+            <p className={`text-[11px] truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.participants.length===1?'Envía mensajes a este mismo usuario':activeChat.kind==='group' ? `${activeChat.participants.length} miembros` : otherUser?.online ? (
                 (activeChat.typing?.[otherUser.uid]||0)>presenceNow ? (
                   <span className="text-indigo-400 font-medium animate-pulse">escribiendo...</span>
                 ) : 'en línea'
               ) : otherUser?.lastSeen ? (
                 lastSeenLabel(otherUser.lastSeen,presenceNow,!desktopWeb)
               ) : ''}
-            </p>}
-          </button></div>
+            </p>
+          </button>
         </div>
 
-        <div className={`nexus-conversation-header-actions flex items-center gap-2 relative ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+        <div className={`flex items-center gap-2 relative ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
           {activeChat.kind==='channel'&&<button className="p-2 rounded-full" aria-label="Enlace del canal" onClick={()=>openChannel('link')}><LinkIcon size={21}/></button>}{activeChat.kind!=='channel'&&activeChat.participants.some(uid=>uid!==currentUser.uid)&&<CallButtons chat={activeChat} display="calls"/>}
-          {!phoneDirect&&<button
+          <button 
             onClick={() => setIsSearchingMessages(!isSearchingMessages)}
             className={`p-2 rounded-full cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 active:scale-95 transition-all ${isSearchingMessages ? 'bg-black/15' : ''}`}
-            title="Buscar mensajes" aria-label="Buscar mensajes" aria-keyshortcuts={desktopWeb?'Control+F Meta+F Control+Shift+F Meta+Shift+F':undefined}
+            title="Buscar mensajes"
           >
             <Search className="w-4.5 h-4.5" />
-          </button>}
+          </button>
 
-          <button
-            onClick={event => {const rect=event.currentTarget.getBoundingClientRect();setHeaderMenuAt({x:rect.right-(phoneDirect?208:250),y:phoneDirect?rect.top:rect.bottom+5});setShowChatMenu(!showChatMenu);}}
+          <button 
+            onClick={event => {const rect=event.currentTarget.getBoundingClientRect();setHeaderMenuAt({x:rect.right-250,y:rect.bottom+5});setShowChatMenu(!showChatMenu);}}
             className="p-2 rounded-full cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 active:scale-95 transition-all"
-            title="Opciones del chat" aria-label="Opciones del chat" aria-expanded={showChatMenu} aria-haspopup="menu"
+            title="Opciones del chat" aria-label="Opciones del chat"
           >
             <MoreVertical className="w-4.5 h-4.5" />
           </button>
 
           {showChatMenu && (
             <>
-
-              <FloatingMenu at={headerMenuAt} onClose={()=>setShowChatMenu(false)} label="Opciones del chat" className={phoneDirect?'nexus-conversation-reference-menu':''}>
- {selfChat?<><button role="menuitem" onClick={()=>{setShowChatMenu(false);setAppearanceSection('background');setShowAppearance(true);}}><Palette size={17}/>Cambiar fondo</button><button role="menuitem" onClick={()=>{setShowChatMenu(false);setShowSavedShortcut(true);}}><LinkIcon size={17}/>Crear acceso directo</button><button role="menuitem" onClick={()=>{setShowChatMenu(false);conversationAction('clear');}}><Trash2 size={17}/>Vaciar chat</button><button role="menuitem" onClick={()=>{setShowChatMenu(false);conversationAction('delete');}}><Trash2 size={17}/>Eliminar chat</button></>:activeChat.kind==='channel'?<><button onClick={()=>openChannel('info')}><Info size={17}/>Info. del canal</button><button onClick={()=>{setIsSearchingMessages(true);setShowChatMenu(false);}}><Search size={17}/>Buscar</button><button onClick={()=>openChannel('link')}><Share2 size={17}/>Compartir</button>{channelOwner(activeChat)===currentUser.uid&&!activeChat.channelDeletedAt&&<button onClick={()=>openChannel('invite')}><UserPlus size={17}/>Invitar a administradores</button>}<button disabled title="Se añadirá cuando el navegador permita crear el acceso al canal."><LinkIcon size={17}/>Crear acceso directo</button>{activeChat.admins?.includes(currentUser.uid)&&!activeChat.channelDeletedAt&&<button onClick={()=>openChannel('settings')}><Settings size={17}/>Ajustes del canal</button>}{!mobileOptions&&<button onClick={()=>{setShowChatMenu(false);onBack();}}><X size={17}/>Cerrar canal</button>}</>:phoneDirect?<>
- <button role="menuitem" onClick={()=>{setShowChatMenu(false);if((personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now())void changeConversation(currentUser.uid,activeChat.id,{mutedUntil:0}).catch(error=>setUploadError(error.message));else setConversationTool('mute');}}><Bell size={22}/><span>{(personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now()?'Activar sonido':'Silenciar'}</span><ChevronRight size={19}/></button>
- <button role="menuitem" onClick={()=>{setIsSearchingMessages(true);setShowChatMenu(false);}}><Search size={22}/><span>Buscar</span></button>
- <button role="menuitem" onClick={()=>{setShowChatMenu(false);setAppearanceSection('background');setShowAppearance(true);}}><ImageIcon size={22}/><span>Cambiar fondo</span></button>
- <button role="menuitem" onClick={()=>{setShowChatMenu(false);conversationAction('clear');}}><BrushCleaning size={22}/><span>Vaciar chat</span></button>
- <button role="menuitem" onClick={()=>{setShowChatMenu(false);conversationAction('delete');}}><Trash2 size={22}/><span>Eliminar chat</span></button>
- </>:mobileOptions?<MobileChatOptions key={activeChat.id} group={activeChat.kind==='group'} canAdd={!!(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanAdd)} canEdit={activeChat.kind!=='group'||!!(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanEdit)} muted={(personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now()} onAction={action=>{setShowChatMenu(false);if(action==='info'||action==='files'){setContactView(action==='files'?'files':'info');setShowContact(true);}else if(action==='search')setIsSearchingMessages(true);else if(action==='members'||action==='leave')openGroup(action);else if(action==='mute'){if((personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now())changeConversation(currentUser.uid,activeChat.id,{mutedUntil:0}).catch(error=>setUploadError(error.message));else setConversationTool('mute');}else if(action==='temporary')setConversationTool('temporary');else if(action==='appearance')setShowAppearance(true);else if(action==='report')setReporting(true);else conversationAction(action);}}/>:<>{(activeChat.kind==='group'&&(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanAdd))&&<button onClick={()=>{openGroup('members');setShowChatMenu(false);}}><UserPlus size={17}/>Añadir miembro</button>}
+              
+              <FloatingMenu at={headerMenuAt} onClose={()=>setShowChatMenu(false)} label="Opciones del chat">
+ {activeChat.kind==='channel'?<><button onClick={()=>openChannel('info')}><Info size={17}/>Info. del canal</button><button onClick={()=>{setIsSearchingMessages(true);setShowChatMenu(false);}}><Search size={17}/>Buscar</button><button onClick={()=>openChannel('link')}><Share2 size={17}/>Compartir</button>{channelOwner(activeChat)===currentUser.uid&&!activeChat.channelDeletedAt&&<button onClick={()=>openChannel('invite')}><UserPlus size={17}/>Invitar a administradores</button>}<button disabled title="Se añadirá cuando el navegador permita crear el acceso al canal."><LinkIcon size={17}/>Crear acceso directo</button>{activeChat.admins?.includes(currentUser.uid)&&!activeChat.channelDeletedAt&&<button onClick={()=>openChannel('settings')}><Settings size={17}/>Ajustes del canal</button>}{!mobileOptions&&<button onClick={()=>{setShowChatMenu(false);onBack();}}><X size={17}/>Cerrar canal</button>}</>:mobileOptions?<MobileChatOptions key={activeChat.id} group={activeChat.kind==='group'} canAdd={!!(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanAdd)} canEdit={activeChat.kind!=='group'||!!(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanEdit)} muted={(personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now()} onAction={action=>{setShowChatMenu(false);if(action==='info'||action==='files'){setContactView(action==='files'?'files':'info');setShowContact(true);}else if(action==='search')setIsSearchingMessages(true);else if(action==='members'||action==='leave')openGroup(action);else if(action==='mute'){if((personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now())changeConversation(currentUser.uid,activeChat.id,{mutedUntil:0}).catch(error=>setUploadError(error.message));else setConversationTool('mute');}else if(action==='temporary')setConversationTool('temporary');else if(action==='appearance')setShowAppearance(true);else if(action==='report')setReporting(true);else conversationAction(action);}}/>:<>{(activeChat.kind==='group'&&(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanAdd))&&<button onClick={()=>{openGroup('members');setShowChatMenu(false);}}><UserPlus size={17}/>Añadir miembro</button>}
  <button onClick={()=>{setContactView('info');setShowContact(true);setShowChatMenu(false);}}><Info size={17}/>{activeChat.kind==='group'?'Info. del grupo':'Info. del contacto'}</button>
  <button onClick={()=>{setIsSearchingMessages(true);setShowChatMenu(false);}}><Search size={17}/>Buscar</button>
  <button onClick={()=>{setSelectingMessages(true);setSelectedIds([]);setShowChatMenu(false);}}><CheckSquare size={17}/>Seleccionar mensajes</button>
@@ -625,9 +559,9 @@ export default function ChatWindow({
         <div className={`p-2 shrink-0 border-b flex items-center justify-between gap-3 ${theme === 'dark' ? 'bg-[#1a1e27] border-gray-800' : 'bg-gray-100 border-gray-250'}`}>
           <div className="flex items-center gap-2 flex-1 px-3 py-1 bg-white dark:bg-[#232732] rounded-md text-xs.">
             <Search className="w-4 h-4 opacity-50" />
-            <input
-              type="text"
-              aria-label="Buscar en esta conversación" onKeyDown={event=>{if(event.key==='Escape'&&desktopWeb){event.preventDefault();event.stopPropagation();setIsSearchingMessages(false);setSearchQuery('');requestAnimationFrame(()=>chatRoot.current?.querySelector<HTMLButtonElement>('[aria-label="Buscar mensajes"]')?.focus());}}} placeholder="Buscar en esta conversación..."
+            <input 
+              type="text" 
+              aria-label="Buscar en esta conversación" placeholder="Buscar en esta conversación..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-transparent border-none outline-none text-xs"
@@ -639,7 +573,7 @@ export default function ChatWindow({
             )}
           </div>
           <label className="chat-date-search" title="Buscar por fecha"><Calendar size={17}/><input type="date" aria-label="Buscar por fecha" value={searchDate} onChange={event=>setSearchDate(event.target.value)}/></label><select aria-label="Tipo de resultado" value={searchKind} onChange={e=>setSearchKind(e.target.value)}><option value="all">Todo</option><option value="links">Enlaces</option><option value="document">Documentos</option><option value="image">Fotos</option><option value="video">Videos</option><option value="audio">Audio</option><option value="poll">Encuestas</option><option value="sticker">Stickers</option><option value="contact">Contactos</option></select>
-          <button
+          <button 
             onClick={() => {
               setSearchKind('all');setSearchDate('');
               setIsSearchingMessages(false);
@@ -656,7 +590,7 @@ export default function ChatWindow({
       {historyError&&<div className="history-load-error" role="alert"><span>{historyError}</span><button onClick={onRetryHistory}>Reintentar</button></div>}
       {pinnedInView.length>0&&<div className="pinned-messages"><Pin size={16}/><span>Mensajes fijados</span>{pinnedInView.map(m=><button key={m.id} onClick={()=>window.dispatchEvent(new CustomEvent('nexus:jump-message',{detail:m.id}))}>{m.content.slice(0,70)}</button>)}</div>}
       {/* ----------------- CHAT BODY ----------------- */}
-      <div
+      <div 
         ref={messageAreaRef} onContextMenu={event=>{if(!desktopWeb||(event.target as HTMLElement).closest('.message-bubble,button,a,input,textarea,[role=dialog]'))return;event.preventDefault();setOpenMessageId(null);setBackgroundMenu({x:event.clientX,y:event.clientY});}} onScroll={event=>{const element=event.currentTarget;setNearBottom(element.scrollHeight-element.scrollTop-element.clientHeight<120);}}
         style={{backgroundImage:[appearance.doodles!==false?'url("/chat-doodles.svg")':'',appearance.background?`linear-gradient(#10141e25,#10141e25),url("${appearance.background}")`:''].filter(Boolean).join(',')||'none',backgroundSize:appearance.doodles!==false?'280px 280px,cover,cover':'cover',backgroundPosition:'center',backgroundRepeat:appearance.doodles!==false?'repeat,no-repeat,no-repeat':'no-repeat'}}
         className={`chat-history flex-1 min-h-0 overflow-y-auto px-3 sm:px-5 lg:px-8 py-4 space-y-4 relative ${theme === 'dark' ? 'nexus-bg-dark' : 'nexus-bg-light'} nexus-scrollbar`}
@@ -672,25 +606,19 @@ export default function ChatWindow({
           </div>
         )}
 
-        {!desktopWeb&&messages.length>0&&!isSearchingMessages&&!hasOlder&&<div className="nexus-conversation-history-spacer" aria-hidden="true"/>}
-        {messages.length===0&&activeChat.participants.length===1&&<aside className="telegram-saved-empty"><Bookmark size={46}/><h3>Almacenamiento en la nube</h3><p>Guarda mensajes, archivos y notas para consultarlos desde tus dispositivos.</p><p>Encuéntralos con la búsqueda del chat.</p></aside>}
-        {messages.length===0&&phoneDirect&&!isSearchingMessages&&!hasOlder&&<div className="nexus-conversation-empty"><aside className="nexus-conversation-empty-card" role="note">
-          <strong>Aún no hay mensajes...</strong><p>{contactBlocked?'Desbloquea al usuario para enviar mensajes.':'Envía un mensaje o toca el sticker.'}</p>
-          <button type="button" className="nexus-conversation-greeting" aria-label="Enviar sticker de saludo" disabled={!canSend||greetingSending} onClick={()=>void sendGreeting()}><img src="/stickers/nexus-greeting.svg" alt="" draggable={false}/></button>
-        </aside></div>}
-        {messages.length===0&&activeChat.participants.length!==1&&!phoneDirect&&(desktopWeb?<div className="h-32 flex items-center justify-center"><span className={`text-[11px] px-3 py-1.5 rounded-lg shadow-sm font-medium ${theme==='dark'?'bg-[#1a1e27] text-[#727cf5]':'bg-[#ffeec1] text-amber-900'}`}>Este puede ser el comienzo de una buena conversación.</span></div>:<ConversationStartNotice/>)}
+        {messages.length===0&&(desktopWeb?<div className="h-32 flex items-center justify-center"><span className={`text-[11px] px-3 py-1.5 rounded-lg shadow-sm font-medium ${theme==='dark'?'bg-[#1a1e27] text-[#727cf5]':'bg-[#ffeec1] text-amber-900'}`}>Este puede ser el comienzo de una buena conversación.</span></div>:<ConversationStartNotice/>)}
         {!desktopWeb&&<DisappearingDurationNotice duration={activeChat.disappearingMs||0} onChange={()=>setConversationTool('temporary')}/>}
         {hasOlder&&<button className="load-older" disabled={loadingOlder} onClick={()=>{previousHeight.current=messageAreaRef.current?.scrollHeight||0;onLoadOlder?.();}}>{loadingOlder?'Cargando mensajes…':'Cargar mensajes anteriores'}</button>}
         {Object.keys(messageGroups).map(dateStr => (
-          <div key={dateStr} className="space-y-3 nexus-conversation-day">
-            <div className="nexus-conversation-date flex justify-center sticky top-0 z-10 py-1.5 select-none">
+          <div key={dateStr} className="space-y-3">
+            <div className="flex justify-center sticky top-0 z-10 py-1.5 select-none">
               <span className={`text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-md shadow-sm border ${theme === 'dark' ? 'bg-[#1a1e27] border-gray-800 text-gray-400' : 'bg-[#e1f3ff] border-[#bfe1f6] text-[#2a4e6c]'}`}>
                 {getFriendlyDateHeader(dateStr)}
               </span>
             </div>
 
             {messageGroups[dateStr].map((msg,index) => {
-              if(msg.privateBlockNotice)return <PrivateBlockNotice key={msg.id} blocked={msg.privateBlockNotice.blocked} canUnblock={!phoneDirect&&contactBlocked&&msg.privateBlockNotice===blockHistory.at(-1)} onUnblock={()=>void unblock().catch(error=>setUploadError(error.message))}/>;
+              if(msg.privateBlockNotice)return <PrivateBlockNotice key={msg.id} blocked={msg.privateBlockNotice.blocked} canUnblock={contactBlocked&&msg.privateBlockNotice===blockHistory.at(-1)} onUnblock={()=>void unblock().catch(error=>setUploadError(error.message))}/>;
               const isMine = msg.senderId === currentUser.uid;
               const starred=!!personal.flags[flagId(msg.chatId,msg.id)]?.starred;
               const mediaURL=manualMedia[msg.id]||safeMediaURL(resolvedMedia[msg.id]||realtime?.media[msg.transferId||'']||msg.fileUrl);
@@ -698,23 +626,23 @@ export default function ChatWindow({
               const isDeleted = msg.content === '🚫 Este mensaje fue eliminado';
 
               return (
-                <div
+                <div 
                   key={msg.id}
-                  id={`message-${msg.id}`} data-run={index>0&&messageGroups[dateStr][index-1].senderId===msg.senderId?'same':'first'} data-selecting={selectingMessages||selectedIds.length>0} data-selected={selectedIds.includes(msg.id)} onContextMenu={event=>{if(!(event.target as HTMLElement).closest('.message-bubble'))return;event.preventDefault();event.stopPropagation();setBackgroundMenu(null);openMenu(msg,event.clientX,event.clientY);}} onPointerDown={event=>beginGesture(event,msg)} onPointerMove={moveGesture} onPointerUp={event=>endGesture(event,msg)} onDoubleClick={event=>{if(Date.now()-lastTouch.current<700||!reactionEventTarget(event.target))return;event.preventDefault();void quickReact(msg);}} onPointerCancel={event=>{touchTap.current=null;if(gesture.current)clearTimeout(gesture.current.timer);gesture.current=undefined;event.currentTarget.style.transform='';}} onClick={event=>{if(ignoreMessageClick.current===msg.id){ignoreMessageClick.current=null;event.preventDefault();event.stopPropagation();return;}if((selectedIds.length||selectingMessages)&&!(event.target as HTMLElement).closest('button,a,input,video,audio'))toggleSelection(msg.id);}}
+                  id={`message-${msg.id}`} data-run={index>0&&messageGroups[dateStr][index-1].senderId===msg.senderId?'same':'first'} data-selecting={selectingMessages||selectedIds.length>0} data-selected={selectedIds.includes(msg.id)} onContextMenu={event=>{if(!(event.target as HTMLElement).closest('.message-bubble'))return;event.preventDefault();event.stopPropagation();setBackgroundMenu(null);openMenu(msg,event.clientX,event.clientY);}} onPointerDown={event=>beginGesture(event,msg)} onPointerMove={moveGesture} onPointerUp={event=>endGesture(event,msg)} onPointerCancel={event=>{if(gesture.current)clearTimeout(gesture.current.timer);gesture.current=undefined;event.currentTarget.style.transform='';}} onClick={event=>{if(ignoreMessageClick.current===msg.id){ignoreMessageClick.current=null;event.preventDefault();event.stopPropagation();return;}if((selectedIds.length||selectingMessages)&&!(event.target as HTMLElement).closest('button,a,input,video,audio'))toggleSelection(msg.id);}}
                   className={`flex flex-col group/msg ${isMine ? 'items-end' : 'items-start'}`}
                 >
                   {desktopWeb&&(selectingMessages||selectedIds.length>0)&&<input className="desktop-message-checkbox" type="checkbox" aria-label={'Seleccionar mensaje '+msg.id} checked={selectedIds.includes(msg.id)} onClick={e=>e.stopPropagation()} onChange={()=>toggleSelection(msg.id)}/>}
-                  <div data-kind={msg.type} data-large-emoji={stickerPreferences.largeEmoji&&msg.type==='text'&&!isDeleted&&!msg.replyTo&&!msg.forwarded&&isLargeEmojiText(msg.content)||undefined} data-deleted={isDeleted} data-reactions={!!hasReaction} data-mine={isMine} className="message-bubble max-w-[88%] sm:max-w-[80%] xl:max-w-[70%] min-w-0 relative leading-tight">
-
+                  <div data-kind={msg.type} data-deleted={isDeleted} data-reactions={!!hasReaction} data-mine={isMine} className="message-bubble max-w-[88%] sm:max-w-[80%] xl:max-w-[70%] min-w-0 relative leading-tight">
+                    
                     <div className={`message-content p-2.5 rounded-lg shadow-sm border relative select-text transition-all ${
-                      isMine
-                        ? (theme === 'dark' ? 'bg-[#343b62] text-gray-100 border-none' : 'bg-[#e2e6f1] text-gray-950 border-none')
+                      isMine 
+                        ? (theme === 'dark' ? 'bg-[#343b62] text-gray-100 border-none' : 'bg-[#e2e6f1] text-gray-950 border-none') 
                         : (theme === 'dark' ? 'bg-[#232732] text-gray-100 border-none' : 'bg-white text-gray-950 border-[#e1e5e8]')
                     }`}>
 
                       {msg.replyTo && (
                         <div className={`border-l-4 rounded-r p-2 mb-2 text-xs select-none max-w-full truncate ${
-                          isMine
+                          isMine 
                             ? (theme === 'dark' ? 'border-[#727cf5] bg-[#2c3151]/60' : 'border-[#727cf5] bg-[#d5dceb]/60')
                             : (theme === 'dark' ? 'border-sky-500 bg-sky-950/20' : 'border-sky-500 bg-sky-50/70')
                         }`}>
@@ -724,19 +652,19 @@ export default function ChatWindow({
                       )}
 
                       <div className="message-text-body text-sm break-words pr-8">{(activeChat.kind==='group'&&msg.senderId!==currentUser.uid)&&<small className="group-sender">{activeChat.aliases?.[msg.senderId]||users.find(u=>u.uid===msg.senderId)?.nombre||'Miembro'}</small>}{msg.forwarded&&<small className="forwarded-label"><Forward size={13}/>{(msg.forwardCount||0)>=5?'Reenviado muchas veces':'Reenviado'}</small>}
-
+                        
                         {msg.type === 'text' && (
                           isDeleted&&!desktopWeb?<span className="deleted-message-label"><Ban aria-hidden="true"/><i>{deletionLabel(activeChat,msg,currentUser.uid,Object.fromEntries(users.map(person=>[person.uid,person.nombre])))}</i></span>:<span className={isDeleted ? 'italic text-gray-400 opacity-60' : ''}><RichText text={isDeleted?deletionLabel(activeChat,msg,currentUser.uid,Object.fromEntries(users.map(person=>[person.uid,person.nombre]))):msg.content}/></span>
                         )}
 
-
+                        
                         {msg.type==='contact'&&msg.contact&&<button className="shared-contact-card" onClick={()=>onOpenContact?.(msg.contact!.uid)}><UserRound size={30}/><span><strong>{msg.contact.name}</strong><small>{msg.contact.username?'@'+msg.contact.username:''}</small><small>Abrir conversación</small></span></button>}
                         {msg.locationShare&&<LiveLocationCard message={msg} uid={currentUser.uid}/>}
                         {msg.type==='poll'&&<PollCard message={msg} userId={currentUser.uid} users={users}/>}
                         {isViewOnceVisual(msg)&&!isDeleted?<SingleViewMedia key={msg.id} message={msg} uid={currentUser.uid}/>:['image','sticker','video','video-note','document'].includes(msg.type)&&<AttachmentCard message={msg} url={phoneExpressions&&(msg.type==='sticker'&&mediaMotion?.sticker===false||msg.type==='image'&&/\.gif$/i.test(msg.fileName||'')&&mediaMotion?.gif===false)?undefined:mediaURL} onOpen={()=>{setClipboardMessage(msg);setImageViewer(msg.id);}}/>}
                         {!isViewOnceVisual(msg)&&['image','video'].includes(msg.type)&&msg.content&&msg.content!==msg.fileName&&<div className="media-caption"><RichText text={msg.content}/></div>}
                         {msg.type === 'audio'&&(msg.fileName?.startsWith('nota-unica-')?<SingleListenAudio uid={currentUser.uid} chatId={activeChat.id} messageId={msg.id} src={mediaURL||''} sender={msg.senderId===currentUser.uid}/>:desktopWeb&&!msg.voiceNote?<DesktopFileAudio track={voiceTrack(msg)} following={followingVoice(msg.id)}/>:<AudioPlayer src={mediaURL||''} track={voiceTrack(msg)} following={followingVoice(msg.id)}/>)}
-
+                        
                         {msg.keepRequestedBy&&!isDeleted&&<div className="keep-request">{isMine?<><span>Quieren conservar este mensaje temporal.</span><button type="button" onClick={()=>void keepMessage(activeChat.id,msg.id,true).catch(error=>setUploadError(error.message))}>Permitir</button><button type="button" onClick={()=>void keepMessage(activeChat.id,msg.id,false).catch(error=>setUploadError(error.message))}>Rechazar</button></>:msg.keepRequestedBy===currentUser.uid?<><span>Solicitud para conservar enviada.</span><button type="button" onClick={()=>void keepMessage(activeChat.id,msg.id,false).catch(error=>setUploadError(error.message))}>Cancelar solicitud</button></>:null}</div>}
                         {msg.transferId&&!msg.fileUrl&&!realtime?.media[msg.transferId]&&<small>Archivo directo: disponible en los dispositivos que completaron la transferencia.</small>}
 
@@ -770,7 +698,7 @@ export default function ChatWindow({
             })}
           </div>
         ))}
-        {phoneExpressions&&contactBlocked&&!phoneDirect&&!(blockHistory.at(-1)?.blocked&&blockHistory.at(-1)!.at>(personal.conversations[activeChat.id]?.clearedAt||0))&&<PrivateBlockNotice blocked canUnblock onUnblock={()=>void unblock().catch(error=>setUploadError(error.message))}/>}
+        {phoneExpressions&&contactBlocked&&!(blockHistory.at(-1)?.blocked&&blockHistory.at(-1)!.at>(personal.conversations[activeChat.id]?.clearedAt||0))&&<PrivateBlockNotice blocked canUnblock onUnblock={()=>void unblock().catch(error=>setUploadError(error.message))}/>}
         <div ref={messagesEndRef} />
       </div>
 
@@ -789,7 +717,7 @@ export default function ChatWindow({
             <span className="text-[#727cf5] font-semibold flex items-center gap-1.5"><Edit3 className="w-3.5 h-3.5" /> Editando mensaje</span>
             <p className="opacity-75 max-w-sm truncate mt-0.5">{editingTarget.content}</p>
           </div>
-          <button
+          <button 
             onClick={() => {
               setEditingTarget(null);
               setEditingText('');
@@ -820,14 +748,12 @@ export default function ChatWindow({
       {canSend&&!(desktopWeb&&(selectingMessages||selectedIds.length>0))?<footer data-recording={recordMode==='audio'} data-expressions={showEmojiPicker} data-phone-expressions={phoneExpressions} className={`chat-composer px-3 sm:px-4 py-2.5 shrink-0 select-none z-10 flex flex-col relative ${theme === 'dark' ? 'bg-[#232732]' : 'bg-[#f0f2f5]'}`}>{!desktopWeb&&<MobileVoiceDiscardHost/>}{recordMode==='audio'?<Recorder mode="audio" onClose={()=>setRecordMode(null)} onSend={sendMedia}/>:<>
         {!phoneExpressions&&expressionPanel}
 
-        {showAttachMenu&&desktopWeb&&<div className="attachment-panel attachment-complete" role="menu" aria-label="Adjuntar al chat">{[[File,'Documento',()=>chooseFiles('document')],[ImageIcon,'Fotos y videos',()=>chooseFiles('media')],[Camera,'Cámara',()=>{setShowCamera(true);setShowAttachMenu(false);}],[AudioLines,'Audio',()=>{setAudioOptions(true);setShowAttachMenu(false);}],[UserRound,'Contacto',()=>{setShowContacts(true);setShowAttachMenu(false);}],[MapPin,'Ubicación',()=>{setShowLocation(true);setShowAttachMenu(false);}],[BarChart3,'Encuesta',()=>{setShowPoll(true);setShowAttachMenu(false);}],[Calendar,'Evento',()=>{setShowEvent(true);setShowAttachMenu(false);}],[Smile,'Nuevo sticker',()=>{if(desktopWeb)stickerInput.current?.click();else setShowStickers(true);setShowAttachMenu(false);}],...(phoneExpressions?[[ClipboardPaste,'Pegar imagen',()=>void pasteImage()]]:[])].filter(([,label])=>mobileOptions||label!=='Ubicación').map(([Icon,label,action]:any)=><button role="menuitem" key={label} onClick={action}><Icon size={20}/>{label}</button>)}</div>}
-        {showAttachMenu&&!desktopWeb&&<MobileAttachmentSheet user={currentUser} users={users} onClose={()=>setShowAttachMenu(false)} onFiles={(files,kind)=>{uploadKind.current=kind;setPendingFiles(files);setUploadError('');}} onCamera={()=>setShowCamera(true)} onText={text=>onSendMessage(text,'text')} onContact={person=>onSendMessage(person.nombre,'contact',{fileUrl:'',fileName:'',fileSize:0,contact:{uid:person.uid,name:person.nombre,username:person.username}})} onLive={activeChat.kind!=='channel'?async duration=>{await startLiveLocation(activeChat,currentUser.uid,duration);}:undefined} extraActions={[{label:'Grabar nota de voz',icon:AudioLines,onClick:()=>setRecordMode('audio')},{label:'Encuesta',icon:BarChart3,onClick:()=>setShowPoll(true)},{label:'Evento',icon:Calendar,onClick:()=>setShowEvent(true)},{label:'Nuevo sticker',icon:Smile,onClick:()=>setShowStickers(true)},{label:'Pegar imagen',icon:ClipboardPaste,onClick:()=>void pasteImage()}]}/>}
+        {showAttachMenu&&<div className="attachment-panel attachment-complete" role="menu" aria-label="Adjuntar al chat">{[[File,'Documento',()=>chooseFiles('document')],[ImageIcon,'Fotos y videos',()=>chooseFiles('media')],[Camera,'Cámara',()=>{setShowCamera(true);setShowAttachMenu(false);}],[AudioLines,'Audio',()=>{setAudioOptions(true);setShowAttachMenu(false);}],[UserRound,'Contacto',()=>{setShowContacts(true);setShowAttachMenu(false);}],[MapPin,'Ubicación',()=>{setShowLocation(true);setShowAttachMenu(false);}],[BarChart3,'Encuesta',()=>{setShowPoll(true);setShowAttachMenu(false);}],[Calendar,'Evento',()=>{setShowEvent(true);setShowAttachMenu(false);}],[Smile,'Nuevo sticker',()=>{if(desktopWeb)stickerInput.current?.click();else setShowStickers(true);setShowAttachMenu(false);}],...(phoneExpressions?[[ClipboardPaste,'Pegar imagen',()=>void pasteImage()]]:[])].filter(([,label])=>mobileOptions||label!=='Ubicación').map(([Icon,label,action]:any)=><button role="menuitem" key={label} onClick={action}><Icon size={20}/>{label}</button>)}</div>}
         <input type="file" multiple ref={fileInputRef} aria-label="Seleccionar archivos para enviar" onChange={e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length>10){setUploadError('Selecciona hasta 10 archivos por envío.');return;}setPendingFiles(files);setUploadError('');}} className="hidden"/>
-        {!desktopWeb?<MobileChatComposer attachmentsOpen={showAttachMenu} expressionsOpen={phoneExpressions&&showEmojiPicker} onInputFocus={phoneExpressions?()=>setShowEmojiPicker(false):undefined} input={textareaRef} value={editingTarget?editingText:inputText} editing={!!editingTarget} busy={isSending} spellcheck={preferences.chat.spellcheck} onChange={editingTarget?e=>setEditingText(e.target.value):handleInputChange} onKeyDown={handleKeyDown} onSend={handleSend} onEmoji={toggleMobileExpressions} onAttach={()=>{if(phoneExpressions)setShowEmojiPicker(false);setShowAttachMenu(!showAttachMenu);}} onCamera={()=>{if(phoneExpressions)setShowEmojiPicker(false);setShowCamera(true);}} onRecord={()=>{if(phoneExpressions)setShowEmojiPicker(false);setRecordMode('audio');}}/>:<DesktopChatComposer input={textareaRef} value={editingTarget?editingText:inputText} editing={!!editingTarget} busy={isSending} spellcheck={preferences.chat.spellcheck} onChange={editingTarget?e=>setEditingText(e.target.value):handleInputChange} onKeyDown={handleKeyDown} onSend={()=>void handleSend()} onAttach={()=>setShowAttachMenu(!showAttachMenu)} onEmoji={()=>setShowEmojiPicker(!showEmojiPicker)} onRecord={()=>setRecordMode('audio')}/>}
+        {!desktopWeb?<MobileChatComposer expressionsOpen={phoneExpressions&&showEmojiPicker} onInputFocus={phoneExpressions?()=>setShowEmojiPicker(false):undefined} input={textareaRef} value={editingTarget?editingText:inputText} editing={!!editingTarget} busy={isSending} spellcheck={preferences.chat.spellcheck} onChange={editingTarget?e=>setEditingText(e.target.value):handleInputChange} onKeyDown={handleKeyDown} onSend={handleSend} onEmoji={toggleMobileExpressions} onAttach={()=>{if(phoneExpressions)setShowEmojiPicker(false);setShowAttachMenu(!showAttachMenu);}} onCamera={()=>{if(phoneExpressions)setShowEmojiPicker(false);setShowCamera(true);}} onRecord={()=>{if(phoneExpressions)setShowEmojiPicker(false);setRecordMode('audio');}}/>:<DesktopChatComposer input={textareaRef} value={editingTarget?editingText:inputText} editing={!!editingTarget} busy={isSending} spellcheck={preferences.chat.spellcheck} onChange={editingTarget?e=>setEditingText(e.target.value):handleInputChange} onKeyDown={handleKeyDown} onSend={()=>void handleSend()} onAttach={()=>setShowAttachMenu(!showAttachMenu)} onEmoji={()=>setShowEmojiPicker(!showEmojiPicker)} onRecord={()=>setRecordMode('audio')}/>}
         {phoneExpressions&&expressionPanel}
-      </>}</footer>:canSend?null:contactBlocked&&phoneDirect?<footer className="nexus-conversation-blocked"><button type="button" disabled={unblocking} onClick={()=>{if(blockOperation.current)return;blockOperation.current=true;setUnblocking(true);void unblock().catch(error=>setUploadError(error instanceof Error?error.message:'No se pudo desbloquear el contacto.')).finally(()=>{blockOperation.current=false;setUnblocking(false);});}}>{unblocking?'Desbloqueando…':'Desbloquear usuario'}</button></footer>:contactBlocked?<PhoneBlockedChat onUnblock={unblock} onDelete={async removeLocal=>{if(removeLocal)await removeLoadedChatMedia(currentUser.uid,messages);await clearForMe(currentUser.uid,activeChat,true);onBack();}} onArchive={async()=>{await updateDoc(doc(db,'chats',activeChat.id),{['archived.'+currentUser.uid]:true});onBack();}} onError={setUploadError}/>:<div className="readonly-channel">Solo los administradores pueden publicar en este espacio.</div>}
-      {showAppearance&&<div className="feature-backdrop"><section className="feature-dialog" role="dialog" aria-label="Personalizar chat"><button className="dialog-close" aria-label="Cerrar personalización" onClick={()=>{setShowAppearance(false);setAppearanceSection('all');}}><X/></button><h2>{appearanceSection==='background'?'Cambiar fondo':'Estilo de este chat'}</h2><AppearancePanel uid={currentUser.uid} chatId={activeChat.id} section={appearanceSection}/></section></div>}
-      {showSavedShortcut&&<SavedMessagesShortcutDialog onClose={()=>setShowSavedShortcut(false)}/>}
+      </>}</footer>:canSend?null:contactBlocked?<PhoneBlockedChat onUnblock={unblock} onDelete={async removeLocal=>{if(removeLocal)await removeLoadedChatMedia(currentUser.uid,messages);await clearForMe(currentUser.uid,activeChat,true);onBack();}} onArchive={async()=>{await updateDoc(doc(db,'chats',activeChat.id),{['archived.'+currentUser.uid]:true});onBack();}} onError={setUploadError}/>:<div className="readonly-channel">Solo los administradores pueden publicar en este espacio.</div>}
+      {showAppearance&&<div className="feature-backdrop"><section className="feature-dialog" role="dialog" aria-label="Personalizar chat"><button className="dialog-close" aria-label="Cerrar personalización" onClick={()=>setShowAppearance(false)}><X/></button><h2>Estilo de este chat</h2><AppearancePanel uid={currentUser.uid} chatId={activeChat.id}/></section></div>}
       {reactionInfo&&messages.find(message=>message.id===reactionInfo)&&<ReactionDetails at={reactionAt} message={messages.find(message=>message.id===reactionInfo)!} user={currentUser} users={users} onRemove={emoji=>handleReactionClick(reactionInfo,emoji)} onClose={()=>setReactionInfo(null)}/>}
       {reactionTarget&&activeChat.kind==='channel'&&activeChat.channelReactionMode==='preset'?<div className="reaction-picker-wrap channel-preset-reactions">{CHANNEL_PRESET_REACTIONS.map(emoji=><button key={emoji} onClick={()=>void handleReactionClick(reactionTarget,emoji).then(()=>{setReactionTarget(null);clearMobileSelection();}).catch(error=>setUploadError(error.message))}>{emoji}</button>)}<button aria-label="Cerrar reacciones" onClick={()=>setReactionTarget(null)}>×</button></div>:reactionTarget&&activeChat.channelReactionMode!=='none'&&<div className="reaction-picker-wrap"><EmojiPicker onClose={()=>setReactionTarget(null)} onSelect={emoji=>{void handleReactionClick(reactionTarget,emoji).then(()=>{setReactionTarget(null);if(!desktopWeb)clearMobileSelection();}).catch(()=>setUploadError('No se pudo guardar la reacción.'));}}/></div>}
       {reporting&&<ConversationReport chat={activeChat} user={currentUser} messages={messages} onClose={()=>setReporting(false)}/>}

@@ -39,15 +39,6 @@ El código de AdSense se carga en la [guía pública](https://nexus-chat-nc.web.
 
 ## ✨ El proyecto
 
-### Interfaz Nexus Chat · 26.102
-
-La nueva interfaz se inspira en la organización de Telegram sin utilizar sus servidores ni sustituir la identidad de Nexus Chat. En teléfonos, la barra de Chats, Contactos, Ajustes y Perfil acompaña una lista de conversaciones, historias, carpetas y un menú de acciones. En computadoras, la columna de carpetas, la lista de conversaciones y el panel de chat aprovechan el espacio horizontal. Llamadas, grupos, canales, historial, mensajes, archivos y preferencias siguen usando los servicios originales de Nexus Chat.
-
-Referencias oficiales de diseño: [Android 2026](https://telegram.org/blog/crafting-android-design-and-more), [carpetas y escritorio](https://telegram.org/blog/folders), [historias](https://telegram.org/blog/stories) y [Telegram Desktop](https://desktop.telegram.org/). Implementación independiente, sin incorporar el código fuente ni los iconos de Telegram. Las transiciones son ligeras y respetan la preferencia de movimiento; referencia oficial: [ahorro de energía y animaciones](https://telegram.org/blog/power-saving).
-
-La interfaz móvil incluye búsqueda única, contactos ordenables, panel de perfil, QR y formularios. Mensajes guardados utiliza la propia conversación privada. La autoeliminación se puede desactivar o seleccionar de 1 a 365 días y afecta únicamente a mensajes nuevos; también requiere las reglas de Firestore actualizadas. Los stickers favoritos admiten la importación local gratuita desde archivos WebP, PNG, GIF y JPEG compatibles; no se conecta automáticamente al catálogo completo de Telegram ni se publica ninguna clave de su API. Incluye nueve imágenes de muestra distribuidas en el [repositorio de ejemplo de importación de Telegram Android](https://github.com/DrKLO/TelegramStickersImport), con su licencia y atribución en `public/stickers/telegram-samples/`.
-
-
 Nexus Chat reúne conversaciones, archivos, estados, comunidades y llamadas en una aplicación web con identidad propia. Utiliza **React + TypeScript** para la interfaz y **Firebase** para autenticación, datos y publicación.
 
 | 💬 Conversaciones | 📞 Voz y video | 🌐 En cualquier pantalla |
@@ -168,7 +159,9 @@ Si otra persona quiere conservar un mensaje temporal, Nexus envía una solicitud
 
 ## 📣 Nexus Chat Oficial
 
-Desde la versión **v26.104**, el chat de novedades y avisos se retira de la lista de conversaciones en celular, tablet y computadora. El panel privado [`/dashboard.html`](https://nexus-chat-nc.web.app/dashboard.html) conserva sus funciones administrativas, registros originales y controles de autorización; no se elimina ningún registro.
+En celulares, **Nexus Chat Oficial** aparece en la lista de conversaciones con una insignia propia. El chat es de solo lectura y muestra los últimos 50 avisos. Al abrirlo se guardan en la cuenta los avisos leídos.
+
+El panel privado [`/dashboard.html`](https://nexus-chat-nc.web.app/dashboard.html) permite publicar y retirar novedades, avisos del servicio y recomendaciones de seguridad. Firestore comprueba que quien publica o retira tenga autorización de administración. Los avisos llegan a Nexus Chat Oficial en celular, tablet y computadora y aparecen en tiempo real mientras la página está abierta.
 
 El **Dashboard · Nexus Chat** organiza el panel en Resumen, Reportes, Avisos, Mantenimiento, Informes y Nexus Assistant. Permite consultar recuentos de actividad y almacenamiento, revisar reportes de mensajes y descargar un informe en HTML o escucharlo en español. La lectura utiliza [audio remoto en español](docs/VOZ-GOOGLE-26.99.0.md), sin modelo local: el texto que se lee se envía al servicio de voz de Google y requiere conexión. Para redactarlo, Nexus AI recibe cifras agregadas, fechas y el estado del plan mensual. El informe también se puede preparar directamente a partir de esas cifras. Nexus Assistant utiliza Gemini y consulta los datos de Nexus desde una conversación privada del dashboard. Puede preparar creaciones, actualizaciones y eliminaciones en Firestore y Realtime Database, planificar limpiezas y ejecutar órdenes directas o propuestas confirmadas por texto. Las autorizaciones de administración y los registros de auditoría permanecen protegidos. El historial del asistente se guarda únicamente en este navegador. La clave se define en la configuración local de servicios que se usa al compilar Hosting. El repositorio mantiene la plantilla sin credenciales. La barra inferior de Nexus Assistant incluye lectura remota en español, sin depender de las voces instaladas del navegador. El bloqueo de aplicación se configura desde Privacidad y se aplica en ese navegador. El historial se consulta por páginas. La edición administrativa se aplica mediante comandos comprobados y conserva el registro del texto anterior. Las tarjetas abren listas paginadas y la gráfica permite consultar cada fecha en hora de Ecuador. Reportes separa mensajes de contactos, grupos y canales. Mantenimiento controla el aviso público y permite ejecutar una limpieza inmediata con confirmación sin mover la fecha del plan mensual.
 
@@ -387,37 +380,3 @@ Nexus usa `vAA.N.C`. `AA` son los dos últimos dígitos del año, `N` identifica
 La corrección **v26.101.4** permite eliminar el chat de avisos de Nexus de la lista personal desde sus opciones. La preferencia se sincroniza con la cuenta; los avisos originales y las listas de otros usuarios se conservan.
 
 La corrección **v26.101.5** añade «Eliminar chat» al menú dentro del chat oficial abierto; al confirmar vuelve a la lista. Cancelar o fallar el guardado conserva la pantalla.
-
-### Revisión visual móvil 26.104
-
-La navegación móvil prioriza las referencias de Telegram Android: fuente Roboto (licencia SIL OFL, en `public/fonts/Roboto-OFL.txt`), encabezado, menú de cinco entradas, contactos y ajustes ordenados. La sección Funciones de Nexus conserva accesos adicionales. Las estrellas y regalos monetarios no están implementados; no se solicita ningún pago. El panel administrativo no se modifica.
-
-### Auditoría de pantallas y menús
-
-[Auditoría de interfaz 26.105](docs/AUDITORIA-INTERFAZ-26.105.md): comparación con las referencias oficiales de Telegram, comprobación de límites en Chromium y ajustes de teclado y navegación.
-
-[Avance por plataforma 26.106](docs/AVANCE-INTERFAZ-26.106.md): criterios de evaluación, navegación lateral y paleta de escritorio, contactos y ajustes, comprobaciones de paridad.
-
-
-[Mensajes guardados 26.107](docs/MENSAJES-GUARDADOS-26.107.md): aspecto propio, menú específico y enlace de acceso sin identificadores personales.
-
-
-[Tabletas y limpieza visual 26.108](docs/TABLETAS-Y-LIMPIEZA-26.108.md): modo dividido opcional, estilos compartidos y eliminación de reglas visuales obsoletas.
-
-[Llamadas y movimiento 26.109](docs/LLAMADAS-Y-MOVIMIENTO-26.109.md): lista de participantes y controles de llamada grupal, confirmación de salida y animación de envío.
-
-[Teclado de escritorio 26.110](docs/TECLADO-ESCRITORIO-26.110.md): recorrer conversaciones, abrirlas con Enter y buscar mensajes sin ratón.
-
-[Grupos y revisión final 26.111](docs/REVISION-INTERFAZ-26.111.md): avatares de emoji, selector de autoeliminación, corrección de llamadas minimizadas y alcance de la evaluación.
-
-[Revisión de Ajustes y perfil 26.112](docs/REVISION-AJUSTES-26.112.md): submenús, color de perfil, nuevo chat y confirmación de portapapeles.
-
-[Revisión de perfil y ajustes 26.113](docs/REVISION-PERFIL-Y-AJUSTES-26.113.md): presencia, iconos, perfil expandible, ajustes y catálogo libre.
-
-La actualización **v26.114** adopta enlaces de perfil `/@nombredeusuario`, mantiene la compatibilidad de `/u/nombredeusuario` y añade acciones de compartir y copiar. [Revisión y alcance](docs/REVISION-ENLACES-26.114.md).
-
-**v26.117** muestra un aviso de desarrollo exclusivo para la versión de escritorio. Continuar permite acceder durante la sesión de la pestaña; Salir cierra la ventana si el navegador lo permite o abandona Nexus Chat.
-
-**v26.116** profundiza en la fidelidad visual de la lista de chats y el perfil propio. [Revisión visual](docs/REVISION-VISUAL-26.116.md).
-
-**v26.115** revisa la fidelidad de QR, perfil, Cuenta, fondos, temas, contactos y ayuda con referencias nuevas. [Cambios y límites reales](docs/REVISION-VISUAL-26.115.md).

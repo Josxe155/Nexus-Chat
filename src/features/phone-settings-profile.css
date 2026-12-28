@@ -328,20 +328,3 @@ body:has(.phone-info-editor) :is(.nexus-update-reopen,.nexus-update-notice:not(.
 .settings-center.mobile-settings[data-page=""] .settings-scroll{mask-image:linear-gradient(to bottom,transparent,#000 var(--phone-settings-scroll-fade,0px));-webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--phone-settings-scroll-fade,0px))}
 
 .settings-center.mobile-settings[data-page=""] .phone-settings-actions{opacity:1;filter:none}
-
-/* Settings avatar action stays separate from the profile navigation button. */
-.settings-center.mobile-settings[data-page=""]::before{display:none;}
-.nexus-settings-photo-wrap{position:relative;width:92px;max-width:100%;margin:0 auto 8px;}
-.nexus-settings-photo-wrap .phone-settings-identity-profile{padding:0;width:100%;}
-.settings-center.mobile-settings .nexus-settings-photo-edit{position:absolute;right:-3px;bottom:0;z-index:2;display:grid;place-items:center;width:34px;height:34px;border:2px solid var(--ps-bg,var(--nx-surface));border-radius:50%;background:#2196e3!important;color:white!important}
-.settings-center.mobile-settings .nexus-settings-photo-edit svg{color:white!important}
-.settings-center.mobile-settings .telegram-settings-index .phone-setting-row>.nexus-setting-index-icon{box-sizing:content-box;color:#fff!important;stroke:#fff!important;padding:5px;box-shadow:inset 0 1px 2px #ffffff50;border-radius:10px;flex:none}
-
-.settings-center.mobile-settings[data-page=""] .settings-heading>.telegram-settings-scroll-title{
- position:absolute;left:55px;right:92px;text-align:center;opacity:calc(1 - var(--phone-settings-header-opacity,1));pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px;font-weight:600;
-}
-/* Menus must stay over the scroll content, not behind the avatar/card. */
-html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page=""]>.settings-heading{z-index:4}
-.settings-center.mobile-settings[data-page=""] .settings-heading .telegram-settings-menu-scrim{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:0!important;border-radius:0!important}
-.settings-center.mobile-settings[data-page=""] .settings-heading .telegram-settings-menu{width:max-content;max-width:calc(100vw - 20px)}
-.settings-center.mobile-settings[data-page=""] .settings-heading .telegram-settings-menu>button{display:flex!important;width:100%!important;height:auto!important;min-height:44px;justify-content:flex-start;white-space:nowrap;border-radius:10px;padding:10px 12px!important}

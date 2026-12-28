@@ -1,12 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import {createPortal} from 'react-dom';
-import {X, MoreVertical, Share2, Download, ScanLine} from 'lucide-react';
+import {ArrowLeft, MoreVertical, Share2} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {contactCodeURL, resolveContactCode, updateContactCode, validContactCode, watchContactCode} from './contactCode';
 import PhoneContactScanner from './PhoneContactScanner';
 import {SettingsDialog} from './MobileSettingsControls';
 import {useMobileBack} from './useMobileBack';
-import './phone-qr-reference115.css';
 
 async function makeShareCard(qr: string, name: string) {
   const image = new Image();
@@ -17,7 +15,7 @@ async function makeShareCard(qr: string, name: string) {
   canvas.height = 680;
   const ctx = canvas.getContext('2d');
   if (!ctx) return qr;
-  ctx.fillStyle = '#218bcf';
+  ctx.fillStyle = '#148647';
   ctx.fillRect(0, 0, 480, 680);
   ctx.fillStyle = '#fff';
   ctx.fillRect(46, 119, 388, 414);
@@ -85,10 +83,8 @@ export function ContactCodeLink({uid, onContact}: {uid: string; onContact: (uid:
   return <ContactCodeConfirmation token={token} uid={uid} onContact={onContact} onClose={()=>setToken(null)}/>;
 }
 
-type ContactCodeService={update:typeof updateContactCode;watch:typeof watchContactCode};
-const officialCodeService:ContactCodeService={update:updateContactCode,watch:watchContactCode};
-export default function PhoneContactCode({user, photo, onBack, onContact, initialScan=false,codeService=officialCodeService}: {
-  user: UserProfile; photo: string; initialScan?: boolean; onBack: () => void; onContact: (uid: string) => Promise<void>; codeService?:ContactCodeService;
+export default function PhoneContactCode({user, photo, onBack, onContact, initialScan=false}: {
+  user: UserProfile; photo: string; initialScan?: boolean; onBack: () => void; onContact: (uid: string) => Promise<void>;
 }) {
   const [token, setToken] = useState('');
   const [rendered, setRendered] = useState<{token:string;qr:string;card?:string}>();
@@ -102,10 +98,6 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
   const [target, setTarget] = useState('');
   const [message, setMessage] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
-  const pageRef=useRef<HTMLElement>(null);
-  useEffect(()=>{if(pageRef.current)pageRef.current.inert=scan;},[scan]);
-  // The QR portal is a full-screen page. Do not leave the hidden app keyboard-accessible.
-  useEffect(()=>{const app=document.getElementById('root');if(!app||app.contains(pageRef.current))return;const previous=app.inert;app.inert=true;return()=>{app.inert=previous;};},[]);
   const pending = useRef(false);
 
   async function load(rotate = false) {
@@ -114,7 +106,7 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     setBusy(true);
     setMessage('');
     try {
-      await codeService.update(user.uid, rotate);
+      await updateContactCode(user.uid, rotate);
       setReset(false);
     } catch {
       setMessage(rotate ? 'No se pudo restablecer el código QR.' : 'No se pudo preparar tu código QR.');
@@ -123,11 +115,11 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       setBusy(false);
     }
   }
-  useEffect(() => {if(!scan)void load();}, [user.uid,scan]);
-  useEffect(() => {if(scan)return;return codeService.watch(user.uid,setToken,()=>{
+  useEffect(() => {void load();}, [user.uid]);
+  useEffect(() => watchContactCode(user.uid,setToken,()=>{
     setToken('');
     setMessage('No se pudo actualizar el código QR.');
-  });}, [user.uid,scan,codeService]);
+  }), [user.uid]);
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -151,8 +143,7 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     document.addEventListener('pointerdown', dismiss);
     return () => document.removeEventListener('pointerdown', dismiss);
   }, [menu]);
-  const closeScan=()=>{if(initialScan)onBack();else {setScan(false);requestAnimationFrame(()=>pageRef.current?.querySelector<HTMLButtonElement>('.nexus-qr-own-scan')?.focus({preventScroll:true}));}};
-  useMobileBack(menu||scan, ()=>{if(menu)setMenu(false);else closeScan();}, 55);
+  useMobileBack(menu||scan, ()=>{if(menu)setMenu(false);else setScan(false);}, 55);
 
   async function share() {
     if (!shareCard || sharing) return;
@@ -175,34 +166,39 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     }
   }
 
-  return <>{createPortal(<section ref={pageRef} className="settings-center mobile-settings phone-qr-page nexus-qr-own" aria-label="Código QR" aria-hidden={scan||undefined}>
+  return <section className="settings-center mobile-settings phone-qr-page" aria-label="Código QR">
     <header className="settings-heading">
-      <button type="button" aria-label="Volver del código QR" onClick={onBack}><X size={24}/></button>
-      <button type="button" className="nexus-qr-own-scan" onClick={()=>{setScan(true);setMenu(false);}}><ScanLine size={19}/> Escanear código QR</button>
+      <button type="button" aria-label="Volver del código QR" onClick={onBack}><ArrowLeft/></button>
+      <h2>Código QR</h2>
+      {!scan&&<div className="phone-settings-actions" ref={menuRef}>
+        <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><Share2 size={21}/></button>
+        <button type="button" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={22}/></button>
+        {menu&&<div className="phone-qr-menu">
+          <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}>Restablecer código QR</button>
+        </div>}
+      </div>}
     </header>
+    <nav className="phone-qr-tabs" aria-label="Código QR de contacto">
+      <button type="button" aria-pressed={!scan} onClick={()=>{setScan(false);setMenu(false);}}>Mi código</button>
+      <button type="button" aria-pressed={scan} onClick={()=>{setScan(true);setMenu(false);}}>Escanear código</button>
+    </nav>
     <div className="settings-scroll">
-      <div className="phone-qr-content">
+      {scan?<PhoneContactScanner paused={!!target} onCode={setTarget}/>:<div className="phone-qr-content">
         <div className="phone-qr-card">
-          <div className="nexus-qr-own-menu-holder" ref={menuRef}>
-            <button type="button" className="nexus-qr-own-menu-trigger" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={19}/></button>
-            {menu&&<div className="phone-qr-menu">
-              <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}>Restablecer código QR</button>
-            </div>}
-          </div>
+          <img className="phone-qr-avatar" src={photo} alt=""/>
+          <strong>{user.nombre}</strong>
+          <small>Contacto de Nexus Chat</small>
           {qr?<img className="phone-qr-image" src={qr} alt="Mi código QR de Nexus Chat"/>:<p role="status">{busy?'Preparando código QR…':'Código no disponible'}</p>}
-          <strong>{user.username?'@'+user.username:user.nombre}</strong>
         </div>
+        <p>Comparte este código con las personas que quieras que puedan abrir un chat contigo en Nexus.</p>
         {message&&<p role="status">{message}</p>}
         {!token&&!busy&&<button type="button" className="phone-settings-text-action" onClick={()=>void load()}>Reintentar</button>}
-      </div>
+      </div>}
     </div>
-    <footer className="telegram-qr-actions nexus-qr-own-actions"><button aria-label="Compartir" disabled={!shareCard||busy} onClick={()=>void share()}><Share2 size={24}/></button><button aria-label="Descargar" disabled={!shareCard||busy} onClick={()=>{if(!shareCard)return;const a=document.createElement('a');a.href=shareCard;a.download='contacto-nexus.png';a.click();}}><Download size={24}/></button></footer>
     {reset&&<SettingsDialog title="¿Deseas restablecer el código QR?" onClose={()=>{if(!busy)setReset(false);}} actions={<>
       <button type="button" disabled={busy} onClick={()=>setReset(false)}>Mantener</button>
       <button type="button" disabled={busy} onClick={()=>void load(true)}>{busy?'Restableciendo…':'Restablecer'}</button>
     </>}><p>El código QR existente dejará de funcionar.</p>{message&&<p role="alert">{message}</p>}</SettingsDialog>}
-  </section>,document.body)}
-    {scan&&<PhoneContactScanner paused={!!target} onCode={setTarget} onClose={closeScan}/>}
     {target&&<ContactCodeConfirmation token={target} uid={user.uid} onClose={()=>setTarget('')} onContact={onContact}/>}
-  </>;
+  </section>;
 }
