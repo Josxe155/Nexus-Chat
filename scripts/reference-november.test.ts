@@ -33,7 +33,7 @@ test('la selección local de expresiones busca en español sin claves externas',
  assert.equal(localExpressions('gif','sin coincidencia').length,0);
  for(const kind of ['gif','sticker'] as const){
   const assets=localExpressions(kind,'');
-  assert.equal(assets.length,6);assert.equal(new Set(assets.map(a=>a.id)).size,6);
+  assert.equal(assets.length,kind==='gif'?6:9);assert.equal(new Set(assets.map(a=>a.id)).size,assets.length);
   for(const a of assets){
    assert.equal(a.page,'');const file=readFileSync('public'+a.url);
    assert.equal(kind==='gif'?file.subarray(0,3).toString():file.subarray(1,4).toString(),kind==='gif'?'GIF':'PNG');
@@ -55,4 +55,10 @@ test('marca uniforme y sitemap limitado a las páginas públicas',()=>{
  assert.match(robots,/Sitemap: https:\/\/nexus-chat-nc\.web\.app\/sitemap\.xml/);
  assert.match(readFileSync('index.html','utf8'),/<link rel="canonical" href="https:\/\/nexus-chat-nc\.web\.app\/"\s*\/>/);
  assert.match(readFileSync('public/guia.html','utf8'),/<link rel="canonical" href="https:\/\/nexus-chat-nc\.web\.app\/guia\.html">/);
+});
+
+import {extractSoundSticker,isSoundStickerName} from '../src/features/soundSticker';
+test('stickers sonoros incluyen audio WAV limitado y no se confunden con stickers comunes',()=>{
+ for(const id of ['hola','gracias','fiesta']){const file='nexus-sonoro-'+id+'.png',data=new Uint8Array(readFileSync('public/expressions/'+file));assert.ok(isSoundStickerName(file));const wave=extractSoundSticker(data);assert.ok(wave);assert.equal(Buffer.from(wave.subarray(0,4)).toString(),'RIFF');const corrupt=data.slice();corrupt[corrupt.length-20]^=1;assert.equal(extractSoundSticker(corrupt),null);assert.equal(extractSoundSticker(data.slice(0,-1)),null);}
+ assert.equal(extractSoundSticker(new Uint8Array(readFileSync('public/expressions/hola.png'))),null);assert.equal(isSoundStickerName('https://otro.test/nexus-sonoro-hola.png'),false);assert.equal(localExpressions('sticker','audio').length,3);assert.equal(localExpressions('gif','audio').length,0);
 });

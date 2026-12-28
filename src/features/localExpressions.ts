@@ -10,8 +10,14 @@ const catalog = [
 const normalized = (value:string) => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function localExpressions(kind:'gif'|'sticker',query:string):ExpressionAsset[]{
   const words=normalized(query).split(' ').filter(Boolean);
-  return catalog.filter(item=>words.every(word=>normalized(item.join(' ')).includes(word))).map(([id,name])=>{
+  const standard=catalog.filter(item=>words.every(word=>normalized(item.join(' ')).includes(word))).map(([id,name])=>{
     const url='/expressions/'+id+(kind==='gif'?'.gif':'.png');
     return {id:'nexus-'+kind+'-'+id,url,preview:url,name,page:''};
   });
+  if(kind==='gif')return standard;
+  const sounding=catalog.filter(([id,name,keywords])=>['hola','gracias','fiesta'].includes(id)&&words.every(word=>normalized([id,name,keywords,'sonido audio sonoro'].join(' ')).includes(word))).map(([id,name])=>{
+    const marker='nexus-sonoro-'+id,url='/expressions/'+marker+'.png';
+    return {id:marker,url,preview:url,name:name+' · con sonido',page:''};
+  });
+  return [...standard,...sounding];
 }

@@ -10,3 +10,8 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .re
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .remote-expression-grid .local-expression-label{position:static;display:block;color:var(--nx-text);background:transparent;font-size:11px;text-align:center;padding:2px;line-height:1.3}
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .desktop-section-list .channels-panel>header>button,
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .device-settings>button{color:var(--nx-accent-ink)!important;background:var(--nx-accent)!important}
+
+.nexus-sonorous-sticker{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}
+.nexus-sticker-sound audio{display:none}
+.nexus-sticker-audio-button{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:12px;color:var(--nx-text);background:var(--nx-field,var(--nx-base));font-size:12px}
+.nexus-sticker-audio-button:disabled{opacity:.7}
