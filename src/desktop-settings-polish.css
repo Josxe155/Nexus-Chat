@@ -1,0 +1,54 @@
+/* WhatsApp-inspired desktop controls: one visual language, without changing preferences. */
+html:root[data-nexus-surface=workspace] .desktop-settings{
+ --setting-muted:var(--nx-muted);
+ --setting-line:var(--nx-border);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle{
+ gap:12px;align-items:center;
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle>span{
+ min-width:0;max-width:none;flex:1;
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle input{
+ border:1px solid var(--nx-muted);background:var(--nx-panel);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle input:checked{
+ background:var(--nx-accent)!important;border-color:var(--nx-accent);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle input:before{
+ top:2px;left:2px;background:var(--nx-muted);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings .setting-toggle input:checked:before{
+ transform:translateX(16px);background:var(--nx-accent-ink,#fff);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings :is(input[type=radio],input[type=checkbox]:not([role=switch])){
+ accent-color:var(--nx-accent);
+}
+html:root[data-nexus-surface=workspace] .desktop-settings :focus-visible{
+ outline:2px solid var(--nx-accent);outline-offset:3px;
+}
+
+/* Compact desktop empty states, friendly photo picker and consistent call search. */
+@media(min-width:1024px) and (hover:hover){
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro{
+  padding:20px 6px;gap:15px;margin:15px 0;
+ }
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro>svg{
+  box-sizing:border-box;width:154px;height:154px;padding:24px;margin:12px auto;
+ }
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro>h3{font-size:20px;line-height:1.4;margin:0}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro>p{font-size:14px;line-height:1.55;margin:0}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro>ul{margin:0;line-height:1.65;color:var(--nx-muted)}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-intro>.primary-action{margin:5px auto 0}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-form>label{gap:7px}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-form>button.primary-action{width:100%;min-height:44px;justify-content:center;border-radius:24px}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .community-form>p{font-size:13px;line-height:1.5;color:var(--nx-muted)}
+ html:root[data-nexus-surface=workspace] .desktop-section-list .calls-panel .call-history-search{border-radius:25px;min-height:42px;font-size:14px}
+ .desktop-community-photo-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0 20px;color:var(--nx-muted);font-size:13px}
+ html:root[data-nexus-surface=workspace] .community-form .desktop-community-photo-wrap>button.desktop-community-photo{
+  position:relative;display:grid;place-items:center;width:96px;height:96px;min-width:96px;max-width:96px;min-height:96px;padding:0;border-radius:50%!important;background:var(--nx-panel)!important;border:1px solid var(--nx-border);color:var(--nx-muted)!important;
+ }
+ .desktop-community-photo>img{width:94px;height:94px;border-radius:50%;object-fit:cover}
+ .desktop-community-photo>i{position:absolute;bottom:0;right:0;width:32px;height:32px;display:grid;place-items:center;background:var(--nx-accent);color:var(--nx-accent-ink,#09261a);border-radius:50%;box-shadow:0 0 0 2px var(--nx-surface)}
+ .desktop-community-photo-wrap>button.desktop-community-remove{color:var(--nx-accent)!important;background:transparent!important;padding:4px 10px}
+}

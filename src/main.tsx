@@ -93,3 +93,5 @@ import './classic-contrast.css';
 import './photo-editor-polish.css';
 
 import './status-classic-polish.css';
+
+import './desktop-settings-polish.css';
