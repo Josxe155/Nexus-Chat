@@ -6,6 +6,9 @@ import {canonicalUsername,usernameProfileURL} from './profileLinks';
 import {copyText} from './copyText';
 import './account-reference.css';
 import './username-profile-link.css';
+const usernameRequirements='Usa entre 5 y 32 caracteres: letras de la a a la z, números o guiones bajos.';
+const editableUsernamePattern=/^[a-z0-9_]{5,32}$/;
+
 export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProfile;go:(page:string)=>void;onSave:(value:string)=>Promise<boolean>;busy?:boolean}){
  const [draft,setDraft]=useState(user.username||''),[error,setError]=useState(''),[copied,setCopied]=useState(false),[shared,setShared]=useState(false);
  const available=usernameAvailableAt(user.usernameChangedAt),locked=available>Date.now(),input=useRef<HTMLInputElement>(null),pending=useRef(false);
@@ -22,8 +25,12 @@ export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProf
  };
  const submit=async()=>{
   if(locked||busy||pending.current)return;
-  if(!parsed){setError('Usa entre 3 y 32 letras sin tildes, números, puntos o guiones bajos.');input.current?.focus();return;}
   if(parsed===user.username&&!user.usernameProvisional){setError('');return;}
+  if(!parsed||!editableUsernamePattern.test(parsed)){
+   setError(usernameRequirements);
+   input.current?.focus();
+   return;
+  }
   pending.current=true;setError('');
   try{if(await onSave(parsed))setDraft(parsed);else setError('No se pudo guardar el nombre. Revisa el aviso de la cuenta.');}
   catch{setError('No se pudo guardar el nombre de usuario.');}
@@ -42,7 +49,7 @@ export default function AccountUsernamePage({user,go,onSave,busy}:{user:UserProf
  </form>
  </section>
  <p className="phone-setting-note">Puedes elegir un nombre público para que otras personas te encuentren sin conocer tu número de Nexus.</p>
- {locked?<p className="phone-setting-note">Podrás cambiar tu nombre de usuario el {new Date(available).toLocaleDateString('es')}.</p>:<p className="phone-setting-note">Usa entre 3 y 32 letras sin tildes, números, puntos o guiones bajos. Después de cambiarlo, tendrás que esperar 30 días para volver a editarlo.</p>}
+ {locked?<p className="phone-setting-note">Podrás cambiar tu nombre de usuario el {new Date(available).toLocaleDateString('es')}.</p>:<p className="phone-setting-note">{usernameRequirements} Después de cambiarlo, tendrás que esperar 30 días para volver a editarlo.</p>}
  {error&&<p role="alert" className="phone-setting-note settings-danger">{error}</p>}
  <section className="phone-settings-group"><h3 className="phone-setting-section-title">Enlace público</h3>
  {currentURL?<button type="button" className="phone-setting-row username-reference-link" aria-label="Copiar enlace de usuario" onClick={()=>{void copyText(currentURL).then(()=>setCopied(true)).catch(()=>setError('No se pudo copiar el enlace.'));}}><Link2 size={21}/><span><strong>{currentURL}</strong><small>{copied?'Copiado al portapapeles':'Toca para copiar el enlace'}</small></span><Copy size={19}/></button>:<p className="phone-setting-note">Tu enlace estará disponible cuando elijas y guardes un nombre de usuario.</p>}

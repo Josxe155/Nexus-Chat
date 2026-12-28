@@ -22,9 +22,19 @@ const fs=require('node:fs');const path=require('node:path');
   await route('/@demo_contact','&blocked=1');await p.getByRole('alert').waitFor();assert.equal(await p.getByRole('button',{name:'Abrir chat',exact:true}).count(),0);assert.equal(await p.getByLabel('Chats abiertos').innerText(),'0');await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForTimeout(120);
   await route('/@stale_name');await p.getByRole('alert').waitFor();assert.equal(await p.getByRole('button',{name:'Abrir chat',exact:true}).count(),0);await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForTimeout(120);
   await route('/@ab');await p.getByRole('alert').waitFor();assert.equal(await p.getByLabel('Consultas realizadas').innerText(),'0');await p.getByRole('button',{name:'Cancelar'}).click();await p.waitForTimeout(120);
-  await p.goto(base);const field=p.getByRole('textbox',{name:'Nombre de usuario'});await field.fill('ab');await p.getByRole('button',{name:'Guardar',exact:true}).click();await p.getByRole('alert').waitFor();assert.equal(await p.getByLabel('Nombre guardado').innerText(),'');
-  await field.fill('New_Name.2');await p.getByRole('button',{name:'Guardar',exact:true}).click();await p.getByText('http://127.0.0.1:'+new URL(base).port+'/@new_name.2',{exact:true}).waitFor();assert.equal(await p.getByLabel('Nombre guardado').innerText(),'new_name.2');await p.getByRole('button',{name:'Copiar enlace de usuario'}).click();await p.getByText('Copiado al portapapeles',{exact:true}).waitFor();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),new URL('/@new_name.2',base).href);
-  await p.getByRole('button',{name:/Compartir enlace de usuario/}).click();await p.getByText('Copiado al portapapeles',{exact:true}).waitFor();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),new URL('/@new_name.2',base).href);
+  await p.goto(base);const field=p.getByRole('textbox',{name:'Nombre de usuario'});
+  const save=p.getByRole('button',{name:'Guardar',exact:true});
+  for(const invalid of ['abcd','new.name','new-name']){
+   await field.fill(invalid);await save.click();
+   await p.getByRole('alert').filter({hasText:'5 y 32'}).waitFor({timeout:5000});
+   assert.equal(await p.getByLabel('Nombre guardado').innerText(),'');
+  }
+  await field.fill('occupied_name');await save.click();
+  await p.getByRole('alert').filter({hasText:'No se pudo guardar'}).waitFor();
+  assert.equal(await field.inputValue(),'occupied_name');
+  assert.equal(await p.getByRole('button',{name:'Copiar enlace de usuario'}).locator('strong').innerText(),new URL('/@example_owner',base).href);
+  await field.fill('New_Name2');await save.click();await p.getByText(new URL('/@new_name2',base).href,{exact:true}).waitFor();assert.equal(await p.getByLabel('Nombre guardado').innerText(),'new_name2');await p.getByRole('button',{name:'Copiar enlace de usuario'}).click();await p.getByText('Copiado al portapapeles',{exact:true}).waitFor();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),new URL('/@new_name2',base).href);
+  await p.getByRole('button',{name:/Compartir enlace de usuario/}).click();await p.getByText('Copiado al portapapeles',{exact:true}).waitFor();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),new URL('/@new_name2',base).href);
   await p.getByRole('button',{name:'Copiar enlace del contacto'}).click();await p.getByText('Enlace copiado',{exact:true}).waitFor();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),new URL('/@test_contact',base).href);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);if(output)await p.screenshot({path:path.join(output,'account-'+viewport.width+'x'+viewport.height+'.png')});
 
