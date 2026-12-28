@@ -22,10 +22,17 @@ const messages:Message[]=scenario==='emoji'?[{id:'emoji1',chatId:chat.id,senderI
 Object.assign(window,{fixtureGreeting:async()=>{const png=await stickerFile(await (await fetch('/stickers/nexus-greeting.svg')).blob(),'saludo-nexus');const bitmap=await createImageBitmap(png);const result={type:png.type,size:png.size,width:bitmap.width,height:bitmap.height};bitmap.close();return result;}});
 const noop=()=>{},asyncNoop=async()=>{};
 function Fixture(){
+ const [blocked,setBlocked]=useState(scenario==='blocked');
+ useEffect(()=>{
+  const update=(event:Event)=>setBlocked((event as CustomEvent<boolean>).detail);
+  window.addEventListener('fixture:block',update);
+  return()=>window.removeEventListener('fixture:block',update);
+ },[]);
+ const currentUser={...owner,privacy:{...owner.privacy,blockedIds:blocked?['fixture-contact']:[]}};
  const [items,setItems]=useState(messages),[open,setOpen]=useState(true),[cleared,setCleared]=useState(0),[reactions,setReactions]=useState(0);
  useEffect(()=>{document.documentElement.classList.toggle('dark',mode==='dark');if(scenario==='emoji')saveStickerEmojiPreferences(owner.uid,{quickReaction:'🔥',largeEmoji:true});},[]);
  return <PersonalContext.Provider value={{loaded:true,conversations:{},flags:{}}}><RealtimeProvider user={owner} users={users} knownIds={chat.participants}><WorkspaceLayout theme={mode} showChat={open} sidebar={<button onClick={()=>setOpen(true)}>Abrir conversación de prueba</button>}>
- {open?<ChatWindow currentUser={owner} activeChat={chat} chats={[chat]} messages={items} users={users} theme={mode} onBack={()=>setOpen(false)} onSendMessage={async(content,type,details)=>setItems(previous=>[...previous,{id:'msg-'+Date.now(),chatId:chat.id,senderId:owner.uid,content,type,timestamp:Date.now(),status:'sent',...details}])} onReactMessage={async(id,emoji)=>{setReactions(v=>v+1);setItems(previous=>previous.map(m=>m.id===id?{...m,reactions:{...m.reactions,[owner.uid]:emoji}}:m));}} onEditMessage={asyncNoop} onDeleteMessage={asyncNoop} onClearChatHistory={async()=>{setItems([]);setCleared(v=>v+1);}} setTypingStatus={noop}/>:null}
+ {open?<ChatWindow currentUser={currentUser} activeChat={chat} chats={[chat]} messages={items} users={users} theme={mode} onBack={()=>setOpen(false)} onSendMessage={async(content,type,details)=>setItems(previous=>[...previous,{id:'msg-'+Date.now(),chatId:chat.id,senderId:owner.uid,content,type,timestamp:Date.now(),status:'sent',...details}])} onReactMessage={async(id,emoji)=>{setReactions(v=>v+1);setItems(previous=>previous.map(m=>m.id===id?{...m,reactions:{...m.reactions,[owner.uid]:emoji}}:m));}} onEditMessage={asyncNoop} onDeleteMessage={asyncNoop} onClearChatHistory={async()=>{setItems([]);setCleared(v=>v+1);}} setTypingStatus={noop}/>:null}
  <output className="sr-only" aria-label="Veces vaciado">{cleared}</output><output className="sr-only" aria-label="Reacciones efectuadas">{reactions}</output>
  </WorkspaceLayout></RealtimeProvider></PersonalContext.Provider>;
 }
