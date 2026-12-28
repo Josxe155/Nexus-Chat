@@ -24,3 +24,19 @@ test('Archivados cuenta chats sin leer, incluidos los marcados manualmente, en l
 test('el visor muestra Hoy y Ayer sin cambiar la fecha de otros días',()=>{const now=new Date(2026,10,10,14,0).getTime();assert.match(statusUpdateTime(new Date(2026,10,10,12,34).getTime(),now),/^Hoy, .*12:34$/);assert.match(statusUpdateTime(new Date(2026,10,9,12,34).getTime(),now),/^Ayer, /);assert.ok(!/^(Hoy|Ayer)/.test(statusUpdateTime(new Date(2026,10,7,12,34).getTime(),now)));});
 
 test('la lista de estados muestra minutos recientes y conserva la hora de los anteriores',()=>{const now=new Date(2026,10,10,14,0).getTime();assert.equal(statusListTime(now-11000,now),'hace un momento');assert.equal(statusListTime(now-60000,now),'hace 1 minuto');assert.equal(statusListTime(now-11*60000,now),'hace 11 minutos');assert.equal(statusListTime(now-2*3600000,now),'12:00');});
+
+import {localExpressions} from '../src/features/localExpressions.ts';
+import {readFileSync} from 'node:fs';
+test('la selección local de expresiones busca en español sin claves externas',()=>{
+ assert.equal(localExpressions('gif','ANIMO')[0].name,'¡Tú puedes!');
+ assert.equal(localExpressions('sticker','corazon')[0].name,'Con cariño');
+ assert.equal(localExpressions('gif','sin coincidencia').length,0);
+ for(const kind of ['gif','sticker'] as const){
+  const assets=localExpressions(kind,'');
+  assert.equal(assets.length,6);assert.equal(new Set(assets.map(a=>a.id)).size,6);
+  for(const a of assets){
+   assert.equal(a.page,'');const file=readFileSync('public'+a.url);
+   assert.equal(kind==='gif'?file.subarray(0,3).toString():file.subarray(1,4).toString(),kind==='gif'?'GIF':'PNG');
+  }
+ }
+});

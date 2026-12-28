@@ -26,23 +26,37 @@ export default function usePagedMessages(uid:string|undefined,chatId:string|null
    else if(lastResolved){pending.current=false;cursor.current=lastCursor;setHasMore(lastSize===PAGE);setLoading(false);}
   }
   bounds.forEach((bound,index)=>{
-   let revision=0;
-   const fail=(cause:unknown)=>{if(!current())return;revision++;failures.set(index,dataErrorMessage(cause,'No se pudo cargar este tramo del historial.'));status();};
-   try{
-    const constraints:QueryConstraint[]=[where('timestamp','>=',cutoff),orderBy('timestamp','desc')];
-    if(bound.start)constraints.push(startAfter(bound.start));
-    if(bound.end)constraints.push(endAt(bound.end));else constraints.push(limit(PAGE));
-    stops.push(onSnapshot(liveMessages(collection(db,'chats',chatId,'messages'),...constraints),async snapshot=>{
-     if(!current())return;const turn=++revision;
-     try{
-      const values=await readableMessages(snapshot.docs.map(document=>({...document.data(),id:document.id}) as Message),uid);
-      if(!current()||turn!==revision)return;
-      failures.delete(index);setPages(previous=>({...previous,[index]:values}));
-      if(index===bounds.length-1){lastResolved=true;lastCursor=snapshot.docs.at(-1);lastSize=snapshot.docs.length;}
-      status();
-     }catch(cause){if(current()&&turn===revision)fail(cause);}
-    },fail));
-   }catch(cause){fail(cause);}
+   let revision=0,recovered=false,stop:undefined|(()=>void),retryTimer:ReturnType<typeof setTimeout>|undefined;
+   const fail=(cause:unknown,fromListener=false)=>{
+    if(!current())return;revision++;
+    const code=String((cause as any)?.code||'');
+    // A live history query has a time boundary for expiring messages. Rebuild it once
+    // on a permission failure instead of treating a valid guest session as signed out.
+    // Actual authorization failures still surface; no rule or query scope is relaxed.
+    if(fromListener&&/permission-denied/.test(code)&&!recovered){
+     recovered=true;stop?.();retryTimer=setTimeout(()=>{if(current())subscribe();},300);return;
+    }
+    failures.set(index,/permission-denied/.test(code)?'No se pudo sincronizar este tramo del historial. Comprueba tu acceso a la conversación y reintenta.':dataErrorMessage(cause,'No se pudo cargar este tramo del historial.'));status();
+   };
+   function subscribe(){
+    if(!current())return;
+    try{
+     const constraints:QueryConstraint[]=[where('timestamp','>=',cutoff),orderBy('timestamp','desc')];
+     if(bound.start)constraints.push(startAfter(bound.start));
+     if(bound.end)constraints.push(endAt(bound.end));else constraints.push(limit(PAGE));
+     stop=onSnapshot(liveMessages(collection(db,'chats',chatId!,'messages'),...constraints),async snapshot=>{
+      if(!current())return;const turn=++revision;
+      try{
+       const values=await readableMessages(snapshot.docs.map(document=>({...document.data(),id:document.id}) as Message),uid!);
+       if(!current()||turn!==revision)return;
+       failures.delete(index);setPages(previous=>({...previous,[index]:values}));
+       if(index===bounds.length-1){lastResolved=true;lastCursor=snapshot.docs.at(-1);lastSize=snapshot.docs.length;}
+       status();
+      }catch(cause){if(current()&&turn===revision)fail(cause);}
+     },cause=>fail(cause,true));
+    }catch(cause){fail(cause);}
+   }
+   stops.push(()=>{clearTimeout(retryTimer);stop?.();});subscribe();
   });
   return()=>{active=false;stops.forEach(stop=>stop());};
  },[uid,chatId,cutoff,bounds,key,scope,attempt]);
