@@ -1,5 +1,4 @@
-User-agent: Google-Display-Ads-Bot
+User-agent: *
 Allow: /
 
-User-agent: Mediapartners-Google
-Allow: /
+Sitemap: https://nexus-chat-nc.web.app/sitemap.xml

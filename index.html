@@ -2,6 +2,18 @@
 <html lang="es">
   <head><meta name="referrer" content="no-referrer">
     <meta charset="UTF-8" />
+    <meta name="description" content="Accede a Nexus Chat para conversar con tus contactos, crear grupos, compartir archivos y hacer llamadas desde el navegador." />
+    <link rel="canonical" href="https://nexus-chat-nc.web.app/" />
+    <script>
+      // Hosting matches paths only. Deep links can also arrive as query parameters.
+      if (location.pathname !== '/' || location.search) {
+        const robots = document.createElement('meta');
+        robots.name = 'robots';
+        robots.content = 'noindex, nofollow';
+        document.head.append(robots);
+        document.querySelector('link[rel="canonical"]').remove();
+      }
+    </script>
     <link rel="stylesheet" href="/startup.css" />
     <link rel="stylesheet" href="/nexus-rgb.css" />
     <script defer src="/nexus-rgb.js"></script>
