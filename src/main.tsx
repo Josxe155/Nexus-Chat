@@ -89,3 +89,5 @@ import './mobile-wordmark.css';
 import './features/permission-recovery.css';
 
 import './classic-contrast.css';
+
+import './photo-editor-polish.css';

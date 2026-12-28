@@ -62,3 +62,19 @@ test('stickers sonoros incluyen audio WAV limitado y no se confunden con sticker
  for(const id of ['hola','gracias','fiesta']){const file='nexus-sonoro-'+id+'.png',data=new Uint8Array(readFileSync('public/expressions/'+file));assert.ok(isSoundStickerName(file));const wave=extractSoundSticker(data);assert.ok(wave);assert.equal(Buffer.from(wave.subarray(0,4)).toString(),'RIFF');const corrupt=data.slice();corrupt[corrupt.length-20]^=1;assert.equal(extractSoundSticker(corrupt),null);assert.equal(extractSoundSticker(data.slice(0,-1)),null);}
  assert.equal(extractSoundSticker(new Uint8Array(readFileSync('public/expressions/hola.png'))),null);assert.equal(isSoundStickerName('https://otro.test/nexus-sonoro-hola.png'),false);assert.equal(localExpressions('sticker','audio').length,3);assert.equal(localExpressions('gif','audio').length,0);
 });
+
+import {photoEditorGeometry,fitPhotoPreview} from '../src/features/photoEditorModel';
+test('editor conserva proporción, recorta y ajusta hasta 2048 píxeles sin deformar la vista',()=>{
+ assert.deepEqual(photoEditorGeometry(4000,2000,0,'original'),{width:2048,height:1024,scale:.512});
+ assert.deepEqual(photoEditorGeometry(1200,600,90,'original'),{width:600,height:1200,scale:1});
+ assert.deepEqual(photoEditorGeometry(1200,600,0,'1'),{width:600,height:600,scale:1});
+ assert.deepEqual(fitPhotoPreview(220,220,800,500),{width:500,height:500});
+ assert.deepEqual(fitPhotoPreview(1200,600,300,500),{width:300,height:150});
+ assert.deepEqual(fitPhotoPreview(600,1200,300,480),{width:240,height:480});
+});
+test('portada declara el nombre público canónico para Google',()=>{
+ const html=readFileSync('index.html','utf8');
+ const match=html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
+ assert.ok(match);assert.deepEqual(JSON.parse(match[1]),{'@context':'https://schema.org','@type':'WebSite',name:'Nexus Chat',url:'https://nexus-chat-nc.web.app/'});
+ assert.match(html,/property="og:site_name" content="Nexus Chat"/);
+});
