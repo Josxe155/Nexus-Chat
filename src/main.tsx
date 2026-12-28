@@ -99,3 +99,6 @@ import './desktop-settings-polish.css';
 import './profile-classic-polish.css';
 
 import './status-experience-redesign.css';
+
+import './contacts-classic-polish.css';
+import './community-detail-polish.css';
