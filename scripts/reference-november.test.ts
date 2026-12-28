@@ -40,3 +40,19 @@ test('la selección local de expresiones busca en español sin claves externas',
   }
  }
 });
+
+test('marca uniforme y sitemap limitado a las páginas públicas',()=>{
+ const brand=readFileSync('src/components/MobileSidebar.tsx','utf8');
+ const auth=readFileSync('src/components/AuthScreen.tsx','utf8');
+ assert.ok(brand.includes("desktop?'Chats':'Nexus Chat'"));
+ assert.ok(auth.includes('<span>Nexus Chat<span className="brand-dot">'));
+ const sitemap=readFileSync('public/sitemap.xml','utf8');
+ assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]),[
+   'https://nexus-chat-nc.web.app/','https://nexus-chat-nc.web.app/guia.html']);
+ const robots=readFileSync('public/robots.txt','utf8');
+ assert.match(robots,/User-agent: \*/);
+ assert.match(robots,/Disallow: \/dashboard/);
+ assert.match(robots,/Sitemap: https:\/\/nexus-chat-nc\.web\.app\/sitemap\.xml/);
+ assert.match(readFileSync('index.html','utf8'),/<link rel="canonical" href="https:\/\/nexus-chat-nc\.web\.app\/"\s*\/>/);
+ assert.match(readFileSync('public/guia.html','utf8'),/<link rel="canonical" href="https:\/\/nexus-chat-nc\.web\.app\/guia\.html">/);
+});
