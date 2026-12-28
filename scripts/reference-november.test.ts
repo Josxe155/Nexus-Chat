@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
 import {channelFollowers,canChannelReact,channelOwner,validateChannelInfo,channelKey} from '../src/features/channelModel.ts';
 import {nativeCountryName,orderedContactCountries,matchingCountries} from '../src/features/contactCountries.ts';
-import {STATUS_BACKGROUNDS,STATUS_FONTS,statusFontStyle} from '../src/features/statusStyle.ts';
+import {STATUS_BACKGROUNDS,STATUS_FONTS,statusFontStyle,statusTextColor} from '../src/features/statusStyle.ts';
 import {clearSearchHistory,recentSearchContacts,rememberSearchContact} from '../src/features/searchHistory.ts';
 import {disableSecretCode,hideRestrictedChats,isChatRestricted,matchesSecretCode,restrictionSettings,saveSecretCode,chatRestrictionKey} from '../src/features/chatRestrictions.ts';
 import {createLocalLock,verifyLocalLock} from '../src/features/AppLock.tsx';
@@ -77,4 +77,10 @@ test('portada declara el nombre público canónico para Google',()=>{
  const match=html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/);
  assert.ok(match);assert.deepEqual(JSON.parse(match[1]),{'@context':'https://schema.org','@type':'WebSite',name:'Nexus Chat',url:'https://nexus-chat-nc.web.app/'});
  assert.match(html,/property="og:site_name" content="Nexus Chat"/);
+});
+
+test('fondos de estado: texto negro o blanco alcanza 4.5:1 en todos los fondos y los grises intermedios',()=>{
+ const ratio=(hex:string)=>{const [r,g,b]=[1,3,5].map(i=>{const s=parseInt(hex.slice(i,i+2),16)/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;});const l=.2126*r+.7152*g+.0722*b;return statusTextColor(hex)==='#000000'?(l+.05)/.05:1.05/(l+.05);};
+ for(const color of [...STATUS_BACKGROUNDS,...Array.from({length:256},(_,i)=>'#'+i.toString(16).padStart(2,'0').repeat(3))])assert.ok(ratio(color)>=4.5,color);
+ assert.equal(statusTextColor('#ffffff'),'#000000');assert.equal(statusTextColor('#000000'),'#ffffff');assert.equal(statusTextColor('invalid'),'#ffffff');
 });

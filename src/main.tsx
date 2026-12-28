@@ -91,3 +91,5 @@ import './features/permission-recovery.css';
 import './classic-contrast.css';
 
 import './photo-editor-polish.css';
+
+import './status-classic-polish.css';
