@@ -39,14 +39,19 @@ fs.mkdirSync(out,{recursive:true});
   assert.deepEqual(errors,[]);
   await ctx.close();passes++;console.log('PASS appearance',width,height,theme);
  }
- for(const camera of ['denied','torch','no-torch']){
+ for(const camera of ['pending','denied','torch','no-torch']){
   const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});await ctx.route('**/*',r=>{const url=new URL(r.request().url());return url.hostname==='127.0.0.1'||url.protocol==='data:'||url.protocol==='blob:'?r.continue():r.abort();});
   const p=await ctx.newPage();await p.goto(base+'?scenario=scanner&camera='+camera);const scanner=p.getByRole('dialog',{name:'Escanear código QR'});await scanner.waitFor();
   await p.waitForFunction(()=>window.qrCounts().cameraCalls>0);
   if(camera==='torch'){await scanner.getByRole('button',{name:'Encender linterna'}).click();await scanner.getByRole('button',{name:'Apagar linterna'}).waitFor();assert.equal((await p.evaluate(()=>window.qrCounts())).torchChanges,1);}else assert.equal(await scanner.getByRole('button',{name:'Encender linterna'}).isDisabled(),true);
   await scanner.getByLabel('Escanear desde la galería').setInputFiles({name:'foreign.png',mimeType:'image/png',buffer:foreign});await scanner.getByRole('alert').filter({hasText:'No se encontró'}).waitFor();
-  await scanner.getByLabel('Escanear desde la galería').setInputFiles({name:'contact.png',mimeType:'image/png',buffer:qrImage});await p.waitForFunction(t=>document.querySelector('[aria-label="Código decodificado"]').textContent===t,token);
-  if(camera!=='denied')await p.waitForFunction(()=>window.qrCounts().stops>0);
+  assert.equal(await scanner.getByRole('button',{name:'Reintentar cámara'}).count(),camera==='denied'?1:0,camera);
+  if(camera==='pending')await scanner.getByRole('status').filter({hasText:'Esperando acceso a la cámara'}).waitFor();
+  if(camera==='denied')await scanner.getByRole('alert').filter({hasText:'No se pudo abrir la cámara'}).waitFor();
+  const chooser=p.waitForEvent('filechooser');
+  await scanner.getByLabel('Escanear desde la galería').click();
+  await (await chooser).setFiles({name:'contact.png',mimeType:'image/png',buffer:qrImage});await p.waitForFunction(t=>document.querySelector('[aria-label="Código decodificado"]').textContent===t,token);
+  if(camera==='torch'||camera==='no-torch')await p.waitForFunction(()=>window.qrCounts().stops>0);
   await ctx.close();passes++;console.log('PASS camera/gallery',camera);
  }
  const ctx=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});await ctx.route('**/*',r=>{const url=new URL(r.request().url());return url.hostname==='127.0.0.1'||url.protocol==='data:'||url.protocol==='blob:'?r.continue():r.abort();});

@@ -12,6 +12,7 @@ const account:UserProfile={uid:'qr-test',nombre:'Persona de prueba',username:'ne
 let cameraCalls=0,stops=0,torchChanges=0;
 Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async(constraints:MediaStreamConstraints)=>{
  cameraCalls++;
+ if(query.get('camera')==='pending')await new Promise(()=>{});
  if(query.get('camera')==='denied')throw new DOMException('denied','NotAllowedError');
  if(!constraints.video||constraints.audio)throw Error('Unexpected capture constraints');
  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=240;

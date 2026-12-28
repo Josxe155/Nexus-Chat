@@ -18,7 +18,8 @@ export default function PhoneContactScanner({paused, onCode, onClose}: {paused: 
   callback.current = onCode;
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const [ready, setReady] = useState(false);
+  const [cameraStatus, setCameraStatus] = useState<'pending'|'ready'|'failed'>('pending');
+  const ready = cameraStatus === 'ready';
   const [torch, setTorch] = useState(false);
   const [hasTorch, setHasTorch] = useState(false);
   const [visible, setVisible] = useState(()=>document.visibilityState==='visible');
@@ -30,11 +31,11 @@ export default function PhoneContactScanner({paused, onCode, onClose}: {paused: 
   },[]);
 
   useEffect(() => {
-    if (paused||!visible) {setReady(false);return;}
+    if (paused||!visible) return;
     const player = video.current;
     if (!player) return;
     let alive = true, stream: MediaStream | undefined, timer: ReturnType<typeof setInterval> | undefined;
-    setReady(false);
+    setCameraStatus('pending');
     setHasTorch(false);
     setTorch(false);
     setError('');
@@ -52,7 +53,7 @@ export default function PhoneContactScanner({paused, onCode, onClose}: {paused: 
       player!.srcObject = stream;
       await player!.play();
       if (!alive) return;
-      setReady(true);
+      setCameraStatus('ready');
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d', {willReadFrequently: true});
       if (!ctx) throw Error('No se pudo iniciar el escáner.');
@@ -80,7 +81,7 @@ export default function PhoneContactScanner({paused, onCode, onClose}: {paused: 
     }
     void start().catch(() => {
       stream?.getTracks().forEach(track => track.stop());
-      if (alive) {setReady(false);setError('No se pudo abrir la cámara. Revisa el permiso o elige una imagen.');}
+      if (alive) setCameraStatus('failed');
     });
     return () => {
       alive = false;
@@ -151,8 +152,12 @@ export default function PhoneContactScanner({paused, onCode, onClose}: {paused: 
             } catch {setError('No se pudo usar la linterna.');}
           }}>{torch?<Flashlight size={25}/>:<FlashlightOff size={25}/>}</button>
         </div>
-        {error?<p className="nexus-qr-scanner-description" role="alert">{error}</p>:<p className="nexus-qr-scanner-description">Escanea un código QR de Nexus Chat</p>}
-        {!ready&&error&&<button type="button" className="nexus-qr-retry" disabled={paused} onClick={()=>setRetry(value=>value+1)}>Reintentar cámara</button>}
+        {cameraStatus!=='ready'&&<p className="nexus-qr-scanner-description" role={cameraStatus==='failed'?'alert':'status'}>
+          {cameraStatus==='failed'?'No se pudo abrir la cámara. Revisa el permiso o elige una imagen.':'Esperando acceso a la cámara. También puedes elegir una imagen.'}
+        </p>}
+        {error&&<p className="nexus-qr-scanner-description" role="alert">{error}</p>}
+        {ready&&!error&&<p className="nexus-qr-scanner-description">Escanea un código QR de Nexus Chat</p>}
+        {cameraStatus==='failed'&&<button type="button" className="nexus-qr-retry" disabled={paused} onClick={()=>setRetry(value=>value+1)}>Reintentar cámara</button>}
       </div>
     </div>
   </section>,document.body);
