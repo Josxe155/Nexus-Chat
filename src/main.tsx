@@ -97,3 +97,5 @@ import './status-classic-polish.css';
 import './desktop-settings-polish.css';
 
 import './profile-classic-polish.css';
+
+import './status-experience-redesign.css';

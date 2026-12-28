@@ -84,3 +84,12 @@ test('fondos de estado: texto negro o blanco alcanza 4.5:1 en todos los fondos y
  for(const color of [...STATUS_BACKGROUNDS,...Array.from({length:256},(_,i)=>'#'+i.toString(16).padStart(2,'0').repeat(3))])assert.ok(ratio(color)>=4.5,color);
  assert.equal(statusTextColor('#ffffff'),'#000000');assert.equal(statusTextColor('#000000'),'#ffffff');assert.equal(statusTextColor('invalid'),'#ffffff');
 });
+import {isStatusDraftReady} from '../src/features/statusDraft';
+test('estado sólo se publica con contenido válido para el modo elegido',()=>{
+ assert.equal(isStatusDraftReady('media','comentario'),false);
+ assert.equal(isStatusDraftReady('media','',{size:10}),true);
+ assert.equal(isStatusDraftReady('media','texto',{size:0}),false);
+ assert.equal(isStatusDraftReady('text',' '),false);
+ assert.equal(isStatusDraftReady('design','Hola'),true);
+ assert.equal(isStatusDraftReady('picker','Hola',{size:10}),false);
+});
