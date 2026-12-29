@@ -31,7 +31,7 @@ try{
    const avatar=page.locator('.status-reference-cards>.status-self-item:not(.has-status) .status-ring');if(await avatar.isVisible()){const m=await avatar.evaluate(el=>{const a=el.getBoundingClientRect(),c=el.closest('.status-self-item').getBoundingClientRect();return {dx:(a.left+a.width/2)-(c.left+c.width/2),dy:(a.top+a.height/2)-(c.top+c.height/2)}});assert.ok(Math.abs(m.dx)<2&&Math.abs(m.dy)<2,JSON.stringify(m));report.push([spec.name,'center avatar',m]);}
    await page.getByRole('button',{name:'Comunidades',exact:true}).first().click();await page.getByText('Comunidades',{exact:true}).first().waitFor({timeout:20000});report.push([spec.name,'communities','ok']);
    await page.getByRole('button',{name:'Llamadas',exact:true}).first().click();await page.getByRole('heading',{name:'Llamadas',exact:true}).first().waitFor({timeout:20000});report.push([spec.name,'calls','ok']);
-   await page.getByRole('button',{name:'Chats',exact:true}).first().click();await page.locator('.mobile-chat-list').waitFor({timeout:20000});assert.equal(await page.getByText('Nexus Chat Oficial',{exact:true}).count(),0);report.push([spec.name,'chat list','ok']);
+   await page.getByRole('button',{name:'Chats',exact:true}).first().click();await page.locator('.mobile-chat-list').waitFor({state:'attached',timeout:20000});await page.getByRole('heading',{name:'Tus conversaciones',exact:true}).waitFor({timeout:20000});assert.equal(await page.getByText('Nexus Chat Oficial',{exact:true}).count(),0);report.push([spec.name,'chat list','ok']);console.log('NEXUS QA PHASE',JSON.stringify(report));
   }finally{await browser.close();}
  }
  console.log('NEXUS RESPONSIVE EMULATOR RESULTS',JSON.stringify(report));
