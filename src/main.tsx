@@ -1,3 +1,4 @@
+import {showPublicConsoleWarning} from './features/publicDiagnostics';
 import Availability from './features/Availability';
 
 
@@ -11,6 +12,7 @@ import './upgrade.css';
 import './settings.css';
 import './messenger.css';
 
+showPublicConsoleWarning();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary><Availability><App /></Availability></ErrorBoundary>

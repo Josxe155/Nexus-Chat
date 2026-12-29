@@ -14,7 +14,7 @@ html:root[data-nexus-surface=workspace] .nexus-inbox-empty>button:focus-visible{
 @keyframes nexus-section-spinner{to{transform:rotate(360deg)}}
 @keyframes nexus-section-spinner-show{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.nexus-section-loading>span{animation:nexus-section-spinner-show .12s .22s forwards}}
-html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .status-reference-cards>.status-self-item:not(.has-status) .status-self-open{display:grid!important;place-items:center!important;padding:0 8px 20px!important;position:relative}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .status-reference-cards>.status-self-item:not(.has-status) .status-self-open{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-content:stretch!important;align-content:stretch!important;place-items:center!important;width:100%!important;height:100%!important;padding:0!important;position:relative}
 html:root[data-nexus-surface=workspace] .status-reference-cards>.status-self-item:not(.has-status) .status-self-open>strong{position:absolute;inset:auto 5px 10px;max-width:none;text-align:center;line-height:1.25;margin:0}
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .status-reference-cards>.status-self-item:not(.has-status) .status-self-add{top:calc(50% + 3px)!important;left:calc(50% + 7px)!important;right:auto!important;bottom:auto!important;display:grid;place-items:center;border-radius:50%}
 html:root[data-nexus-surface=workspace] :is(.mobile-chat-row,.status-person-row,.status-reference-cards,.inbox-status-strip,.chat-profile-hit,.mobile-filters button){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -29,3 +29,12 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] :is
 html:root[data-nexus-surface=workspace] :is(.phone-info-field button,.phone-info-save) svg{background:transparent!important;border-radius:50%}
 html:root[data-nexus-surface=workspace] .phone-info-preview{background:var(--nx-panel);color:var(--nx-text)}
 html:root[data-nexus-surface=workspace] .phone-info-preview-card{background-color:var(--nx-field);color:var(--nx-text)}
+/* Nexus AI uses the chosen interface color instead of a fixed violet UI. */
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-ai-entry::before{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--nx-accent) 25%,transparent),transparent 75%)}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-ai-entry .nexus-ai-mark,
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .desktop-welcome-actions .nexus-ai-entry svg{color:var(--nx-accent)!important}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-ai-mark>svg{filter:drop-shadow(0 1px 4px color-mix(in srgb,var(--nx-accent) 30%,transparent))}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-assistant.nx-ai-studio{background:radial-gradient(ellipse at 16% 0,color-mix(in srgb,var(--nx-accent) 10%,transparent),transparent 55%),radial-gradient(ellipse at 90% 18%,color-mix(in srgb,var(--nx-accent) 7%,transparent),transparent 58%),var(--nx-base)!important}
+html:root[data-nexus-surface=workspace] :is(.nx-ai-orbit-mini,.nx-ai-symbol.nx-ai-orbit){background:linear-gradient(145deg,var(--nx-selected),var(--nx-field),var(--nx-panel))!important;color:var(--nx-accent)!important;border-color:var(--nx-border)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--nx-accent) 13%,transparent)!important}
+html:root[data-nexus-surface=workspace] :is(.nx-ai-orbit-mini,.nx-ai-symbol.nx-ai-orbit)::after{border-top-color:var(--nx-accent)!important;border-bottom-color:color-mix(in srgb,var(--nx-accent) 45%,var(--nx-panel))!important}
+html:root[data-nexus-surface=workspace] .nx-ai-quote{border-left-color:var(--nx-accent)!important}

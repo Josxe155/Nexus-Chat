@@ -1,3 +1,4 @@
+import {publicDiagnostic} from './features/publicDiagnostics';
 import {purgeExpiredMessages} from './features/messageRetention';
 import BlockedAccount from './features/BlockedAccount';
 import {awaitGuestCreation} from './features/guestAccount';
@@ -130,7 +131,7 @@ export default function App() {
   useEffect(() => {
     if (isSecureContext && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch((err) => {
-        console.warn('Service worker registration failed:', err);
+        publicDiagnostic('Registrar servicio local',err,'warn');
       });
     }
   }, []);
@@ -181,7 +182,7 @@ export default function App() {
       }
       } catch (error:any) {
         if(!live||revision!==authRevision)return;
-        console.error(error);
+        publicDiagnostic('Sincronizar sesión',error);
         setSessionError(error?.code?dataErrorMessage(error,'No se pudo cargar tu perfil. Inténtalo de nuevo.'):error.message||'No se pudo cargar tu perfil.');
       } finally { if(live&&revision===authRevision)setLoading(false); }
     });
@@ -284,7 +285,7 @@ export default function App() {
       handleSelectChat(newChatId);
 
     } catch (err) {
-      console.error("Could not create chat room document", err);throw err;
+      publicDiagnostic('Crear conversación',err);throw err;
     }
   };
 
@@ -322,7 +323,7 @@ export default function App() {
         if(currentReactions[currentUser.uid])queueNotificationEvent({kind:'reaction',chatId:activeChatId,messageId,senderName:currentUser.nombre});
       }
     } catch (err) {
-      console.error("React message error", err);
+      publicDiagnostic('Enviar mensaje',err);
     }
   };
 
@@ -350,7 +351,7 @@ export default function App() {
         await batch.commit();
       }
     } catch (err) {
-      console.error(err);
+      publicDiagnostic('Actualizar conversación',err);
     }
   };
 
@@ -367,7 +368,7 @@ export default function App() {
         });
       }
     } catch (err) {
-      console.error(err);
+      publicDiagnostic('Actualizar conversación',err);
     }
   };
 
@@ -386,7 +387,7 @@ export default function App() {
     try {
       if(activeChatId)await updateDoc(doc(db,'chats',activeChatId),{['typing.'+currentUser.uid]:isTyping?Date.now()+5000:0});
     } catch (err) {
-      console.warn("Could not sync typing state", err);
+      publicDiagnostic('Sincronizar estado de escritura',err,'warn');
     }
   };
 
