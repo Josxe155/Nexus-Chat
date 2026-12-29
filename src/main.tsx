@@ -106,3 +106,5 @@ import './nexus-menu-system.css';
 import './nexus-brand-palette.css';
 import './nexus-motion.css';
 import './nexus-auth-galaxy.css';
+
+import './nexus-final-visual.css';

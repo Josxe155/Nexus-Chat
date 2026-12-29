@@ -1,3 +1,4 @@
+import {useInterfacePalette} from '../features/InterfacePalette';
 import BlockedAccount from '../features/BlockedAccount';
 import {createGuestAccount,takeGuestCreationError} from '../features/guestAccount';
 import {isGuestIdentity,needsEmailVerification} from '../features/guestIdentity';
@@ -24,6 +25,7 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: AuthScreenProps) {
+  const palette=useInterfacePalette();
   const [loading, setLoading] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [showGuestForm, setShowGuestForm] = useState(false);
@@ -114,7 +116,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
   }catch(e:any){if(e?.code==='auth/user-disabled')setBlocked(true);const message=e?.code?authErrorMessage(e):e.message||'No se pudo continuar.';setError(message);if(signUp&&auth.currentUser&&needsEmailVerification(auth.currentUser))reportRegistrationStatus(message);}finally{setLoading(false);}};
   if(blocked)return <BlockedAccount theme={theme} onLogout={async()=>{await signOut(auth);setBlocked(false);setError('');setPassword('');}}/>;
   return (
-    <div className="auth-shell" data-theme={theme}><PermissionReview/>
+    <div className="auth-shell" data-theme={theme} data-palette={palette}><PermissionReview/>
       <header className="auth-header">
         <a className="nexus-brand" href="/" aria-label="Nexus Chat, inicio"><img className="brand-mark" src="/icons/nexus-48.png?v=4" width="43" height="43" alt=""/><span>Nexus Chat<span className="brand-dot">.</span></span></a>
         <div className="header-actions"><span className="header-note">Un espacio para estar cerca</span><button className="theme-button" onClick={onToggleTheme} id="toggle_theme_btn" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title="Cambiar tema">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button></div>

@@ -99,7 +99,7 @@ import {readMobileAccent} from '../src/features/mobileSettingsModel';
 test('Nexus es la paleta inicial y conserva cualquier paleta elegida explícitamente',()=>{
  data.clear();assert.equal(readPalette(),'nexus');
  for(const palette of ['graphite','green','blue','purple','nexus'] as const){data.set('nexus-interface-palette',palette);assert.equal(readPalette(),palette);assert.match(defaultBubble(palette,'light'),/^#[0-9a-f]{6}$/i);assert.match(defaultBubble(palette,'dark'),/^#[0-9a-f]{6}$/i);}
- assert.equal(defaultBubble('nexus','light'),'#dbe6ff');assert.equal(defaultBubble('nexus','dark'),'#293858');
+ assert.equal(defaultBubble('nexus','light'),'#d8ebfa');assert.equal(defaultBubble('nexus','dark'),'#153b58');
  data.set('nexus-interface-palette','invalid');assert.equal(readPalette(),'nexus');data.clear();
 });
 test('el color móvil sigue la paleta si no hay preferencia específica',()=>{

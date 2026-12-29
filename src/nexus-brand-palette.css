@@ -1,14 +1,14 @@
-/* Nexus identity: the original icon's cyan, blue and purple, expressed in
+/* Nexus identity: the original icon's cyan and deep blue, expressed in
    calm readable neutral surfaces. No gradients behind reading content. */
 html:root[data-nexus-surface=workspace][data-nexus-mode=dark][data-nexus-palette=nexus] {
- --nx-base:#101522;--nx-panel:#171e30;--nx-field:#202941;--nx-selected:#303a5b;
- --nx-border:#35405a;--nx-text:#f3f5ff;--nx-muted:#a7b1cf;--nx-accent:#a3acff;
- --nx-accent-ink:#111831;--nx-scroll:#616e9b;--nx-own:#293858;--nx-incoming:#202941;
+ --nx-base:#0b1724;--nx-panel:#132337;--nx-field:#1a2e43;--nx-selected:#243f54;
+ --nx-border:#2b4359;--nx-text:#edf6ff;--nx-muted:#a8bdcf;--nx-accent:#60b9ee;
+ --nx-accent-ink:#071e31;--nx-scroll:#507e9d;--nx-own:#153b58;--nx-incoming:#1a2e43;
 }
 html:root[data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette=nexus] {
- --nx-base:#f8f9fe;--nx-panel:#ffffff;--nx-field:#edf0fa;--nx-selected:#dfe5fb;
- --nx-border:#cdd5ed;--nx-text:#1b2541;--nx-muted:#536180;--nx-accent:#4454bd;
- --nx-accent-ink:#fff;--nx-scroll:#8c9bc2;--nx-own:#dbe6ff;--nx-incoming:#fff;
+ --nx-base:#f1f6fa;--nx-panel:#ffffff;--nx-field:#e6eff5;--nx-selected:#d3e4ef;
+ --nx-border:#c3d8e5;--nx-text:#173047;--nx-muted:#486373;--nx-accent:#126098;
+ --nx-accent-ink:#fff;--nx-scroll:#7da1b7;--nx-own:#d8ebfa;--nx-incoming:#fff;
 }
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {--nx-mobile-accent:var(--nx-accent)}
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexus] .nexus-workspace {
@@ -33,7 +33,7 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexu
  background:var(--nx-selected)!important;color:var(--nx-text)!important;
 }
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexus] .call-output-menu.nexus-media-menu {
- --nexus-menu-surface:#222b42;--nexus-menu-highlight:#354158;
+ --nexus-menu-surface:var(--nx-field);--nexus-menu-highlight:var(--nx-selected);
 }
 .phone-palette-reset {
  width:100%;min-height:44px;padding:8px 14px;margin:0 0 8px;border-radius:12px;
