@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {personalContacts,communityMemberCandidates,frequentContacts,validateGroupDraft,contactActionError} from '../src/features/contactMenuModel.ts';
+import {personalContacts,communityMemberCandidates,callContactCandidates,frequentContacts,validateGroupDraft,contactActionError} from '../src/features/contactMenuModel.ts';
 import {calendarEvent} from '../src/features/calendarEvent.ts';
 const user:any={uid:'owner',nombre:'Dueño',privacy:{contactIds:['a','b']}},people:any[]=[{uid:'owner',nombre:'Dueño',username:'owner'},{uid:'a',nombre:'José real',username:'jose'},{uid:'b',nombre:'Ana',username:'ana'},{uid:'stranger',nombre:'Desconocido',username:'unknown'}],names={a:{first:'José',last:'Tío'}};
 test('la agenda solo muestra contactos personales, usa alias y ordena sin incluir al propietario',()=>{assert.deepEqual(personalContacts(user,people,names).map(p=>p.nombre),['Ana','José Tío']);assert.equal(personalContacts(user,people,names,'jose tio')[0].uid,'a');assert.equal(personalContacts(user,people,names,'Desconocido').length,0)});
@@ -15,3 +15,5 @@ test('las líneas de calendario respetan 75 bytes UTF-8 y se pueden recomponer s
 test('los errores de red y permisos muestran un aviso propio sin detalles internos',()=>{assert.equal(contactActionError(Object.assign(Error('provider-detail'),{code:'permission-denied'}),'Aviso propio'),'Aviso propio');assert.equal(contactActionError(new TypeError('internal-error'),'Aviso propio'),'Aviso propio');assert.equal(contactActionError(Error('Revisa el nombre.'),'Aviso propio'),'Revisa el nombre.');});
 
 test('la comunidad solo propone contactos guardados que no estén bloqueados ni suspendidos',()=>{const owner={...user,privacy:{contactIds:['a','b','removed'],blockedIds:['b']}};const all=[...people,{uid:'removed',nombre:'Suspendido',username:'removed',moderationRemoved:true}];assert.deepEqual(communityMemberCandidates(owner,all,names).map(p=>p.uid),['a']);assert.deepEqual(communityMemberCandidates({...user,privacy:{contactIds:[]}},people,{}),[]);});
+
+test('selector de llamadas no muestra desconocidos, conserva chats directos existentes y excluye bloqueados',()=>{const known={...user,privacy:{contactIds:[],blockedIds:['b']}};const chats:any[]=[{kind:'direct',participants:['owner','a']},{kind:'group',participants:['owner','stranger']},{kind:'direct',participants:['owner','b']}];assert.deepEqual(callContactCandidates(known,people,{},chats).map(p=>p.uid),['a']);assert.deepEqual(callContactCandidates(known,people,{},[]),[]);});
