@@ -1,4 +1,4 @@
-import CallAudioOutput from './CallAudioOutput';
+import CallAudioOutput from './CallAudioOutputPicker';
 import CallDevices from './CallDevices';
 import type {CallQuality} from './CallQuality';
 import {useMobileBack} from './useMobileBack';

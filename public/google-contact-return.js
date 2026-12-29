@@ -1,7 +1,7 @@
 (()=>{
  'use strict';
  const status=document.getElementById('contact-result');
- document.getElementById('contact-close').onclick=()=>window.close();
+ document.getElementById('contact-close').onclick=()=>{window.close();if(!window.closed)location.replace('/');};
  const fragment=location.hash.slice(1);
  history.replaceState(null,'',location.pathname);
  try{

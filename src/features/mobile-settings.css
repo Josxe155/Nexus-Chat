@@ -151,7 +151,7 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .mo
 .mobile-settings .phone-setting-toggle input[role=switch]::before,.mobile-settings .setting-toggle input[role=switch]::before{content:'';position:absolute;inset:3px auto auto 3px;width:18px;height:18px;border-radius:50%;background:#96a2a8;transform:none}
 .mobile-settings .phone-setting-toggle input[role=switch]:checked,.mobile-settings .setting-toggle input[role=switch]:checked{background:var(--ps-accent);border-color:var(--ps-accent)}
 .mobile-settings .phone-setting-toggle input[role=switch]:checked::before,.mobile-settings .setting-toggle input[role=switch]:checked::before{inset-inline-start:auto;inset-inline-end:3px;background:#142421}
-.mobile-settings .phone-setting-toggle input[role=switch]:checked::after,.mobile-settings .setting-toggle input[role=switch]:checked::after{content:'✓';position:absolute;right:7px;top:2px;color:var(--ps-accent);font-size:13px;font-weight:700;transform:none}
+.mobile-settings .phone-setting-toggle input[role=switch]:checked::after,.mobile-settings .setting-toggle input[role=switch]:checked::after{content:'';position:absolute;inset:7px 9px auto auto;width:6px;height:10px;border:solid var(--ps-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .mobile-settings :is(.setting-toggle,.setting-select){padding:12px 16px;color:var(--ps-text);border:0;background:transparent}
 .mobile-settings .setting-toggle strong{font-weight:500;font-size:16px}
 .mobile-settings .setting-toggle small{color:var(--ps-muted);line-height:1.45}

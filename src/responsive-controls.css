@@ -1,0 +1,80 @@
+/* Short windows and touch layouts */
+:is(.mobile-menu,.pcm-menu) {
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+:is(.mobile-menu,.pcm-menu) button:focus-visible {
+  outline:2px solid var(--nx-accent,#22c56a);
+  outline-offset:-3px;
+}
+@media (max-height:450px) {
+  .mobile-menu[role=menu],.pcm-menu[role=menu] {
+    top:8px;
+    max-height:calc(100dvh - 16px);
+    overflow-y:auto;
+    padding-block:4px;
+  }
+  :is(.mobile-menu,.pcm-menu)[role=menu]>button {
+    min-height:44px;
+    padding-block:8px;
+  }
+}
+.phone-calls-reference .call-history-empty {
+  padding:20px 24px 88px;
+  text-align:center;
+  line-height:1.5;
+}
+.phone-channels-list .phone-channel-empty {padding-inline-end:68px}
+.phone-event-library>p:is([role=status],[role=alert]) {padding:12px 20px;overflow-wrap:anywhere}
+@media (max-width:599px), (pointer:coarse) and (max-height:599px) {
+  .mobile-settings .official-chat-lists {padding-inline:16px}
+  .mobile-settings .official-chat-lists>p {line-height:1.5}
+  .mobile-settings[data-page=accessibility] button.phone-setting-row {color:var(--ps-text)}
+  .phone-calls-reference .phone-call-shortcuts {
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    padding-inline:8px;
+    gap:4px;
+  }
+  .phone-calls-reference .phone-call-shortcuts>button {
+    min-width:0;
+    max-width:none;
+    padding:0;
+  }
+  .phone-calls-reference .phone-call-shortcuts>button>span {max-width:100%}
+  .phone-calls-reference .phone-call-shortcuts>button>i {
+    width:min(14vw,54px);
+    height:min(14vw,54px);
+  }
+}
+
+.message-menu.floating-message-menu {
+  min-width:min(235px,var(--menu-width,calc(100vw - 16px)));
+  max-width:min(310px,var(--menu-width,calc(100vw - 16px)));
+  max-height:min(calc(100dvh - 20px),var(--menu-height,100dvh));
+  overscroll-behavior:contain;
+}
+html[data-nexus-web=messenger] .nexus-chat-window .attachment-complete {
+  /* Leave space for the chat header, composer and the gap between them. */
+  max-height:min(420px,70dvh,calc(100dvh - 140px));
+  overscroll-behavior:contain;
+}
+html[data-nexus-web=messenger] .attachment-complete>button {
+  text-align:center;
+  padding-inline:2px;
+}
+.attachment-complete>button:focus-visible {
+  outline:2px solid var(--nx-accent,#22c56a);
+  outline-offset:-2px;
+}
+
+/* The rows attribute remains the fallback for browsers without field-sizing. */
+@supports (field-sizing:content) {
+  .chat-composer :is(.messenger-input-pill,.desktop-reference-composer)>textarea {
+    field-sizing:content;
+  }
+  .chat-composer .messenger-input-pill>textarea {
+    max-height:calc(4lh + 8px)!important;
+  }
+}

@@ -6,10 +6,23 @@ export default function FloatingMenu({at,onClose,children,label='Acciones del me
  const ref=useRef<HTMLDivElement>(null),opener=useRef(document.activeElement as HTMLElement|null),[position,setPosition]=useState(at);
  useLayoutEffect(()=>{
   const element=ref.current;if(!element)return;
-  const fit=()=>{const rect=element.getBoundingClientRect();setPosition({x:Math.max(8,Math.min(at.x,innerWidth-rect.width-8)),y:Math.max(8,Math.min(at.y,innerHeight-rect.height-8))});};
+  const viewport=window.visualViewport;
+  const fit=()=>{
+   const left=viewport?.offsetLeft??0,top=viewport?.offsetTop??0;
+   const width=viewport?.width??innerWidth,height=viewport?.height??innerHeight;
+   element.style.setProperty('--menu-width', Math.max(0,width-16)+'px');
+   element.style.setProperty('--menu-height', Math.max(0,height-16)+'px');
+   // Layout sizes stay stable during the opening scale animation.
+   setPosition({
+    x:Math.max(left+8,Math.min(at.x,left+width-element.offsetWidth-8)),
+    y:Math.max(top+8,Math.min(at.y,top+height-element.offsetHeight-8)),
+   });
+  };
+  viewport?.addEventListener('resize',fit);
+  viewport?.addEventListener('scroll',fit);
   fit();(element.querySelector<HTMLButtonElement>('button:not(:disabled)')||element).focus();
   const observer=new ResizeObserver(fit);observer.observe(element);window.addEventListener('resize',fit);
-  return()=>{observer.disconnect();window.removeEventListener('resize',fit);};
+  return()=>{viewport?.removeEventListener('resize',fit);viewport?.removeEventListener('scroll',fit);observer.disconnect();window.removeEventListener('resize',fit);};
  },[at.x,at.y]);
  useEffect(()=>{const element=ref.current,prior=opener.current;return()=>{queueMicrotask(()=>{const focused=document.activeElement;if(prior?.isConnected&&(!focused||focused===document.body||focused===document.documentElement||element?.contains(focused)))prior.focus({preventScroll:true});});};},[]);
  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onClose();}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[onClose]);

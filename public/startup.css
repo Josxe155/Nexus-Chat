@@ -14,3 +14,6 @@
 .nexus-startup-recovery button:focus-visible{outline:2px solid #c0cdff;outline-offset:4px}
 @keyframes nexus-startup-slide{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.nexus-startup-track span{animation:none;width:100%;opacity:.75}.nexus-startup-track[data-determinate=true] span{transition:none}}
+#contact-result{line-height:1.5;color:#c3cfe4;overflow-wrap:anywhere}
+#contact-close{min-height:44px;padding:10px 20px;border:0;border-radius:22px;background:#8cdbc0;color:#102822;font:600 15px/1.4 system-ui;cursor:pointer}
+#contact-close:focus-visible{outline:2px solid white;outline-offset:4px}

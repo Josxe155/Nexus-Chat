@@ -87,3 +87,4 @@ import './features/chat-contact-references.css';
 import './mobile-wordmark.css';
 
 import './features/permission-recovery.css';
+import './responsive-controls.css';
