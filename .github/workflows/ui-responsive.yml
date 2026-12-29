@@ -1,0 +1,27 @@
+name: Nexus UI responsive emulator smoke
+on:
+  push:
+    branches: ['qa/nexus-responsive-26.144']
+permissions:
+  contents: read
+jobs:
+  responsive-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - name: Install isolated Chromium QA tools
+        run: npm install --prefix "$RUNNER_TEMP/nexus-qa" --no-save --no-audit --no-fund playwright-core@1.66.1 @sparticuz/chromium@158.0.1
+      - name: Browser smoke with only local emulators
+        env:
+          NEXUS_QA_MODULES: ${{ runner.temp }}/nexus-qa
+        run: npx --yes firebase-tools@15.35.0 emulators:exec --project demo-nexus --config firebase.emulators.json --only auth,firestore,database "node scripts/ui-responsive-emulator.mjs"
