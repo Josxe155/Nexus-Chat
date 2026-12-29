@@ -11,7 +11,7 @@ export const mobileIcons=[['Nexus',''],['Verde','#21c063'],['Azul','#58a8ff'],['
 const accentKey='nexus-mobile-accent',iconKey='nexus-mobile-icon';
 export const mobileSettingsQuery='(max-width: 599px), (pointer: coarse) and (max-height: 599px)';
 export const mobileSettingsActive=()=>matchMedia(mobileSettingsQuery).matches;
-export const readMobileAccent=()=>mobileColors.find(([,color])=>color===readBrowserValue(accentKey))?.[1]||mobileColors[0][1];
+export const readMobileAccent=()=>mobileColors.find(([,color])=>color===readBrowserValue(accentKey))?.[1]||'';
 export const readMobileIcon=()=>mobileIcons.find(([,color])=>color===readBrowserValue(iconKey))?.[1]||'';
 export function mobileIconURL(color:string){
  if(!mobileIcons.some(([,value])=>value===color)||!color)return '/nexus-icon.svg?v=26.93.0';
@@ -20,7 +20,7 @@ export function mobileIconURL(color:string){
 export function applyMobileBranding(){
  const root=document.documentElement;
  const active=mobileSettingsActive();
- if(active)root.style.setProperty('--nx-mobile-accent',readMobileAccent());else root.style.removeProperty('--nx-mobile-accent');
+ const accent=readMobileAccent();if(active&&accent)root.style.setProperty('--nx-mobile-accent',accent);else root.style.removeProperty('--nx-mobile-accent');
  document.querySelector<HTMLLinkElement>('link[rel=icon][type="image/svg+xml"]')?.setAttribute('href',mobileIconURL(active?readMobileIcon():''));
 }
 export function saveMobileBranding(key:'accent'|'icon',color:string){

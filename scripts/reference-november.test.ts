@@ -93,3 +93,21 @@ test('estado sólo se publica con contenido válido para el modo elegido',()=>{
  assert.equal(isStatusDraftReady('design','Hola'),true);
  assert.equal(isStatusDraftReady('picker','Hola',{size:10}),false);
 });
+
+import {readPalette,defaultBubble} from '../src/features/InterfacePalette';
+import {readMobileAccent} from '../src/features/mobileSettingsModel';
+test('Nexus es la paleta inicial y conserva cualquier paleta elegida explícitamente',()=>{
+ data.clear();assert.equal(readPalette(),'nexus');
+ for(const palette of ['graphite','green','blue','purple','nexus'] as const){data.set('nexus-interface-palette',palette);assert.equal(readPalette(),palette);assert.match(defaultBubble(palette,'light'),/^#[0-9a-f]{6}$/i);assert.match(defaultBubble(palette,'dark'),/^#[0-9a-f]{6}$/i);}
+ assert.equal(defaultBubble('nexus','light'),'#dbe6ff');assert.equal(defaultBubble('nexus','dark'),'#293858');
+ data.set('nexus-interface-palette','invalid');assert.equal(readPalette(),'nexus');data.clear();
+});
+test('el color móvil sigue la paleta si no hay preferencia específica',()=>{
+ data.clear();assert.equal(readMobileAccent(),'');data.set('nexus-mobile-accent','#398aec');assert.equal(readMobileAccent(),'#398aec');data.set('nexus-mobile-accent','');assert.equal(readMobileAccent(),'');data.clear();
+});
+test('la paleta Nexus mantiene contraste legible en texto, menús y botones principales',()=>{
+ const css=readFileSync('src/nexus-brand-palette.css','utf8');
+ const luminance=(hex:string)=>{const values=hex.match(/[0-9a-f]{2}/gi)!.map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*values[0]+.7152*values[1]+.0722*values[2];};
+ const ratio=(a:string,b:string)=>{const l=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (l[0]+.05)/(l[1]+.05);};
+ for(const mode of ['light','dark']){const block=css.match(new RegExp('data-nexus-mode='+mode+'\\]\\[data-nexus-palette=nexus\\]\\s*\\{([^}]+)'))![1];const tokens=Object.fromEntries([...block.matchAll(/--nx-([\w-]+):\s*(#[0-9a-f]{3,6})/gi)].map(m=>[m[1],m[2].length===4?('#'+m[2].slice(1).split('').map(c=>c+c).join('')):m[2]]));for(const surface of ['base','panel','field','selected','own','incoming'])assert.ok(ratio(tokens.text,tokens[surface])>=4.5,mode+' '+surface);assert.ok(ratio(tokens.accent,tokens['accent-ink'])>=4.5,mode+' button');assert.ok(ratio(tokens.muted,tokens.base)>=4.5,mode+' muted');}
+});

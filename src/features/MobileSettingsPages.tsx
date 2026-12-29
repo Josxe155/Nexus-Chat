@@ -1,3 +1,4 @@
+import InterfacePalette from './InterfacePalette';
 import {ApplicationLockSettings} from './ApplicationLock';
 import {useEffect,useState,type CSSProperties,type ReactNode} from 'react';
 import {Archive,ArrowRight,Bell,CalendarClock,Check,CheckCheck,Clock,Download,Eye,Folder,HardDrive,Image,Info,Lock,Mic,Smile,Sticker,SquarePlay,Timer,CircleGauge,SlidersHorizontal,RefreshCw,MapPin,MessageCircle,Palette,Phone,Shield,Smartphone,Trash2,User,Users,Wifi} from 'lucide-react';
@@ -75,14 +76,14 @@ export default function MobileSettingsPages(p:Props){
     </div>
     {group('Personalización',<>
       <Row label="Icono de la aplicación" icon={Smartphone} end={<img className="phone-setting-icon-preview" src={mobileIconURL(icon)} alt=""/>} onClick={()=>go('appIcon')}/>
-      <Row label="Estilo de la aplicación" icon={Palette} end={<i className="phone-setting-color-preview" style={{background:accent}}/>} onClick={()=>go('appStyle')}/>
+      <Row label="Estilo de la aplicación" icon={Palette} end={<i className="phone-setting-color-preview" style={{background:accent||'var(--nx-accent)'}}/>} onClick={()=>go('appStyle')}/>
     </>)}
   </>;break;
  case 'appIcon':content=<><p className="phone-setting-note">Cambia el icono de Nexus en la pestaña del navegador.</p>{colorGrid('icon')}</>;break;
  case 'appStyle':content=
   <>
     <Row label="Modo oscuro" detail={modeNames[p.mode]} icon={SlidersHorizontal} onClick={()=>radio('Elige un estilo',options(Object.entries(modeNames)),p.mode,value=>{setThemeMode(value as ThemeMode);p.updateMode(value as ThemeMode);})}/>
-    {group('Color',colorGrid('accent'))}
+    <InterfacePalette/>{group('Color de los detalles',<><button type="button" className="phone-palette-reset" aria-pressed={!accent} onClick={()=>{saveMobileBranding('accent','');setAccent('');}}>Usar el color de la paleta</button>{colorGrid('accent')}</>)}
   </>;break;
  case 'accessibility':content=<><Switch label="Aumenta el contraste" detail="Resalta los elementos para que sean más fáciles de distinguir." value={experience.contrast} onChange={contrast=>saveExperience({contrast})}/><Row label="Animación" detail="Elige qué elementos pueden animarse automáticamente." onClick={()=>go('animation')}/></>;break;
  case 'animation':content=
