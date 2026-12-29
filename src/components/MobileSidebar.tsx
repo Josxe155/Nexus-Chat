@@ -26,7 +26,6 @@ import {useMediaURLs} from '../features/mediaTransfer';
 import ContactEditor from '../features/ContactEditor';
 import {ConversationTool} from '../features/ConversationTools';import {clearForMe} from '../features/PersonalState';import {normalizePrivacy,savePrivacy} from '../features/privacy';
 import DesktopLanding from '../features/DesktopLanding';
-import NexusAssistant from '../features/NexusAssistant';
 import StarredMessages from '../features/StarredMessages';
 import FloatingMenu from '../features/FloatingMenu';
 import {usePersonal,changeConversation,readDraft,flagId} from '../features/PersonalState';
@@ -34,7 +33,6 @@ import {MessageTick} from '../features/Receipts';
 import {acknowledgeMessages,canReadReceipt} from '../features/Receipts';
 import {BellOff,CornerDownRight,Check} from 'lucide-react';
 import {queueNotificationEvent} from '../features/push';
-import SettingsCenter from '../features/SettingsCenter';
 import {uuid} from '../features/uuid';
 import CallsPanel from '../features/CallsPanel';
 import CommunitiesPanel from '../features/CommunitiesPanel';
@@ -43,9 +41,8 @@ import AppearancePanel from '../features/Appearance';
 import SoundSettings from '../features/Sounds';
 import SupportPanel from '../features/SupportCenter';
 import {createPortal} from 'react-dom';
-import MediaLibrary from '../features/MediaLibrary';
 import DeviceSettings from '../features/DeviceSettings';
-import React,{useEffect,useState,useRef} from 'react';
+import React,{useEffect,useState,useRef,lazy,Suspense} from 'react';
 import {collection,doc,getDocs,onSnapshot,orderBy,query,where,limit,setDoc,writeBatch,serverTimestamp,deleteDoc,startAfter,runTransaction,increment,Timestamp} from 'firebase/firestore';
 import {signOut,sendPasswordResetEmail} from 'firebase/auth';
 import {db,auth} from '../firebase';
@@ -55,6 +52,10 @@ import WorkspaceHub,{Tab} from '../features/WorkspaceHub';
 import {avatar} from '../features/avatar';
 import {useRealtime} from '../features/RealtimeProvider';
 import {MessageCircle,Radio,Users,Phone,Video,MoreVertical,Search,ArrowLeft,Plus,Archive,Pin,ChevronDown,Settings,Calendar,CheckCheck,Send,Star,Monitor,User,LogOut,X,Palette,Shield,Bell,HardDrive,Accessibility,KeyRound,Images,MessageSquare,HelpCircle,Camera,UserPlus} from 'lucide-react';
+const SettingsCenter=lazy(()=>import('../features/SettingsCenter'));
+const NexusAssistant=lazy(()=>import('../features/NexusAssistant'));
+const MediaLibrary=lazy(()=>import('../features/MediaLibrary'));
+function SectionLoading(){return <div className="nexus-section-loading" role="status" aria-live="polite">Abriendo apartado…</div>;}
 type Screen='locked'|'chats'|'contacts'|'archived'|'settings'|'saved'|'calls'|'profile'|'assistant'|'library'|'official';
 export default function MobileSidebar(p:SidebarProps&{desktop?:boolean}){return <StatusProvider user={p.currentUser} users={p.users} mobile={!p.desktop}><MobileSidebarContent {...p}/></StatusProvider>;}
 function MobileSidebarContent(p:SidebarProps&{desktop?:boolean}){
@@ -131,11 +132,11 @@ function MobileSidebarContent(p:SidebarProps&{desktop?:boolean}){
  <>{(screen==='chats'||screen==='contacts')&&<label className="mobile-search"><Search size={20}/><input id="mobile-search" onFocus={()=>{if(phone&&!desktop&&screen==='chats')setInboxSearch(true);}} aria-label={screen==='contacts'?'Buscar personas':'Buscar chats'} placeholder={screen==='contacts'?'Buscar nombre, usuario o teléfono':desktop?'Buscar una conversación':'Pregúntale a Nexus AI o busca'} onKeyDown={event=>{if(event.key==='Enter'&&screen==='chats'&&search.trim()){event.preventDefault();if(secretMatch){setFolderAuthorized(true);setScreen('locked');}else openHub('search');}}} value={search} onChange={e=>setSearch(e.target.value)}/>{screen==='chats'&&search.trim()&&<button type="button" aria-label="Buscar mensajes en todas las conversaciones" onClick={()=>openHub('search')}><Search size={18}/></button>}</label>}
  {screen==='archived'&&!desktop&&<button className="phone-archive-note" onClick={()=>setArchiveSettings(true)}>{chatPreferences.keepArchived!==false?'Estos chats permanecerán archivados cuando reciban mensajes nuevos. Toca para cambiar.':'Los chats volverán a Chats cuando reciban mensajes nuevos. Toca para cambiar.'}</button>}{screen==='archived'&&desktop&&<p className="archive-description">Los chats de esta lista permanecerán archivados cuando reciban nuevos mensajes. Puedes desarchivarlos desde su menú.</p>}{(screen==='chats'||screen==='archived')&&inboxContent}
  {screen==='contacts'&&<><h2 className="mobile-section-label">Opciones</h2><div className="contact-shortcuts"><button onClick={()=>setShowContactEditor(true)}><UserPlus/>Añadir contacto</button><button onClick={()=>openHub('spaces','group')}><Users/>Nuevo grupo</button>{!desktop&&<><button onClick={()=>openHub('spaces','community')}><Users/>Nueva comunidad</button></>}</div><ContactsDirectory user={p.currentUser} users={p.users} search={search} phoneContacts={Object.values(privateDocs.find(item=>item.id==='phone-contacts')?.contacts||{})} onSelect={id=>perform(async()=>{await p.onCreateChat(id);open('chats');setNav('chats');})}/></>}
- {(screen==='settings'||screen==='profile')&&<SettingsCenter key={screen+settingsSection} user={p.currentUser} users={p.users} chats={p.chats} desktop={desktop} initialSection={screen==='profile'?'profile':settingsSection} onUserChange={p.onUserChange||(()=>{})} onLogout={p.onLogout} onContact={async id=>{await p.onCreateChat(id);open('chats');setNav('chats');}} onSelectChat={chooseChat} onExit={()=>{open('chats');setNav('chats');}}/>}
+ {(screen==='settings'||screen==='profile')&&<Suspense fallback={<SectionLoading/>}><SettingsCenter key={screen+settingsSection} user={p.currentUser} users={p.users} chats={p.chats} desktop={desktop} initialSection={screen==='profile'?'profile':settingsSection} onUserChange={p.onUserChange||(()=>{})} onLogout={p.onLogout} onContact={async id=>{await p.onCreateChat(id);open('chats');setNav('chats');}} onSelectChat={chooseChat} onExit={()=>{open('chats');setNav('chats');}}/></Suspense>}
  {screen==='saved'&&<StarredMessages user={p.currentUser} chats={p.chats} users={p.users} onSelect={chooseChat}/>}
  {screen==='calls'&&<CallsPanel user={p.currentUser} users={p.users} chats={p.chats} calls={calls}/>}
- {screen==='library'&&<MediaLibrary onClose={()=>{open('chats');setNav('chats');}} user={p.currentUser} chats={p.chats} users={p.users} onSelect={chooseChat}/>}
- {screen==='assistant'&&<NexusAssistant key={uid} uid={uid}/>}
+ {screen==='library'&&<Suspense fallback={<SectionLoading/>}><MediaLibrary onClose={()=>{open('chats');setNav('chats');}} user={p.currentUser} chats={p.chats} users={p.users} onSelect={chooseChat}/></Suspense>}
+ {screen==='assistant'&&<Suspense fallback={<SectionLoading/>}><NexusAssistant key={uid} uid={uid}/></Suspense>}
  {screen==='official'&&<OfficialChat {...official} onDelete={()=>perform(async()=>{if(!confirm('¿Eliminar este chat solo para ti?'))return;await setDoc(doc(db,'users',uid,'private','official-chat'),{deleted:true},{merge:true});open('chats');setNav('chats');})}/>}
  </>}
  </div>);

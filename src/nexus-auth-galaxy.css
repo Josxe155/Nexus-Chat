@@ -1,0 +1,72 @@
+/* Original Nexus galaxy identity; entirely CSS, no background downloads.
+   Respect the existing light/dark selection throughout authentication. */
+.auth-shell.auth-shell[data-theme="dark"] {
+ --page:#0b1020;--panel:#19223a;--panel-soft:#253252;--ink:#f3f5ff;--muted:#b4bfdc;
+ --stroke:#435071;--accent:#b6bfff;--mint:#9faeff;--control:#202b45;
+ --auth-neutral:#19223a;--auth-ink:#f3f5ff;--auth-line:#435071;--auth-surface:#253252;
+ --galaxy-left:#16456880;--galaxy-right:#6038a35b;--galaxy-corner:#244b9659;
+ --galaxy-primary:#a3acff;--galaxy-primary-ink:#141a34;--galaxy-highlight:#79d8f2;
+ --galaxy-message:#293858;--galaxy-card:#182138ed;--galaxy-shadow:#03061465;
+}
+.auth-shell.auth-shell[data-theme="light"] {
+ --page:#edf1fc;--panel:#f9faff;--panel-soft:#e7ecfa;--ink:#1b2541;--muted:#52617e;
+ --stroke:#c1cbe5;--accent:#4454bd;--mint:#b7c6ff;--control:#eef1fa;
+ --auth-neutral:#f9faff;--auth-ink:#1b2541;--auth-line:#c1cbe5;--auth-surface:#e7ecfa;
+ --galaxy-left:#9edff45a;--galaxy-right:#c4a4f36e;--galaxy-corner:#b3bdf55c;
+ --galaxy-primary:#4454bd;--galaxy-primary-ink:#fff;--galaxy-highlight:#255caa;
+ --galaxy-message:#dbe6ff;--galaxy-card:#f9faffe8;--galaxy-shadow:#33477920;
+}
+.auth-shell.auth-shell[data-theme] {
+ background-color:var(--page)!important;
+ background-image:
+   radial-gradient(ellipse at 9% 18%,var(--galaxy-left),transparent 52%),
+   radial-gradient(ellipse at 92% 13%,var(--galaxy-right),transparent 48%),
+   radial-gradient(ellipse at 83% 90%,var(--galaxy-corner),transparent 48%)!important;
+ color:var(--ink);
+}
+.auth-shell.auth-shell[data-theme] :is(.auth-card,.conversation-preview) {
+ background:var(--galaxy-card)!important;border:1px solid var(--auth-line)!important;
+ box-shadow:0 20px 55px var(--galaxy-shadow)!important;
+ border-radius:26px;
+ color:var(--ink)!important;
+}
+.auth-shell.auth-shell[data-theme] :is(.preview-top,.card-topline,.card-bottom) {
+ background:transparent!important;
+ color:var(--muted)!important;
+ border-color:var(--auth-line)!important;
+}
+.auth-shell.auth-shell[data-theme] :is(.brand-mark,.feature-icon,.card-icon,.theme-button) {
+ background:var(--panel-soft)!important;color:var(--accent)!important;
+ border-color:var(--auth-line)!important;
+}
+.auth-shell.auth-shell[data-theme] .brand-mark {transform:none;border-radius:14px;padding:3px;object-fit:contain}
+.auth-shell.auth-shell[data-theme] .nexus-brand {color:var(--ink)!important}
+.auth-shell.auth-shell[data-theme] :is(.brand-dot,.headline-star) {color:var(--galaxy-highlight)!important}
+.auth-shell.auth-shell[data-theme] .welcome-story h1>span:first-of-type {color:var(--accent)!important}
+.auth-shell.auth-shell[data-theme] .preview-bubble.sent {background:var(--galaxy-message)!important;color:var(--ink)!important}
+.auth-shell.auth-shell[data-theme] .preview-bubble.received {background:var(--panel-soft)!important;color:var(--ink)!important}
+.auth-shell.auth-shell[data-theme] .guest-button {background:var(--galaxy-primary)!important;color:var(--galaxy-primary-ink)!important;border:1px solid var(--galaxy-primary)!important}
+.auth-shell.auth-shell[data-theme] .google-button {border-color:#c7cce0!important}
+.auth-shell.auth-shell[data-theme] .guest-form input {
+ background:var(--control)!important;color:var(--ink)!important;border:1px solid var(--stroke)!important;
+}
+.auth-shell.auth-shell[data-theme] .guest-form input::placeholder {color:var(--muted)!important}
+.auth-shell.auth-shell[data-theme] :is(.card-description,.hero-description,.header-note,.guest-hint,.back-link,.auth-footer,.hero-caption) {color:var(--muted)!important}
+.auth-shell.auth-shell[data-theme] :is(.signin-button,.theme-button,.back-link):focus-visible {outline:2px solid var(--galaxy-highlight)!important}
+.auth-shell.auth-shell.verification-shell .auth-card {justify-self:center;padding:30px}
+.auth-shell.auth-shell.verification-shell .auth-card h1 {font-size:clamp(25px,5vw,34px);margin-top:18px;line-height:1.2}
+.auth-shell.auth-shell.verification-shell .auth-card p {line-height:1.6;color:var(--muted)}
+.auth-shell.auth-shell.verification-shell .auth-card .card-topline img {object-fit:contain}
+@media(max-width:740px) {
+ .auth-shell.auth-shell {padding-inline:20px}
+ .auth-shell.auth-shell .auth-main {gap:20px;padding:26px 0 30px}
+ .auth-shell.auth-shell .welcome-story h1 {font-size:clamp(40px,12vw,59px);line-height:1.02;letter-spacing:-2px;margin:14px 0}
+ .auth-shell.auth-shell .hero-description {font-size:14px}
+ .auth-shell.auth-shell .auth-card {padding:24px;border-radius:24px}
+ .auth-shell.auth-shell .auth-card h2 {font-size:clamp(27px,7vw,35px);margin:16px 0 12px}
+ .auth-shell.auth-shell .card-description {margin-bottom:18px}
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
+ .auth-shell.auth-shell[data-theme] :is(.auth-card,.conversation-preview) {background:var(--panel)!important}
+ .auth-shell.auth-shell[data-theme] {background-image:none!important}
+}

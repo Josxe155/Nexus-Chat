@@ -40,3 +40,10 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexu
  color:var(--nx-text);background:var(--nx-field);text-align:start
 }
 .phone-palette-reset[aria-pressed=true] {outline:2px solid var(--nx-accent);outline-offset:-2px}
+html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexus] .workspace-empty {
+ background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--nx-selected) 42%,transparent),transparent 65%),var(--nx-base)!important;
+ color:var(--nx-text)!important;
+}
+html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette=nexus] .workspace-empty .desktop-welcome-actions>button>span {
+ background:var(--nx-field)!important;color:var(--nx-accent)!important;
+}

@@ -404,7 +404,7 @@ export default function App() {
   if(accountRemoved)return <BlockedAccount theme={theme} onLogout={()=>signOut(auth)}/>;
   if (loading||currentUser&&!sessionError&&(!chatsLoaded||!usersLoaded||!personal.loaded)) return <StartupScreen phase={authUid?'conversations':'session'} progress={authUid?startupProgress:null}/>;
 
-  if(needsEmailVerification(auth.currentUser)||auth.currentUser?.providerData.some(p=>p.providerId==='password')&&!isGuestIdentity(auth.currentUser)&&(sessionError.includes('Completa el registro')||sessionError.includes('ocupado')))return <EmailVerificationGate initialComplete={auth.currentUser?.emailVerified||false}/>;
+  if(needsEmailVerification(auth.currentUser)||auth.currentUser?.providerData.some(p=>p.providerId==='password')&&!isGuestIdentity(auth.currentUser)&&(sessionError.includes('Completa el registro')||sessionError.includes('ocupado')))return <EmailVerificationGate theme={theme} initialComplete={auth.currentUser?.emailVerified||false}/>;
   if (sessionError) return <SessionUnavailable message={sessionError} onRetry={()=>setSessionAttempt(value=>value+1)} onLogout={async()=>{try{await disablePush().catch(()=>{});await signOut(auth);setSessionError('');}catch{setSessionError('No se pudo cerrar la sesión. Inténtalo de nuevo.');}}}/>;
 
   // Not logged in: Show pair instructions Auth Portal

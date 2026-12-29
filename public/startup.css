@@ -14,3 +14,7 @@
 .nexus-startup-recovery button:focus-visible{outline:2px solid #c0cdff;outline-offset:4px}
 @keyframes nexus-startup-slide{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){.nexus-startup-track span{animation:none;width:100%;opacity:.75}.nexus-startup-track[data-determinate=true] span{transition:none}}
+/* Nexus galaxy palette; painted only once behind the loading mark. */
+.nexus-startup{background:radial-gradient(ellipse at 25% 22%,#183e6690,transparent 52%),radial-gradient(ellipse at 85% 6%,#4d2c8c65,transparent 54%),#101522;color:#f3f5ff}
+.nexus-startup-mark{background:#202941;border-color:#435071}
+.nexus-startup-track span{background:linear-gradient(90deg,#59cfff,#8ca3ff,#c293ff)}

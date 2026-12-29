@@ -104,3 +104,5 @@ import './contacts-classic-polish.css';
 import './community-detail-polish.css';
 import './nexus-menu-system.css';
 import './nexus-brand-palette.css';
+import './nexus-motion.css';
+import './nexus-auth-galaxy.css';
