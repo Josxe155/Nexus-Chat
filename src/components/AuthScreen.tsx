@@ -133,6 +133,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
           <div className="hero-caption"><span className="caption-line" /><span>MENOS DISTANCIA. MÁS CONVERSACIÓN.</span></div>
         </section>
         <section className="auth-card" aria-labelledby={recovering?'recovery-heading':'signin-heading'}>
+          {!recovering&&!emailMode&&!showGuestForm&&<div className="phone-intro-art" aria-hidden="true"/>}
           <div className="card-topline"><span className="card-icon"><Sparkles size={22} /></span><span>ESTE ES TU ESPACIO</span></div>
           {!recovering&&<><h2 id="signin-heading">Qué bueno<br /> tenerte aquí.</h2>
           <p className="card-description">Entra a Nexus Chat y dale vida a tu próxima conversación.</p></>}

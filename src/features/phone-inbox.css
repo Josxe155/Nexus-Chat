@@ -1,0 +1,118 @@
+/* Match the phone breakpoints used by usePhoneExpressions. */
+@media (max-width:599px), (pointer:coarse) and (max-height:599px) {
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  --inbox-accent:var(--nx-mobile-accent,#21c063);
+  --inbox-highlight:color-mix(in srgb,var(--inbox-accent) 18%,var(--nx-panel));
+  --inbox-active:color-mix(in srgb,var(--inbox-accent) 65%,white);
+  --inbox-chip:var(--nx-field);
+  --inbox-paper:var(--nx-panel);
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette] {
+  --inbox-active:color-mix(in srgb,var(--inbox-accent) 57%,black);
+  --inbox-highlight:color-mix(in srgb,var(--inbox-accent) 16%,white);
+  --inbox-chip:#f1f3f4;
+  --inbox-paper:white;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette=graphite] .nexus-workspace :is(.mobile-shell,.mobile-header,.mobile-body,.mobile-bottom-nav,.nexus-chat-window>header,.messenger-input-pill) {
+  background-color:#fff!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette=graphite] .nexus-workspace .nexus-chat-window {
+  background-color:#efeae2!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette] .mobile-shell .mobile-header .nexus-mobile-wordmark {
+  color:var(--inbox-active)!important;
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace {
+  & .mobile-shell .mobile-header {
+    height:60px!important;min-height:60px!important;gap:0!important;padding:0 4px 0 16px!important;
+  }
+  & .mobile-header>button {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0!important}
+  & .mobile-header>.inbox-camera {order:17!important}
+  & .mobile-header>.inbox-search {order:18!important}
+  & .mobile-header>div {min-width:0}
+  & .mobile-header h1 .nexus-mobile-wordmark {white-space:nowrap;font-size:clamp(21px,6.45vw,26px);letter-spacing:-.8px}
+  & .mobile-header h1 .nexus-wordmark-chat {font-weight:600}
+  & .mobile-filters {
+    padding:5px 16px 9px!important;gap:7px!important;min-height:48px;scroll-padding-inline:16px;scrollbar-width:none;
+  }
+  & .mobile-filters button {
+    min-height:32px!important;height:32px!important;min-width:34px;padding:0 12px!important;
+    font-size:14px!important;font-weight:500!important;color:var(--nx-muted)!important;
+    background:var(--inbox-chip)!important;border:none!important;
+  }
+  & .mobile-filters button[aria-pressed=true] {background:var(--inbox-highlight)!important;color:var(--inbox-active)!important;font-weight:600!important}
+  & .mobile-filters button[aria-label="Crear lista de chats"] {padding:0!important;min-width:32px!important;width:32px!important}
+  & .mobile-chat-list {padding-inline:0!important;padding-bottom:72px!important}
+  & .mobile-chat-list .mobile-chat-row {min-height:76px!important;border:0!important}
+  & .mobile-chat-row .mobile-chat-open {
+    min-height:76px!important;padding:10px 16px!important;gap:13px!important;
+    grid-template-columns:48px minmax(0,1fr) auto!important;
+  }
+  & .mobile-chat-row .mobile-chat-open:has(.inbox-select-mark) {grid-template-columns:24px 48px minmax(0,1fr) auto!important}
+  & .mobile-chat-row .chat-profile-hit {left:13px!important}
+  & .mobile-chat-open>span>strong {font-size:17px!important;line-height:23px!important;font-weight:500!important}
+  & .mobile-chat-open>span>small {font-size:15px!important;line-height:21px!important;margin-top:2px!important}
+  & .mobile-chat-open>aside {align-self:center;min-height:44px;align-items:flex-end}
+  & .mobile-chat-open time {font-size:12px!important;line-height:19px}
+  & .mobile-chat-open>aside:has(b) time,& .mobile-chat-open>span>.inbox-typing {color:var(--inbox-active)!important;font-weight:600!important}
+  & .mobile-chat-open .chat-row-meta b:not(.unread-dot) {
+    min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;font-size:12px!important;border-radius:12px;
+  }
+  & .mobile-bottom-nav button>span {position:relative}
+  & .mobile-bottom-nav button[aria-current=page]>span {background:var(--inbox-highlight)!important;color:var(--inbox-active)!important}
+  & .mobile-bottom-nav .nav-count {
+    position:absolute;left:calc(50% + 5px);top:-3px;min-width:19px;padding:0 4px;
+    background:var(--inbox-accent);color:#071f12;line-height:17px;font-size:11px;font-weight:700;
+    border:1px solid var(--inbox-paper);border-radius:14px;
+  }
+  & .mobile-fab-stack .new-chat-fab {width:56px!important;height:56px!important;border-radius:16px!important}
+  & .mobile-fab-stack .new-chat-fab svg {width:25px!important;height:25px!important}
+  & .nexus-chat-window>header p {color:var(--nx-muted)!important;opacity:1!important;font-size:13px!important}
+  & .chat-history .message-bubble[data-kind=text]>.message-content:has(>.message-text-body:first-child>span:only-child>.rich-message):not(:has(.outbox-error-reason)) {
+    display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:7px;
+    & .message-text-body {min-width:0;padding-right:0!important;font-size:16px!important;line-height:1.32!important}
+    & .message-metadata {margin-inline-start:auto;flex:none;padding-top:0!important}
+  }
+  & .chat-history .chat-day-label {
+    text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;border:0;border-radius:8px;
+    padding:5px 12px;background:var(--inbox-paper);color:var(--nx-muted);
+  }
+ }
+}
+.phone-inbox-search .inbox-matches h3,
+.phone-inbox-search .inbox-message-heading {
+ margin:16px;font-size:14px;font-weight:500;color:var(--nx-muted);
+}
+.phone-inbox-search .inbox-matches button {
+ display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;text-align:left;
+ font-size:16px;color:inherit;
+}
+.phone-inbox-search .inbox-matches button:active {background:var(--nx-field)}
+.phone-inbox-search .inbox-matches img {width:44px;height:44px;border-radius:50%;object-fit:cover}
+.phone-inbox-search .inbox-matches span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media (max-width:599px), (pointer:coarse) and (max-height:599px) {
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .mobile-shell:not(.desktop-shell) {
+  & .mobile-header h1 {color:var(--nx-text)!important}
+  & .mobile-filters button[aria-label="Crear lista de chats"] {display:grid!important;place-items:center!important}
+  & .mobile-chat-open>span>small:not(.inbox-typing),
+  & .phone-channel-empty,& .call-history-empty {color:var(--nx-muted)!important}
+  & .mobile-bottom-nav button:not([aria-current]) {color:var(--nx-text)!important}
+  & .community-intro {
+    margin:0 auto!important;padding:clamp(16px,5vh,44px) 20px 32px!important;
+    min-height:0!important;max-width:460px;gap:14px!important;
+  }
+  & .community-intro>svg {
+    width:clamp(88px,19dvh,166px)!important;height:clamp(88px,19dvh,166px)!important;
+    padding:18px!important;margin:0 auto 8px!important;border-radius:25%!important;
+  }
+  & .community-intro h3 {font-size:clamp(20px,5.6vw,25px)!important;line-height:1.17!important;margin:8px auto!important}
+  & .community-intro p {font-size:14px!important;line-height:1.45!important;color:var(--nx-muted)!important;margin:8px auto!important}
+  & .community-intro .primary-action {min-height:44px;margin-top:14px!important}
+ }
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode=light][data-nexus-palette=graphite] .mobile-shell .mobile-body {
+  & :is(.phone-calls-reference,.status-reference-panel,.phone-channels-list,.communities-panel) {background:#fff!important}
+  & .phone-call-shortcuts>button>i:not(:has(img)) {background:#f1f3f4!important;color:#192831!important}
+  & .phone-call-shortcuts>button>span {color:#505e65!important}
+  & .phone-channels-list {border-top:1px solid #e9edef}
+ }
+}

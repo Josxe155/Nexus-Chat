@@ -613,7 +613,7 @@ export default function ChatWindow({
         {Object.keys(messageGroups).map(dateStr => (
           <div key={dateStr} className="space-y-3">
             <div className="flex justify-center sticky top-0 z-10 py-1.5 select-none">
-              <span className={`text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-md shadow-sm border ${theme === 'dark' ? 'bg-[#1a1e27] border-gray-800 text-gray-400' : 'bg-[#e1f3ff] border-[#bfe1f6] text-[#2a4e6c]'}`}>
+              <span className={`chat-day-label text-[11px] font-semibold uppercase tracking-wider px-3 py-1 rounded-md shadow-sm border ${theme === 'dark' ? 'bg-[#1a1e27] border-gray-800 text-gray-400' : 'bg-[#e1f3ff] border-[#bfe1f6] text-[#2a4e6c]'}`}>
                 {getFriendlyDateHeader(dateStr)}
               </span>
             </div>

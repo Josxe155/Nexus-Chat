@@ -1,0 +1,156 @@
+/* The desktop layout has separate surfaces and controls. */
+@media (max-width:599px), (pointer:coarse) and (max-height:599px) {
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  --phone-sheet:#fff;
+  --phone-edge:#101a2021;
+  --phone-danger:#bf3043;
+  --phone-touch:#102e2110;
+  &[data-nexus-mode=dark] {
+   --phone-sheet:#1c252b;
+   --phone-edge:#ffffff14;
+   --phone-danger:#ff8994;
+   --phone-touch:#ffffff12;
+  }
+  & :is(.mobile-menu,.pcm-menu,.floating-message-menu,.settings-account-menu)[role=menu] {
+   background:var(--phone-sheet)!important;
+   color:var(--nx-text)!important;
+   border:1px solid var(--phone-edge)!important;
+   border-radius:18px!important;
+   box-shadow:0 3px 8px #00000018,0 12px 32px #00000024!important;
+   padding:6px!important;
+   overscroll-behavior:contain;
+  }
+  & :is(.mobile-menu,.pcm-menu)[role=menu] {
+   width:min(286px,calc(100vw - 20px))!important;
+   right:10px!important;
+  }
+  & :is(.mobile-menu,.pcm-menu,.floating-message-menu,.settings-account-menu)[role=menu]>button {
+   display:flex!important;align-items:center;justify-content:flex-start;
+   width:100%;gap:15px!important;min-height:49px;flex-shrink:0;
+   padding:11px 13px!important;
+   color:inherit;background:transparent;border-radius:12px;
+   text-align:left;font:400 16px/1.3 system-ui,sans-serif;
+   white-space:normal;overflow-wrap:anywhere;
+  }
+  & :is(.mobile-menu,.pcm-menu,.floating-message-menu)[role=menu]>button>svg {
+   width:21px;height:21px;flex:none;color:inherit!important;stroke-width:1.8;
+  }
+  & :is(.mobile-menu,.pcm-menu,.floating-message-menu)[role=menu]>button>span {flex:1;min-width:0}
+  & :is(.mobile-menu,.pcm-menu,.floating-message-menu)[role=menu]>button:is(:active,:focus-visible) {
+   background:var(--phone-touch)!important;
+  }
+  & .floating-message-menu[role=menu]>button[data-destructive=true] {color:var(--phone-danger)!important}
+  & .mobile-bottom-nav button>span>svg {width:25px!important;height:25px!important}
+  & .mobile-bottom-nav button[aria-current=page] {font-weight:650!important}
+  & .mobile-header button:active,& .settings-heading button:active {background:var(--phone-touch)!important;border-radius:50%}
+  & .chat-composer .attachment-complete[role=menu] {
+   background:var(--phone-sheet)!important;color:var(--nx-text)!important;
+   border:1px solid var(--phone-edge)!important;border-radius:24px!important;
+   box-shadow:0 4px 20px #0002!important;
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   gap:4px!important;padding:12px 8px!important;
+   scroll-padding-block:10px;
+  }
+  & .chat-composer .attachment-complete[role=menu]>button {
+   display:flex;flex-direction:column;justify-content:flex-start!important;gap:6px;
+   min-height:82px!important;line-height:1.2;padding:6px 0!important;
+   color:inherit!important;border-radius:16px;
+  }
+  & .attachment-complete[role=menu]>button>svg {
+   box-sizing:border-box;width:46px!important;height:46px!important;
+   flex:none;padding:11px;border-radius:50%;background:var(--tool-color,#7256cf);
+   color:#fff!important;stroke-width:1.9;
+  }
+  & .attachment-complete>button:nth-child(2) {--tool-color:#2584dc}
+  & .attachment-complete>button:nth-child(3) {--tool-color:#dd416c}
+  & .attachment-complete>button:nth-child(4) {--tool-color:#e37724}
+  & .attachment-complete>button:nth-child(5) {--tool-color:#128caf}
+  & .attachment-complete>button:nth-child(6) {--tool-color:#139b63}
+  & .attachment-complete>button:nth-child(7) {--tool-color:#ad51b8}
+  & .attachment-complete>button:nth-child(8) {--tool-color:#cf4051}
+  & .attachment-complete>button:nth-child(9) {--tool-color:#15a187}
+  & .attachment-complete>button:nth-child(10) {--tool-color:#5478c6}
+  & .attachment-complete>button:active {background:var(--phone-touch)!important}
+  & .mobile-settings .phone-settings-index .phone-setting-row {
+   padding:12px 20px!important;gap:22px!important;min-height:67px;
+  }
+  & .phone-settings-index .phone-setting-row>svg {
+   width:23px;height:23px;stroke-width:1.8;color:var(--ps-muted);
+  }
+  & .mobile-settings .phone-setting-row small {font-size:14px;line-height:1.35}
+  & .mobile-settings .phone-setting-row:active {background:var(--phone-touch)!important}
+  & .mobile-settings .phone-settings-identity-profile strong {
+   font-size:22px;line-height:1.18;overflow-wrap:anywhere;
+  }
+  & .mobile-settings .phone-settings-identity-profile img {width:96px;height:96px}
+  & .phone-settings-mask .phone-settings-dialog {
+   border-radius:26px;background:var(--phone-sheet);color:var(--nx-text);
+   border:0;box-shadow:0 14px 45px #0003;
+  }
+  & .feature-dialog.capture-dialog {
+   width:min(92vw,420px);padding:24px!important;border-radius:26px!important;
+   background:var(--phone-sheet)!important;color:var(--nx-text)!important;
+  }
+  & .capture-dialog h2 {font-size:22px!important;line-height:1.2;padding-right:28px}
+  & .capture-dialog .dialog-close {
+   background:var(--phone-touch)!important;color:inherit!important;display:grid;
+   width:40px;height:40px;place-items:center;border-radius:50%;padding:0!important;
+  }
+  & .capture-dialog>button:not(.dialog-close) {
+   background:var(--inbox-accent)!important;color:#082518!important;
+   border-radius:30px!important;min-height:46px;width:100%;font-weight:600;
+  }
+  & .capture-dialog .feature-actions>button {
+   color:var(--nx-text)!important;background:var(--phone-touch)!important;border-radius:22px;
+  }
+  & .status-create-fabs button:last-child {background:var(--inbox-accent)!important;color:#092718!important}
+  & .status-reference-panel>.section-heading,& .phone-channels-list>header {background:transparent!important}
+ }
+ @media (min-width:380px) {
+  html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .chat-composer .attachment-complete[role=menu] {
+   grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+ }
+ @media (max-height:620px) {
+  html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .mobile-shell .communities-panel .community-intro {
+   padding:8px 16px 20px!important;gap:5px!important;
+   &>svg {max-height:84px!important;max-width:84px!important}
+   &>h3 {font-size:19px!important}
+   &>p {margin:4px 0!important}
+  }
+ }
+ .auth-shell[data-theme] {
+  --welcome-paper:#fff;--welcome-ink:#101d22;--welcome-muted:#52636a;
+  --welcome-line:#dce3e3;--welcome-brand:#087758;
+  &[data-theme=dark] {
+   --welcome-paper:#0b141a;--welcome-ink:#f0f5f6;--welcome-muted:#abb9bd;
+   --welcome-line:#2e3e45;--welcome-brand:#35d58b;
+  }
+  background:var(--welcome-paper)!important;color:var(--welcome-ink)!important;
+  padding:0 22px env(safe-area-inset-bottom)!important;
+  & .auth-header {padding:16px 0!important;min-height:64px}
+  & .nexus-brand {font-size:20px;color:var(--welcome-ink)!important}
+  & .brand-mark {width:34px;height:34px}
+  & .auth-main {display:block!important;padding:0!important;margin:0 auto!important;max-width:430px}
+  & :is(.welcome-story,.welcome-features,.card-topline,.card-bottom,.footer-spark) {display:none!important}
+  & .auth-card {
+   background:transparent!important;box-shadow:none!important;border:none!important;
+   padding:12px 0!important;width:100%!important;max-width:none!important;
+   text-align:center;
+  }
+  & .phone-intro-art {height:clamp(105px,21svh,190px);background:url('/nexus-welcome.svg') center/contain no-repeat;margin-bottom:20px}
+  & #signin-heading {font:600 clamp(25px,6.7vw,30px)/1.15 system-ui,sans-serif;letter-spacing:-.8px;margin:8px 0}
+  & #signin-heading br {display:none}
+  & .card-description {font-size:15px;line-height:1.45;margin:10px auto 22px;color:var(--welcome-muted)!important;max-width:315px}
+  & .signin-button {border-radius:26px!important;min-height:49px;justify-content:center!important;gap:12px;font-size:15px!important}
+  & .google-button {color:var(--welcome-ink)!important;background:var(--welcome-paper)!important;border:1px solid var(--welcome-line)!important}
+  & .guest-button {background:#22c56a!important;color:#082214!important;box-shadow:none!important}
+  & .back-link {color:var(--welcome-brand)!important;text-decoration:none;min-height:42px;font-size:14px}
+  & .guest-form {text-align:left}
+  & .guest-hint {font-size:12px;line-height:1.45;color:var(--welcome-muted)!important}
+  & .auth-footer {border-color:var(--welcome-line)!important;color:var(--welcome-muted)!important;margin:16px auto!important}
+ }
+ .permission-review-polished>div {border-radius:26px;background:#142127}
+ .permission-review-polished .permission-kind {border-radius:50%;color:#5bdf9a}
+ .permission-review-polished .permission-options {border:none;background:transparent;padding:0}
+}
