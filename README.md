@@ -256,6 +256,12 @@ npx firebase-tools deploy --only hosting,firestore:rules,firestore:indexes,datab
 
 El sitio publicado es **[nexus-chat-nc.web.app](https://nexus-chat-nc.web.app/)**. La carpeta generada es `dist/`; sus archivos y las dependencias no se versionan.
 
+### Indexación en Google
+
+La versión **26.119** incluye la portada y la guía pública en [sitemap.xml](https://nexus-chat-nc.web.app/sitemap.xml). Cada una declara su URL canónica. [robots.txt](https://nexus-chat-nc.web.app/robots.txt) indica dónde encontrar el mapa. El panel, el retorno de Google y la página de error llevan `noindex`.
+
+Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que su URL coincida con la canónica. Tras desplegar, verifica que el mapa devuelve XML antes de enviarlo a Google Search Console.
+
 ### Versión de la web
 
 **Ajustes → Acerca de la web** muestra la versión que está abierta en el navegador y permite buscar actualizaciones. Se define en [src/webVersion.json](src/webVersion.json), y la compilación la incluye en `release.json` junto con su identificador técnico.
