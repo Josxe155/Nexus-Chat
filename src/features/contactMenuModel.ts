@@ -16,3 +16,5 @@ export function contactActionError(cause:unknown,fallback:string){
  if(cause&&typeof cause==='object'&&('code'in cause||'name'in cause&&['TypeError','NotAllowedError','SecurityError','QuotaExceededError'].includes(String(cause.name))))return fallback;
  return cause instanceof Error?cause.message:fallback;
 }
+
+export function communityMemberCandidates(user:UserProfile,users:UserProfile[],names:Record<string,ContactName>){const blocked=new Set(user.privacy?.blockedIds||[]);return personalContacts(user,users,names).filter(person=>!blocked.has(person.uid));}
