@@ -19,3 +19,6 @@
  html:root[data-nexus-surface=workspace] .desktop-group-creation .group-add-contact{width:100%;min-height:44px;border-radius:14px;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:10px;background:var(--nx-field)!important;color:var(--nx-text)!important}
  html:root[data-nexus-surface=workspace] .desktop-group-creation .group-empty-note{font-size:14px;line-height:1.5;color:var(--nx-muted)!important;margin:20px 0 12px}
 }
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .reference-new-group .mobile-search{display:flex;align-items:center;min-width:0}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .reference-new-group .mobile-search>input{width:100%;min-width:0;flex:1;color:var(--nx-text)!important;opacity:1;visibility:visible;background:transparent!important}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .reference-new-group .mobile-search>input::placeholder{color:var(--nx-muted)!important;opacity:1}

@@ -54,3 +54,4 @@ html[data-motion=off] :is(.nx-ai-orbit,.nx-ai-orbit-mini)::after {animation:none
 }
 .nx-ai-suggestions button:disabled {opacity:.58;cursor:not-allowed}
 .nx-ai-suggestions button:disabled>svg {opacity:.7}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nx-ai-studio .nx-ai-composer textarea{background:transparent!important;border:0!important;box-shadow:none!important}

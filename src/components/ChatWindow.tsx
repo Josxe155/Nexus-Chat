@@ -1,3 +1,4 @@
+import {groupMemberLabel} from '../features/messengerReferenceModel';
 import {mayEditMessage,deletionLabel} from '../features/messagePolicy';
 import {isChatRestricted} from '../features/chatRestrictions';
 import {setDoc} from 'firebase/firestore';
@@ -499,7 +500,7 @@ export default function ChatWindow({
               {otherUser?.nombre || 'Contacto Nexus'}
             </h2>
             <p className={`text-[11px] truncate ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.participants.length===1?'Envía mensajes a este mismo usuario':activeChat.kind==='group' ? `${activeChat.participants.length} miembros` : otherUser?.online ? (
+              {activeChat.kind==='channel'?`${channelFollowerCount} seguidores`:activeChat.kind==='group' ? groupMemberLabel(activeChat.participants.length) : activeChat.participants.length===1?'Envía mensajes a este mismo usuario': otherUser?.online ? (
                 (activeChat.typing?.[otherUser.uid]||0)>presenceNow ? (
                   <span className="text-indigo-400 font-medium animate-pulse">escribiendo...</span>
                 ) : 'en línea'

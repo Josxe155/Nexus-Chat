@@ -1,4 +1,4 @@
-import {archiveBadgeCount,statusUpdateTime,statusListTime} from '../src/features/messengerReferenceModel.ts';
+import {archiveBadgeCount,statusUpdateTime,statusListTime,groupMemberLabel} from '../src/features/messengerReferenceModel.ts';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {webcrypto} from 'node:crypto';
@@ -111,3 +111,5 @@ test('la paleta Nexus mantiene contraste legible en texto, menús y botones prin
  const ratio=(a:string,b:string)=>{const l=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (l[0]+.05)/(l[1]+.05);};
  for(const mode of ['light','dark']){const block=css.match(new RegExp('data-nexus-mode='+mode+'\\]\\[data-nexus-palette=nexus\\]\\s*\\{([^}]+)'))![1];const tokens=Object.fromEntries([...block.matchAll(/--nx-([\w-]+):\s*(#[0-9a-f]{3,6})/gi)].map(m=>[m[1],m[2].length===4?('#'+m[2].slice(1).split('').map(c=>c+c).join('')):m[2]]));for(const surface of ['base','panel','field','selected','own','incoming'])assert.ok(ratio(tokens.text,tokens[surface])>=4.5,mode+' '+surface);assert.ok(ratio(tokens.accent,tokens['accent-ink'])>=4.5,mode+' button');assert.ok(ratio(tokens.muted,tokens.base)>=4.5,mode+' muted');}
 });
+
+test('etiquetas de integrantes del grupo usan singular únicamente para uno',()=>{assert.equal(groupMemberLabel(0),'0 miembros');assert.equal(groupMemberLabel(1),'1 miembro');assert.equal(groupMemberLabel(2),'2 miembros');});
