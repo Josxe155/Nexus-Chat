@@ -113,3 +113,7 @@ test('la paleta Nexus mantiene contraste legible en texto, menús y botones prin
 });
 
 test('etiquetas de integrantes del grupo usan singular únicamente para uno',()=>{assert.equal(groupMemberLabel(0),'0 miembros');assert.equal(groupMemberLabel(1),'1 miembro');assert.equal(groupMemberLabel(2),'2 miembros');});
+
+import {inboxMessagePreview,inboxDateLabel,inboxSearchMatch} from '../src/features/messengerReferenceModel';
+test('la lista y búsqueda no muestran mensajes borrados, vaciados o caducados',()=>{const chat:any={id:'chat',lastMessage:{id:'m',senderId:'owner',content:'privado',timestamp:1000}};assert.equal(inboxMessagePreview(chat,'owner',1000).text,'');assert.equal(inboxMessagePreview(chat,'owner',0,true).search,'');assert.equal(inboxMessagePreview({...chat,lastMessage:{...chat.lastMessage,expiresAt:2000}},'owner',0,false,2000).search,'');assert.equal(inboxMessagePreview({...chat,historyStartsAt:{owner:1001}},'owner').text,'');assert.equal(inboxMessagePreview(chat,'owner').search,'privado');assert.equal(inboxSearchMatch('José','','jose'),true);});
+test('la fecha de la lista distingue hoy, ayer y fechas antiguas',()=>{const now=new Date(2026,11,28,12).getTime(),yesterday=new Date(2026,11,27,12).getTime(),older=new Date(2026,11,20,12).getTime();assert.equal(inboxDateLabel(yesterday,now),'Ayer');assert.equal(inboxDateLabel(older,now),'20/12');assert.equal(inboxDateLabel(0,now),'');assert.match(inboxDateLabel(now,now),/12:00/);});
