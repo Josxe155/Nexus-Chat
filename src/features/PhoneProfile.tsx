@@ -20,14 +20,14 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
   const locked = available > Date.now();
   const edit = (next: EditField) => {setDraft(next==='name'?user.nombre:user.username);setField(next);};
   return <div className="phone-profile-page">
-    <div className="phone-profile-photo">
+    <div className="nexus-phone-profile-hero"><div className="phone-profile-photo">
       <button type="button" className="phone-profile-image-button" aria-label="Ver foto del perfil" onClick={()=>go('profilePhoto')}><img src={photo} alt="Foto del perfil"/></button>
       <button type="button" className="phone-profile-camera" aria-label="Cambiar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Camera size={22}/></button>
-    </div>
-    <SettingsRow label="Nombre" detail={user.nombre} icon={User} onClick={()=>edit('name')}/>
+    </div><h3>{user.nombre}</h3><p>{user.username?'@'+user.username:'Sin nombre de usuario'}</p></div>
+    <section className="nexus-profile-data-card" aria-label="Datos de tu perfil"><SettingsRow label="Nombre" detail={user.nombre} icon={User} onClick={()=>edit('name')}/>
     <SettingsRow label="Info." detail={bio||'Completar sección Info.'} icon={Info} onClick={()=>go('info')}/>
     <SettingsRow label="Nombre de usuario" detail={user.username?'@'+user.username:'Añadir nombre de usuario'} icon={AtSign} onClick={()=>edit('username')}/>
-    <SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} onClick={()=>{setNumberOpen(true);setCopied(false);setCopyError(false);}}/>
+    <SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} onClick={()=>{setNumberOpen(true);setCopied(false);setCopyError(false);}}/></section>
     {field&&<SettingsDialog title={field==='name'?'Editar nombre':'Nombre de usuario'} onClose={()=>{if(!busy)setField(undefined);}} actions={<>
       <button type="button" disabled={busy} onClick={()=>setField(undefined)}>Cancelar</button>
       <button type="button" disabled={busy||!draft.trim()||(field==='username'&&locked)} onClick={async()=>{

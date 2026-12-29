@@ -13,6 +13,7 @@ import PhoneInfoEditor from './PhoneInfoEditor';
 import MediaLibrary from './MediaLibrary';
 import PhoneContactCode from './PhoneContactCode';
 import './phone-settings-profile.css';
+import './nexus-profile-settings.css';
 import MobileSettingsPages,{mobilePageTitles,phoneSettingsPages} from './MobileSettingsPages';
 import {SettingsRow as PhoneRow,SettingsDialog} from './MobileSettingsControls';
 import {usePhoneExpressions} from './PhoneExpressionSheet';
@@ -207,5 +208,5 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
  {page==='webPolicies'&&<SupportPanel policiesOnly/>}
  {page==='voiceTranscripts'&&phone&&<TranscriptPreferences/>}
  {!phonePage&&page==='help'&&<SupportPanel/>}
- </div>{desktop&&<div className="settings-desktop-preview">{['appearance','bubble','background'].includes(page)?<DesktopStylePreview uid={user.uid}/>:<div className="settings-preview-welcome official-settings-placeholder"><Shield size={60} strokeWidth={1}/><p>Administra tu cuenta, privacidad y preferencias.</p></div>}</div>}{contactEditor&&<ContactEditor user={user} users={users} onClose={()=>setContactEditor(false)}/>} </section>;
+ </div>{desktop&&<div className="settings-desktop-preview">{['appearance','bubble','background'].includes(page)?<DesktopStylePreview uid={user.uid}/>:['','profile'].includes(page)?<div className="nexus-profile-preview"><div className="nexus-profile-preview-banner"><span>MI NEXUS</span><div className="nexus-profile-preview-orbit" aria-hidden="true"/></div><img src={photoURL} alt="Foto de tu perfil"/><h3>{page==='profile'?name.trim()||'Tu nombre':user.nombre}</h3><p className="nexus-profile-handle">{(page==='profile'?username:user.username)?'@'+(page==='profile'?username:user.username).replace(/^@/,''):'Sin nombre de usuario'}</p><section><Info size={21}/><div><strong>Información</strong><p>{(page==='profile'?bio:activeBio)?.trim()||'Sin información todavía'}</p></div></section><p className="nexus-profile-preview-note">{page==='profile'?'Vista previa privada. Los cambios se aplican al guardar.':'Tu espacio personal en Nexus Chat.'}</p>{page===''&&<button type="button" onClick={()=>go('profile')}><Pencil size={18}/>Editar perfil</button>}</div>:<div className="settings-preview-welcome official-settings-placeholder nexus-settings-welcome"><Shield size={44} strokeWidth={1.5}/><h3>{titles[page]||'Configuración'}</h3><p>Administra tus preferencias de Nexus.</p></div>}</div>}{contactEditor&&<ContactEditor user={user} users={users} onClose={()=>setContactEditor(false)}/>} </section>;
 }

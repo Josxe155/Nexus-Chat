@@ -52,3 +52,5 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .co
 @media(prefers-reduced-motion:no-preference) {
  html:not([data-motion=off]) .nexus-group-switch input::before {transition:translate 150ms ease}
 }
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-group-settings>header>h2 {grid-column:2;text-align:center!important;width:100%;justify-self:center}
