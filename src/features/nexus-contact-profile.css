@@ -1,0 +1,19 @@
+/* Nexus profile modal: compact placeholder and expandable real portrait. */
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-quick-profile{border-radius:24px;width:min(390px,100%);border:1px solid var(--nx-border);background:var(--nx-panel)!important;overflow:hidden}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-quick-profile.no-profile-photo .profile-quick-media{padding:32px 16px 18px;background:linear-gradient(145deg,#2674ac27,#587ca91b),var(--nx-panel)!important}
+.nexus-quick-profile.no-profile-photo .profile-quick-photo{width:126px;height:126px;margin:0 auto;border-radius:50%;overflow:hidden;cursor:default}
+.nexus-quick-profile.no-profile-photo .profile-quick-photo>img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.nexus-quick-profile.no-profile-photo .profile-quick-caption{position:static;padding:13px 4px 0;text-align:center;background:none;color:var(--nx-text)}
+.nexus-quick-profile.no-profile-photo header{background:none}
+.nexus-quick-profile .profile-quick-card nav,.nexus-quick-profile nav{padding:12px;gap:8px}
+.nexus-quick-profile nav button{flex:1;min-width:0;border-radius:15px;background:var(--nx-base);min-height:66px;text-align:center}
+.nexus-quick-profile nav button>svg{width:23px;height:23px;color:var(--nx-accent)}
+.nexus-quick-profile nav button>span{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .profile-photo-expanded .nexus-quick-profile{width:100%;height:100%;border-radius:0;border:0;background:transparent!important}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-contact-details:not([aria-label="Información del grupo"]) .contact-identity,
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .phone-contact-reference .pci-identity{margin:12px;border:1px solid var(--nx-border);border-radius:22px;background:linear-gradient(135deg,#2674ac1a,#5977af12),var(--nx-panel)!important;padding:20px 14px 14px;text-align:center}
+.nexus-contact-details .contact-avatar-open{border-radius:50%;overflow:hidden}
+.nexus-contact-details .contact-avatar-open img,.phone-contact-reference .pci-identity>button img{display:block;object-fit:cover;border-radius:50%;aspect-ratio:1}
+.nexus-contact-details .contact-identity h2,.phone-contact-reference .pci-identity h2{margin-top:12px;overflow-wrap:anywhere}
+.nexus-contact-details .contact-quick-actions,.phone-contact-reference .pci-quick{display:flex;align-items:center;justify-content:center;gap:10px}
+.nexus-contact-details .contact-quick-actions>button,.phone-contact-reference .pci-quick>button{border-radius:14px;min-width:60px;min-height:64px}
