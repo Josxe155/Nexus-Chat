@@ -16,7 +16,3 @@ export function contactActionError(cause:unknown,fallback:string){
  if(cause&&typeof cause==='object'&&('code'in cause||'name'in cause&&['TypeError','NotAllowedError','SecurityError','QuotaExceededError'].includes(String(cause.name))))return fallback;
  return cause instanceof Error?cause.message:fallback;
 }
-
-export function communityMemberCandidates(user:UserProfile,users:UserProfile[],names:Record<string,ContactName>){const blocked=new Set(user.privacy?.blockedIds||[]);return personalContacts(user,users,names).filter(person=>!blocked.has(person.uid));}
-
-export function callContactCandidates(user:UserProfile,users:UserProfile[],names:Record<string,ContactName>,chats:Chat[],favorites:string[]=[],query=''){const known=new Set([...user.privacy?.contactIds||[],...favorites]);for(const chat of chats){if((!chat.kind||chat.kind==='direct')&&chat.participants.includes(user.uid))for(const id of chat.participants)if(id!==user.uid)known.add(id);}return communityMemberCandidates({...user,privacy:{...user.privacy,contactIds:[...known]}},users,names).filter(person=>(person.nombre+' '+person.username).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').includes(query.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es')));}

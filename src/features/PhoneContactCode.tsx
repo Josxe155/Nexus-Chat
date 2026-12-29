@@ -173,7 +173,7 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       {!scan&&<div className="phone-settings-actions" ref={menuRef}>
         <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><Share2 size={21}/></button>
         <button type="button" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={22}/></button>
-        {menu&&<div className="phone-qr-menu nexus-action-menu">
+        {menu&&<div className="phone-qr-menu">
           <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}>Restablecer código QR</button>
         </div>}
       </div>}

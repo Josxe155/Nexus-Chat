@@ -31,12 +31,12 @@ export default function PhoneSettingsHome({user, photo, bio, search, go}: {
   const results = sections.filter(([,label, detail]) => terms.every(term => searchKey(label+' '+detail).includes(term)));
   return <>
     {search===undefined&&<div className="phone-settings-identity">
-      
+      <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}>{bio?.trim()?bio:question}</button>
       <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
         <img src={photo} alt=""/>
         <strong>{user.nombre}<ChevronDown size={18} aria-hidden="true"/></strong>
-        <small>{user.username?'@'+user.username:'Sin nombre de usuario'}</small>
-      </button><button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}><Info size={17}/><span>{bio?.trim()?bio:question}</span></button>
+        <small>{user.username?'@'+user.username:''}</small>
+      </button>
     </div>}
     <div className="phone-settings-index">
       {results.map(([id, label, detail, Icon])=><SettingsRow key={id} label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>)}

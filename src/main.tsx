@@ -1,4 +1,3 @@
-import {showPublicConsoleWarning} from './features/publicDiagnostics';
 import Availability from './features/Availability';
 
 
@@ -12,7 +11,6 @@ import './upgrade.css';
 import './settings.css';
 import './messenger.css';
 
-showPublicConsoleWarning();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary><Availability><App /></Availability></ErrorBoundary>
@@ -89,24 +87,3 @@ import './features/chat-contact-references.css';
 import './mobile-wordmark.css';
 
 import './features/permission-recovery.css';
-
-import './classic-contrast.css';
-
-import './photo-editor-polish.css';
-
-import './status-classic-polish.css';
-
-import './desktop-settings-polish.css';
-
-import './profile-classic-polish.css';
-
-import './status-experience-redesign.css';
-
-import './contacts-classic-polish.css';
-import './community-detail-polish.css';
-import './nexus-menu-system.css';
-import './nexus-brand-palette.css';
-import './nexus-motion.css';
-import './nexus-auth-galaxy.css';
-
-import './nexus-final-visual.css';

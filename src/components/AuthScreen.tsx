@@ -1,5 +1,3 @@
-import {publicDiagnostic} from '../features/publicDiagnostics';
-import {useInterfacePalette} from '../features/InterfacePalette';
 import BlockedAccount from '../features/BlockedAccount';
 import {createGuestAccount,takeGuestCreationError} from '../features/guestAccount';
 import {isGuestIdentity,needsEmailVerification} from '../features/guestIdentity';
@@ -26,7 +24,6 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: AuthScreenProps) {
-  const palette=useInterfacePalette();
   const [loading, setLoading] = useState(false);
   const [guestName, setGuestName] = useState('');
   const [showGuestForm, setShowGuestForm] = useState(false);
@@ -72,7 +69,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
       const privateProfile=await getDoc(doc(db,'users',firebaseUser.uid,'private','profile'));
       const profile={...userData,...(privateProfile.exists()?privateProfile.data():{}),username:userData.username,usernameChangedAt:userDoc.exists()?userDoc.data().usernameChangedAt:undefined} as any;try{onAuthSuccess(await migrateOwnProfile(profile));}catch(error:any){if(error.code!=='permission-denied')throw error;console.warn('Las nuevas opciones de privacidad requieren publicar las reglas actualizadas.');onAuthSuccess(profile);}
     } catch (err: any) {
-      publicDiagnostic('Preparar el perfil',err);
+      console.error("Error writing user to db", err);
       setError(err?.code?authErrorMessage(err):err.message||'No se pudo preparar tu perfil.');
     }
   };
@@ -85,7 +82,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
       const result = await signInWithPopup(auth, provider);
       await registerUserInDB(result.user);
     } catch (err: any) {
-      publicDiagnostic('Iniciar sesión',err);
+      console.error(err);
       if(err?.code==='auth/user-disabled')setBlocked(true);else setError(authErrorMessage(err));
     } finally {
       setLoading(false);
@@ -102,7 +99,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
       const user = await createGuestAccount(auth,db,guestName.trim());
       await registerUserInDB(user, guestName.trim());
     } catch (err: any) {
-      publicDiagnostic('Acceder como invitado',err);
+      console.error(err);
       setError(authErrorMessage(err,'No se pudo iniciar la sesión de invitado. Inténtalo de nuevo.'));
     } finally {
       setLoading(false);
@@ -117,15 +114,15 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
   }catch(e:any){if(e?.code==='auth/user-disabled')setBlocked(true);const message=e?.code?authErrorMessage(e):e.message||'No se pudo continuar.';setError(message);if(signUp&&auth.currentUser&&needsEmailVerification(auth.currentUser))reportRegistrationStatus(message);}finally{setLoading(false);}};
   if(blocked)return <BlockedAccount theme={theme} onLogout={async()=>{await signOut(auth);setBlocked(false);setError('');setPassword('');}}/>;
   return (
-    <div className="auth-shell" data-theme={theme} data-palette={palette}><PermissionReview/>
+    <div className="auth-shell" data-theme={theme}><PermissionReview/>
       <header className="auth-header">
-        <a className="nexus-brand" href="/" aria-label="Nexus Chat, inicio"><img className="brand-mark" src="/icons/nexus-48.png?v=4" width="43" height="43" alt=""/><span>Nexus Chat<span className="brand-dot">.</span></span></a>
+        <a className="nexus-brand" href="/" aria-label="Nexus Chat, inicio"><img className="brand-mark" src="/icons/nexus-48.png?v=4" width="43" height="43" alt=""/><span>Nexus<span className="brand-light"> Chat</span><span className="brand-dot">.</span></span></a>
         <div className="header-actions"><span className="header-note">Un espacio para estar cerca</span><button className="theme-button" onClick={onToggleTheme} id="toggle_theme_btn" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title="Cambiar tema">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button></div>
       </header>
       <main className="auth-main">
         <section className="welcome-story" aria-labelledby="welcome-heading">
           <span className="eyebrow"><span className="live-dot" /> TU CONEXIÓN ES INTERNET.</span>
-          <h1 id="welcome-heading">Sin SIM.<br /><span>Conéctate.</span><span className="headline-star" aria-hidden="true"><Sparkles size="1em" strokeWidth={1.8}/></span></h1>
+          <h1 id="welcome-heading">Sin SIM.<br /><span>Conéctate.</span><span className="headline-star" aria-hidden="true">✳</span></h1>
           <p className="hero-description">¿Para qué comprar una tarjeta SIM?<br className="desktop-break" /> Chatea gratis por internet.</p>
           <div className="conversation-preview" aria-hidden="true">
             <div className="preview-top"><span className="preview-avatars"><span>M</span><span>A</span><span>Tú</span></span><span>Pequeños mensajes.<br /><strong>Grandes conexiones.</strong></span><MessageCircle size={20} /></div>
@@ -173,7 +170,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
         <div><span className="feature-icon"><Image size={21} /></span><span><strong>Comparte tu mundo</strong><small>Fotos, archivos y notas de voz.</small></span></div>
         <div><span className="feature-icon"><Smile size={21} /></span><span><strong>Hazlo tuyo</strong><small>Tu perfil, tu estilo, tu manera.</small></span></div>
       </section>
-      <footer className="auth-footer"><span>© {new Date().getFullYear()} Nexus Chat</span><a href="/guia.html">Guía de Nexus Chat</a><span>Sin tarjeta SIM. Solo internet.<span className="footer-spark" aria-hidden="true"> <Sparkles size="1em" strokeWidth={1.8}/></span></span></footer>
+      <footer className="auth-footer"><span>© {new Date().getFullYear()} Nexus Chat</span><a href="/guia.html">Guía de Nexus Chat</a><span>Sin tarjeta SIM. Solo internet.<span className="footer-spark"> ✳</span></span></footer>
     </div>
   );
 }

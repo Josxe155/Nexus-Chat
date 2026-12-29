@@ -18,4 +18,9 @@
  html[data-nexus-mode="light"] .mobile-shell:not(.desktop-shell) .mobile-header h1 > button.nexus-mobile-wordmark {
   color: var(--nx-text, #111b21);
  }
+ .mobile-shell:not(.desktop-shell) .mobile-header .nexus-mobile-wordmark .nexus-wordmark-chat {
+  font-weight: 500;
+  margin-inline-start: 2px;
+  letter-spacing: -.5px;
+ }
 }

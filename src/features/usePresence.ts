@@ -1,4 +1,3 @@
-import {publicDiagnostic} from './publicDiagnostics';
 import {presencePolicy} from './privacy';
 import {PRESENCE_HEARTBEAT_MS} from './presence';
 import {uuid} from './uuid';
@@ -27,7 +26,7 @@ export default function usePresence(user:UserProfile|null){useEffect(()=>{
   if(!policy.hideLastSeen)await set(seen,serverTimestamp());
   if(!alive||revision!==generation)return;
   if(!policy.hideOnline){await set(session,serverTimestamp());if(!alive||revision!==generation)await remove(session);else armed=true;}
- }).catch(error=>{if(alive&&revision===generation)publicDiagnostic('Sincronizar presencia',error,'warn');});};
+ }).catch(error=>{if(alive&&revision===generation)console.warn('No se pudo sincronizar la presencia.',error);});};
  const stop=onValue(ref(rtdb,'.info/connected'),snapshot=>{connected=snapshot.val()===true;if(connected)sync();else{armed=false;generation++;}});
  const heartbeat=setInterval(()=>{
   if(!alive||!connected||!armed||refreshing||document.visibilityState!=='visible')return;
