@@ -1,14 +1,14 @@
 import {
-  Archive, CalendarClock, CheckCheck, CircleHelp, CircleUserRound, Info, LockKeyhole,
-  Radio, RefreshCw, Search, Settings, Share2, Star, Trash2, UserRoundPlus, UsersRound,
+  Users, Network, BookmarkCheck, Settings2, CalendarClock, CheckCheck, CircleHelp, CircleUserRound, Info, LockKeyhole,
+  Radio, RefreshCw, Search, Settings, Share2, Star, Trash2,
 } from 'lucide-react';
 
 const menuIcons:Record<string,typeof Info>={
-  'Nuevo grupo':UserRoundPlus, 'Nueva comunidad':UsersRound,
-  'Mensajes destacados':Star, 'Destacado':Star, 'Marcar todos como leídos':CheckCheck,
+  'Nuevo grupo':Users, 'Nueva comunidad':Network,
+  'Mensajes destacados':BookmarkCheck, 'Destacado':Star, 'Marcar todos como leídos':CheckCheck,
   'Privacidad de estados':LockKeyhole, 'Ajustes':Settings, 'Buscar':Search,
   'Ver información':Info, 'Vaciar chat':Trash2, 'Crear canal':Radio,
-  'Ajustes de archivado':Archive, 'Borrar registro de llamadas':Trash2,
+  'Ajustes de archivado':Settings2, 'Borrar registro de llamadas':Trash2,
   'Llamadas programadas':CalendarClock, 'Ajustes de contactos':Settings,
   'Invitar amigos':Share2, 'Contactos':CircleUserRound, 'Actualizar':RefreshCw, 'Ayuda':CircleHelp,
 };

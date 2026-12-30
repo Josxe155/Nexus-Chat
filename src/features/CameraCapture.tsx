@@ -23,8 +23,8 @@ export default function CameraCapture({onClose,onSend,onVideo}:{onVideo?:()=>voi
   }catch{camera.release();setReady(false);setState('idle');setError('Este navegador no permite grabar video con la cámara seleccionada.');}
  };
  return <div className="feature-backdrop"><section className="feature-dialog capture-dialog" role="dialog" aria-modal="true" aria-label="Cámara">
-  <button type="button" className="dialog-close" disabled={sending.current} aria-label="Cerrar cámara" onClick={onClose}><X/></button><h2>Comparte lo que ves.</h2>
-  {state==='idle'&&<><button type="button" disabled={camera.busy} onClick={()=>void start()}>Activar cámara</button>{onVideo&&<button type="button" disabled={camera.busy} onClick={onVideo}>Grabar video instantáneo</button>}</>}
+  <button type="button" className="dialog-close" disabled={sending.current} aria-label="Cerrar cámara" onClick={onClose}><X/></button><h2>{state==='idle'?'Comparte lo que ves':'Cámara'}</h2>
+  {state==='idle'&&<><div className="camera-invite"><Camera/><p>Activa la cámara y revisa la captura antes de enviarla.</p></div><button type="button" disabled={camera.busy} onClick={()=>void start()}><Camera size={19}/>Activar cámara</button>{onVideo&&<button type="button" disabled={camera.busy} onClick={onVideo}><Video size={19}/>Grabar video instantáneo</button>}</>}
   <video ref={preview} hidden={state==='idle'||!!captured} autoPlay muted playsInline onCanPlay={()=>setReady(true)}/>
   {captured&&(captured.type==='image'?<img src={captured.url} alt="Vista previa de la foto"/>:<video src={captured.url} controls playsInline/>)}
   {state==='recording'&&<p role="status">Grabando · {seconds} / 60 s</p>}{(error||camera.error)&&<p role="alert">{error||camera.error}</p>}

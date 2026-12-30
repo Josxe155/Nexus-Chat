@@ -1,7 +1,7 @@
 import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
 import {Fragment,useState} from 'react';
 import {nextProfileQuestion} from './profileQuestions';
-import {Accessibility, Bell, CalendarDays, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
+import {Pencil, Accessibility, Bell, CalendarDays, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
@@ -30,7 +30,7 @@ export default function PhoneSettingsHome({user, photo, bio, search, go}: {
   const links=query?settingsLinks.filter(([, ...fields])=>matchesSetting(query,...fields)):[];
   return <>
     {search===undefined&&<div className="phone-settings-identity">
-      <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}>{bio?.trim()?bio:question}</button>
+      <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}><Pencil size={16}/><span>{bio?.trim()?bio:question}</span></button>
       <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
         <img src={photo} alt=""/>
         <strong>{user.nombre}<ChevronRight size={18} aria-hidden="true"/></strong>

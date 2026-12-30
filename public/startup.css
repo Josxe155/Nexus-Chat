@@ -27,3 +27,14 @@
 .nexus-startup-track span{background:#21c063}
 .nexus-startup-recovery button,#contact-close{background:#25d366;color:#092616;border:0;border-radius:24px;padding:12px 22px}
 .nexus-startup button:focus-visible,#contact-close:focus-visible{outline-color:var(--loader-ink)}
+
+@font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/jakarta.woff2") format("woff2");font-weight:200 800;font-display:swap}
+.nexus-startup[data-startup-phase]{background:radial-gradient(ellipse 70% 50% at 50% 43%,#20d57d0e,transparent),var(--loader-bg)}
+.nexus-startup .nexus-startup-mark{position:relative;isolation:isolate;width:104px;height:104px;border-radius:36px;background:#18c47116;transform:rotate(-9deg);margin-bottom:30px}
+.nexus-startup-mark::before,.nexus-startup-mark::after{position:absolute;content:"";width:12px;height:12px;border-radius:50%;background:#24ce77;top:6px;right:-14px;box-shadow:14px 18px 0 -3px #5b7eee}
+.nexus-startup-mark::after{top:auto;bottom:12px;left:-18px;background:#836bf3;box-shadow:-8px -17px 0 -3px #27cd84}
+.nexus-startup .nexus-startup-logo{transform:rotate(9deg);width:70px;height:70px}
+.nexus-startup[data-startup-phase] h1{font:800 31px/1.24 "Plus Jakarta Sans",system-ui;letter-spacing:-1.25px}
+.nexus-startup .nexus-startup-caption{font:400 15px/1.5 system-ui;margin:10px 0 25px}
+.nexus-startup .nexus-startup-track{width:min(196px,80%);height:5px}
+.nexus-startup .nexus-startup-track span{background:linear-gradient(90deg,#10af80,#38da79)}

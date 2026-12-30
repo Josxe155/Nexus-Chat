@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La [versión **26.127**](docs/MESSENGER-26.127.md) renueva la carga, los filtros vacíos, Ajustes, Novedades, comunidades, llamadas, fichas de contacto, archivos y Nexus AI. Incluye seis GIF originales con búsqueda local.
+
 La [versión **26.126**](docs/MESSENGER-26.126.md) actualiza Cuenta, menús, listas y la guía. Añade ejemplos de comunidades y permite compartir eventos con enlace de videollamada y recordatorio opcional.
 
 La [versión **26.125**](docs/MESSENGER-26.125.md) renueva el acceso y la configuración móvil y web. Incluye el directorio de ajustes, permisos al crear grupos, gestión de copias locales y ocho memes originales en Stickers.
