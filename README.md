@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La [versión **26.126**](docs/MESSENGER-26.126.md) actualiza Cuenta, menús, listas y la guía. Añade ejemplos de comunidades y permite compartir eventos con enlace de videollamada y recordatorio opcional.
+
 La [versión **26.125**](docs/MESSENGER-26.125.md) renueva el acceso y la configuración móvil y web. Incluye el directorio de ajustes, permisos al crear grupos, gestión de copias locales y ocho memes originales en Stickers.
 
 La [versión **26.123**](docs/MESSENGER-26.123.md) amplía la búsqueda de Ajustes en el celular, conserva la posición al volver y mejora la presentación del perfil, la privacidad y los estilos de chat.

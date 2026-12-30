@@ -13,3 +13,11 @@ test('rechaza fechas inválidas e impide inyectar propiedades mediante saltos de
 test('las líneas de calendario respetan 75 bytes UTF-8 y se pueden recomponer sin perder emojis',()=>{const name='🎉'.repeat(29),content=calendarEvent({...event,name});for(const line of content.split('\r\n'))assert.ok(new TextEncoder().encode(line).length<=75);assert.ok(content.replace(/\r\n /g,'').includes('SUMMARY:'+name))});
 
 test('los errores de red y permisos muestran un aviso propio sin detalles internos',()=>{assert.equal(contactActionError(Object.assign(Error('provider-detail'),{code:'permission-denied'}),'Aviso propio'),'Aviso propio');assert.equal(contactActionError(new TypeError('internal-error'),'Aviso propio'),'Aviso propio');assert.equal(contactActionError(Error('Revisa el nombre.'),'Aviso propio'),'Revisa el nombre.');});
+test('eventos con enlace seguro y recordatorio opcional',()=>{
+ const data={id:'reunion',name:'Café',start:5000,end:9000,now:0,description:''};
+ const file=calendarEvent({...data,link:'https://example.org/meet?a=b',remind:false});
+ assert.match(file,/URL:https:\/\/example.org\/meet\?a=b\r\n/);
+ assert.doesNotMatch(file,/VALARM/);
+ assert.match(calendarEvent(data),/TRIGGER:-PT1H/);
+ for(const link of ['http://example.org','https://name:pass@example.org','https://x/\r\nBEGIN:VALARM','javascript:alert(0)','https://'])assert.throws(()=>calendarEvent({...data,link}),/enlace/);
+});

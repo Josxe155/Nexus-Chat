@@ -17,3 +17,13 @@
 #contact-result{line-height:1.5;color:#c3cfe4;overflow-wrap:anywhere}
 #contact-close{min-height:44px;padding:10px 20px;border:0;border-radius:22px;background:#8cdbc0;color:#102822;font:600 15px/1.4 system-ui;cursor:pointer}
 #contact-close:focus-visible{outline:2px solid white;outline-offset:4px}
+.nexus-startup{--loader-bg:#fff;--loader-ink:#111b21;--loader-muted:#54656f;--loader-line:#e9edef;background:var(--loader-bg);color:var(--loader-ink)}
+@media(prefers-color-scheme:dark){.nexus-startup{--loader-bg:#101b22;--loader-ink:#f1f5f7;--loader-muted:#aebac1;--loader-line:#2a3942}}
+.nexus-startup-mark{background:none;box-shadow:none;border:0}
+.nexus-startup-logo{filter:none}
+.nexus-startup h1{font-weight:550;font-size:26px;letter-spacing:-.03em}
+.nexus-startup :is(.nexus-startup-caption,.startup-percent,.startup-count,.nexus-startup-recovery,#contact-result){color:var(--loader-muted)}
+.nexus-startup-track{background:var(--loader-line)}
+.nexus-startup-track span{background:#21c063}
+.nexus-startup-recovery button,#contact-close{background:#25d366;color:#092616;border:0;border-radius:24px;padding:12px 22px}
+.nexus-startup button:focus-visible,#contact-close:focus-visible{outline-color:var(--loader-ink)}

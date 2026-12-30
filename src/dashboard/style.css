@@ -184,3 +184,23 @@ footer span{color:var(--accent)}
 /* Keep growing reports in their own paint area; avoid sticky hover filter layers on touch. */
 .dashboard-report-panel{position:relative;isolation:isolate;contain:layout paint}
 .dashboard-report-panel .actions button,.dashboard-report-panel .actions button:hover{filter:none;transition:background-color .16s ease,color .16s ease}
+
+/* Administrative views use the same neutral surfaces and mint selection as Chats. */
+:root{--surface:#17232a;--panel:#101b21;--ink:#eff5f7;--muted:#aebbc1;--accent:#64e79e;--focus:var(--accent);--wash:#143d32;--line:#2e3d45;color:var(--ink);background:var(--panel)}
+body{background:var(--panel)}
+.dashboard-header,.dashboard-nav,.panel-card,.metric-card,.overview-charts section,.dashboard-highlights section,.metric-dialog{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+.dashboard-nav a[aria-current=page],.metric-icon,.dashboard-hero,.metric-grid button.metric-card:hover,.dashboard-nav a:hover,.badge,.access-icon{background:var(--wash);color:var(--accent);border-color:var(--line)}
+.dashboard-hero h1,.report-preview p,.metric-card strong,.dashboard-hero p{color:var(--ink)}
+.hero-orbit{display:none}
+button{min-height:44px;border-radius:24px;background:#25d366;color:#092416}
+button.secondary{background:var(--wash);color:var(--accent)}
+input:not([type=checkbox]),select,textarea,.schedule,.result,.empty-panel,.report-preview{background:var(--panel);color:var(--ink)}
+.access.panel-card{padding:clamp(20px,4vw,36px);max-width:485px;margin:clamp(12px,4vh,44px) auto;border-radius:24px}
+.access-icon{display:block;padding:13px;border-radius:50%;width:58px;height:58px;margin-bottom:20px}
+.access h1{font-size:clamp(24px,4vw,30px);font-weight:600;line-height:1.18;letter-spacing:-.03em;margin:8px 0}
+.access button{width:100%}
+@media(prefers-color-scheme:light){
+ :root{color-scheme:light;--surface:white;--panel:#f2f5f5;--ink:#111b21;--muted:#50616a;--line:#dce4e5;--accent:#006a42;--wash:#d9fdd3}
+ .dashboard-nav a:not([aria-current=page]),.dashboard-open,.metric-card,.metric-grid button.metric-card,.dashboard-message-reports details{color:var(--ink)}
+ .dashboard-message-reports details,.type-row div{background:var(--panel)}
+}

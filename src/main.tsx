@@ -94,3 +94,4 @@ import './features/phone-settings-update.css';
 import './features/phone-dialogs.css';
 
 import './interface/system.css';
+import './interface/sections.css';

@@ -56,8 +56,8 @@ function Feedback({busy,message,error}:{busy:boolean;message:string;error:string
 function Access({user,error,retry,onLogout}:{user:User|null;error?:string;retry:()=>void;onLogout:()=>Promise<void>}){
  const [password,setPassword]=useState(''),[email,setEmail]=useState('');
  const action=useAction();
- return <section className="access panel-card"><span className="eyebrow">ACCESO PRIVADO</span><h1>Accede al dashboard</h1>
-  <p>Usa una cuenta administradora autorizada de Nexus Chat.</p>
+ return <section className="access panel-card"><ShieldCheck className="access-icon" aria-hidden="true"/><span className="eyebrow">ACCESO PRIVADO</span><h1>Panel de administración</h1>
+  <p>Inicia sesión con una cuenta autorizada de Nexus Chat.</p>
   {user&&<p>Sesión actual: {visibleAccountEmail(user)||'Cuenta de Nexus'}.</p>}
   {error&&<p className="feedback error" role="alert">{error}</p>}
   {user&&<button className="secondary" disabled={action.busy} onClick={retry}>Volver a comprobar acceso</button>}
