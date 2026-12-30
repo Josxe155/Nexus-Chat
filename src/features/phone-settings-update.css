@@ -1,0 +1,42 @@
+/* Phone settings share the inbox palette and touch targets. */
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-workspace .settings-center.mobile-settings {
+ & .phone-settings-info-bubble {
+   color:var(--nx-text)!important;background:var(--nx-field)!important;
+   font-size:14px;line-height:1.4;margin-bottom:7px;max-width:min(84%,300px);
+ }
+ & .phone-settings-identity-profile img {width:98px;height:98px}
+ & .phone-settings-identity-profile strong {
+   font-size:clamp(20px,5.6vw,23px);font-weight:500;line-height:1.22;
+   text-wrap:balance;text-align:center;max-width:100%;
+ }
+ & .phone-settings-identity-profile small {overflow-wrap:anywhere;max-width:100%}
+ & .phone-settings-index .phone-setting-row {min-height:66px;padding-block:11px}
+ & .phone-setting-row:active {background:var(--nx-field)!important}
+ & .phone-setting-row>span:first-of-type {min-width:0;overflow-wrap:anywhere}
+ & .phone-setting-row>svg:first-child {stroke-width:1.8;color:var(--nx-text)!important}
+ & .phone-setting-row small {font-size:14px;line-height:1.35}
+ & .phone-profile-page .phone-setting-end {flex:0 0 22px;align-self:center;color:var(--inbox-active)!important}
+ & .phone-profile-page .phone-setting-row {gap:16px!important;padding-inline:20px!important}
+ & .settings-matches h3 {margin:12px 18px 5px;color:var(--inbox-active)!important;font-size:14px}
+ & .phone-settings-actions button,& .settings-heading>button:first-child {width:44px;height:44px;display:grid;place-items:center}
+ & .phone-privacy-card {
+   background:var(--inbox-highlight)!important;color:var(--nx-text)!important;
+   border-radius:16px;align-items:start;margin:8px 14px 18px;
+ }
+ & .phone-privacy-card button:first-child {padding:16px 0 16px 15px;align-items:flex-start}
+ & .phone-privacy-card :is(strong,small,.phone-privacy-dismiss) {color:var(--nx-text)!important}
+ & .phone-privacy-card small {line-height:1.45;font-size:14px;margin-top:5px}
+ & .phone-privacy-card :is(svg,b) {color:var(--inbox-active)!important}
+ & .phone-privacy-card b {display:block;margin-top:9px;font-weight:600}
+ & .phone-privacy-dismiss {display:grid;place-items:center;flex:0 0 44px;min-height:44px}
+ & .phone-chat-style {padding-inline:16px!important}
+ & .phone-chat-style .phone-gallery h3 {font-size:15px;font-weight:500;color:var(--nx-text)!important;margin:15px 0 9px}
+ & .phone-gallery :is(.official-style-presets,.wallpaper-grid) {padding:4px!important;scroll-padding:4px;gap:10px!important}
+ & .phone-gallery button[aria-pressed=true] {outline:2px solid var(--inbox-active)!important;outline-offset:2px}
+ & .phone-gallery .phone-gallery-check {background:var(--inbox-accent)!important;color:#072f1b!important}
+ & .phone-style-actions button svg {color:var(--inbox-active)!important}
+ & .phone-chat-style .official-appearance-footer {
+   background:var(--nx-panel)!important;gap:8px;padding:12px 0 max(12px,env(safe-area-inset-bottom))!important;
+ }
+ & .phone-chat-style .official-appearance-footer button {min-height:44px;font-size:14px;padding-inline:10px}
+}

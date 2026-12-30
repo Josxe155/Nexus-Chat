@@ -29,7 +29,8 @@ import {useMobileBack} from './useMobileBack';
 import {copyText} from './copyText';
 import PhoneField,{internationalPhone} from './PhoneField';import ContactEditor from './ContactEditor';
 import AccessibilitySettings,{useExperience,saveExperience} from './DeviceExperience';import ChatLists from './ChatLists';import StorageData from './StorageData';import {List,Palette,HardDrive,Accessibility,Link as LinkIcon,Users,Phone} from 'lucide-react';
-import React,{useState,useEffect,useRef} from 'react';
+import {PhoneSectionSearch} from './PhoneSectionSearch';
+import React,{useState,useEffect,useRef,useLayoutEffect} from 'react';
 import {ArrowLeft,ChevronRight,User,Shield,KeyRound,MessageCircle,Video,Bell,HelpCircle,Info,LogOut,Camera,Check,Download,Pencil,QrCode,Search,Share2} from 'lucide-react';
 import {doc,setDoc,getDocs,collection,query,where,runTransaction,writeBatch} from 'firebase/firestore';
 import {signOut,GoogleAuthProvider,EmailAuthProvider,reauthenticateWithPopup,reauthenticateWithCredential} from 'firebase/auth';
@@ -64,15 +65,24 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
   const timer=setTimeout(()=>setBioClock(Date.now()),Math.min(2147483647,expiry-Date.now()));
   return()=>clearTimeout(timer);
  },[user.bioExpiresAt,bioClock]);
+ const positions=useRef<number[]>([]);
+ useLayoutEffect(()=>{
+  if(phone)phoneScroll.current?.scrollTo(0,positions.current[stack.length]??0);
+ },[phone,page,stack.length]);
  usePhoneSettingsCover(phone&&!page,phoneScroll);
  useEffect(()=>{if(phone)return;setStack(previous=>{const mapped=previous.map(value=>wideSettingsAliases[value]??value).filter((value,index,all)=>value&&(!index||value!==all[index-1]));return JSON.stringify(mapped)===JSON.stringify(previous)?previous:mapped;});},[phone]);
  useEffect(()=>{if(!error&&!notice)return;const timer=setTimeout(()=>{setError('');setNotice('');},3000);return()=>clearTimeout(timer);},[error,notice]);
  const activeBio=user.bioExpiresAt&&user.bioExpiresAt<=Math.max(bioClock,Date.now())?'':user.bio;
- useEffect(()=>{if(phone)phoneScroll.current?.scrollTo(0,0);setExporting(false);setHistoryAction(null);},[phone,page]);
+ useEffect(()=>{setExporting(false);setHistoryAction(null);},[phone,page]);
  useEffect(()=>{if(!photoFile){setPreview('');return;}const url=URL.createObjectURL(photoFile);setPreview(url);return()=>URL.revokeObjectURL(url);},[photoFile]);
  useEffect(()=>{const listener=()=>setPush(pushEnabled(user.uid));window.addEventListener('nexus:push-state',listener);return()=>window.removeEventListener('nexus:push-state',listener);},[user.uid]);
  const perform=async(action:()=>Promise<any>,message='Cambios guardados.')=>{if(actionLock.current)return false;actionLock.current=true;setBusy(true);setError('');setNotice('');try{await action();if(message)setNotice(message);return true;}catch(error){setError(error instanceof Error?error.message:'No se pudo guardar. Inténtalo de nuevo.');return false;}finally{actionLock.current=false;setBusy(false);}};
- const go=(next:string)=>{window.dispatchEvent(new Event('nexus:stop-preview'));setProfileEditing(null);setStack(previous=>[...previous,next]);setError('');setNotice('');};const back=()=>{setProfileEditing(null);window.dispatchEvent(new Event('nexus:stop-preview'));if(stack.length)setStack(previous=>previous.slice(0,-1));else onExit();setError('');setNotice('');};
+ const go=(next:string)=>{
+  if(phone){
+   positions.current.length=stack.length;
+   positions.current.push(phoneScroll.current?.scrollTop??0);
+  }
+  window.dispatchEvent(new Event('nexus:stop-preview'));setProfileEditing(null);setStack(previous=>[...previous,next]);setError('');setNotice('');};const back=()=>{setProfileEditing(null);window.dispatchEvent(new Event('nexus:stop-preview'));if(stack.length)setStack(previous=>previous.slice(0,-1));else onExit();setError('');setNotice('');};
  useMobileBack(!desktop&&stack.length>0,back,30);
  const updatePrivacy=(patch:Partial<PrivacyOptions>)=>perform(async()=>{const updated=await savePrivacySettings(user,patch);setPrivacy(normalizePrivacy(updated.privacy));onUserChange(updated);});
  const chatPreference=(patch:any)=>perform(()=>savePreferences(user.uid,{chat:{...preferences.chat,...patch}}));
@@ -165,7 +175,7 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
  },'');
  if(phone&&page==='contactQr')return <PhoneContactCode user={user} photo={photoURL} onBack={back} onContact={onContact}/>;
  const phoneHome=phone&&!page,searching=phone&&page==='settingsSearch',phonePhoto=phone&&page==='profilePhoto';
- return <section className={'settings-center'+(desktop?' desktop-settings':phone?' mobile-settings':'')} data-page={page} aria-label="Configuración de Nexus Chat"><header className="settings-heading"><button aria-label={page?'Volver a configuración':'Volver a chats'} onClick={back}><ArrowLeft/></button>{searching?<input autoFocus type="search" className="phone-settings-search-input" aria-label="Buscar en ajustes" placeholder="Buscar…" value={settingsSearch} onChange={event=>setSettingsSearch(event.target.value)}/>:<h2 className={phoneHome?'sr-only':undefined}>{phone&&page==='profile'?'Perfil':titles[page]||(phone?'Ajustes':'Configuración')}</h2>}{phoneHome&&<div className="phone-settings-actions"><button type="button" aria-label="Buscar en ajustes" onClick={()=>{setSettingsSearch('');go('settingsSearch');}}><Search size={22}/></button><button type="button" aria-label="Código QR" onClick={()=>go('contactQr')}><QrCode size={22}/></button><button type="button" aria-label="Editar perfil" onClick={()=>go('profile')}><Pencil size={21}/></button></div>}{page==='account'&&<AccountMenu go={go}/>}{page==='accountUsername'&&<button type="button" className="settings-header-text-action" disabled={usernameLocked} onClick={()=>window.dispatchEvent(new Event('nexus:edit-account-username'))}>Editar</button>}{phonePhoto&&<div className="phone-settings-actions"><button type="button" aria-label="Editar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Pencil size={21}/></button><button type="button" aria-label="Compartir foto del perfil" disabled={busy||!user.foto} onClick={()=>void sharePhonePhoto()}><Share2 size={21}/></button></div>}</header><div ref={phoneScroll} className="settings-scroll" aria-busy={busy}>
+ return <section className={'settings-center'+(desktop?' desktop-settings':phone?' mobile-settings':'')} data-page={page} aria-label="Configuración de Nexus Chat"><header className="settings-heading"> {searching?<PhoneSectionSearch label="Buscar en ajustes" value={settingsSearch} change={setSettingsSearch} close={back}/>:<><button aria-label={page?'Volver a configuración':'Volver a chats'} onClick={back}><ArrowLeft/></button><h2 className={phoneHome?'sr-only':undefined}>{phone&&page==='profile'?'Perfil':titles[page]||(phone?'Ajustes':'Configuración')}</h2></>}{phoneHome&&<div className="phone-settings-actions"><button type="button" aria-label="Buscar en ajustes" onClick={()=>{setSettingsSearch('');go('settingsSearch');}}><Search size={22}/></button><button type="button" aria-label="Código QR" onClick={()=>go('contactQr')}><QrCode size={22}/></button><button type="button" aria-label="Editar perfil" onClick={()=>go('profile')}><Pencil size={21}/></button></div>}{page==='account'&&<AccountMenu go={go}/>}{page==='accountUsername'&&<button type="button" className="settings-header-text-action" disabled={usernameLocked} onClick={()=>window.dispatchEvent(new Event('nexus:edit-account-username'))}>Editar</button>}{phonePhoto&&<div className="phone-settings-actions"><button type="button" aria-label="Editar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Pencil size={21}/></button><button type="button" aria-label="Compartir foto del perfil" disabled={busy||!user.foto} onClick={()=>void sharePhonePhoto()}><Share2 size={21}/></button></div>}</header><div ref={phoneScroll} className="settings-scroll" aria-busy={busy}>
  {error&&!(phone&&page==='profile')&&<p role="alert" className="settings-error">{error}</p>}{notice&&<p role="status" className="settings-success">{notice}</p>}
  {phonePage&&<MobileSettingsPages page={page} uid={user.uid} go={go} chooseAudience={chooseAudience} privacy={privacy} updatePrivacy={updatePrivacy} audienceNames={audienceNames} duration={durations.find(([value])=>value===preferences.chat.defaultDurationMs)?.[1]||'Desactivada'} preferences={preferences} chatPreference={chatPreference} notificationPreference={notificationPreference} mode={mode} updateMode={setMode} pushControl={pushControl} chatHistory={historyPanel} storageManage={page==='storageManage'?<StorageData uid={user.uid} phone manage onManage={()=>{}} onQuality={()=>go('quality')} onDownloads={()=>go('downloads')}/>:null} appearancePreview={appearancePreview}/>}
  {(phoneHome||searching)&&<PhoneSettingsHome user={user} photo={photoURL} bio={activeBio} go={go} search={searching?settingsSearch:undefined}/>}

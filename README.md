@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La [versión **26.123**](docs/MESSENGER-26.123.md) amplía la búsqueda de Ajustes en el celular, conserva la posición al volver y mejora la presentación del perfil, la privacidad y los estilos de chat.
+
 La [versión **26.122**](docs/MESSENGER-26.122.md) unifica la búsqueda móvil en Novedades, Comunidades y Llamadas. Corrige el filtrado de comunidades y renueva su bienvenida.
 
 La [versión **26.121**](docs/MESSENGER-26.121.md) renueva Nexus Messenger para celulares. Incluye búsqueda de chats por nombre, filtros, iconos de navegación, menús y adjuntos adaptados al ancho disponible.

@@ -1,6 +1,7 @@
+import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
 import {useState} from 'react';
 import {nextProfileQuestion} from './profileQuestions';
-import {Accessibility, Bell, CalendarDays, ChevronDown, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
+import {Accessibility, Bell, CalendarDays, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
@@ -19,28 +20,29 @@ const sections = [
   ['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info],
 ] as const;
 
-function searchKey(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
-}
-
 export default function PhoneSettingsHome({user, photo, bio, search, go}: {
   user: UserProfile; photo: string; bio: string; search?: string; go: (id: string) => void;
 }) {
   const [question]=useState(()=>nextProfileQuestion(user.uid));
-  const terms = searchKey(search?.trim() || '').split(/\s+/);
-  const results = sections.filter(([,label, detail]) => terms.every(term => searchKey(label+' '+detail).includes(term)));
+  const query=search?.trim()||'';
+  const results=sections.filter(([id,label,detail])=>matchesSetting(query,label,detail,settingsAliases[id]||''));
+  const links=query?settingsLinks.filter(([, ...fields])=>matchesSetting(query,...fields)):[];
   return <>
     {search===undefined&&<div className="phone-settings-identity">
       <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}>{bio?.trim()?bio:question}</button>
       <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
         <img src={photo} alt=""/>
-        <strong>{user.nombre}<ChevronDown size={18} aria-hidden="true"/></strong>
+        <strong>{user.nombre}<ChevronRight size={18} aria-hidden="true"/></strong>
         <small>{user.username?'@'+user.username:''}</small>
       </button>
     </div>}
     <div className="phone-settings-index">
       {results.map(([id, label, detail, Icon])=><SettingsRow key={id} label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>)}
-      {!results.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
+      {!!links.length&&<div className="settings-matches">
+        <h3>Opciones</h3>
+        {links.map(([id,label,detail])=><SettingsRow key={id} label={label} detail={detail} icon={Search} onClick={()=>go(id)}/>)}
+      </div>}
+      {!results.length&&!links.length&&<p className="phone-setting-note" role="status">No se encontraron ajustes.</p>}
     </div>
   </>;
 }

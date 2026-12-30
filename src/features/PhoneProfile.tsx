@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {AtSign, Camera, Images, Info, Phone, Trash2, User} from 'lucide-react';
+import {AtSign, Camera, Images, Info, Pencil, LockKeyhole, ChevronRight, Phone, Trash2, User} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsDialog, SettingsRow} from './MobileSettingsControls';
 import {usernameAvailableAt} from './profileIdentity';
@@ -23,10 +23,10 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
       <button type="button" className="phone-profile-image-button" aria-label="Ver foto del perfil" onClick={()=>go('profilePhoto')}><img src={photo} alt="Foto del perfil"/></button>
       <button type="button" className="phone-profile-camera" aria-label="Cambiar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Camera size={22}/></button>
     </div>
-    <SettingsRow label="Nombre" detail={user.nombre} icon={User} onClick={()=>edit('name')}/>
-    <SettingsRow label="Info." detail={bio||'Completar sección Info.'} icon={Info} onClick={()=>go('info')}/>
-    <SettingsRow label="Nombre de usuario" detail={user.username?'@'+user.username:''} icon={AtSign} onClick={()=>edit('username')}/>
-    <SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} onClick={()=>{setNumberOpen(true);setCopied(false);}}/>
+    <SettingsRow label="Nombre" detail={user.nombre} icon={User} end={<Pencil size={18} aria-hidden="true"/>} onClick={()=>edit('name')}/>
+    <SettingsRow label="Info." detail={bio||'Completar sección Info.'} icon={Info} end={<Pencil size={18} aria-hidden="true"/>} onClick={()=>go('info')}/>
+    <SettingsRow label="Nombre de usuario" detail={user.username?'@'+user.username:''} icon={AtSign} end={locked?<LockKeyhole size={18} aria-hidden="true"/>:<Pencil size={18} aria-hidden="true"/>} onClick={()=>edit('username')}/>
+    <SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} end={<ChevronRight size={20} aria-hidden="true"/>} onClick={()=>{setNumberOpen(true);setCopied(false);}}/>
     {field&&<SettingsDialog title={field==='name'?'Editar nombre':'Nombre de usuario'} onClose={()=>{if(!busy)setField(undefined);}} actions={<>
       <button type="button" disabled={busy} onClick={()=>setField(undefined)}>Cancelar</button>
       <button type="button" disabled={busy||!draft.trim()||(field==='username'&&locked)} onClick={async()=>{
