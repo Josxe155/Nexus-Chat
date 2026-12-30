@@ -17,13 +17,14 @@ export function usePhoneSettingsCover(active:boolean,scrollRef:RefObject<HTMLEle
    root.style.setProperty('--phone-settings-header-opacity',String(1-progress));
    root.style.setProperty('--phone-settings-scroll-fade',Math.min(48,scroll.scrollTop*2)+'px');
    const identity=root.querySelector<HTMLElement>('.phone-settings-identity');
-   if(identity)identity.inert=progress>=1;
+   root.style.setProperty('--settings-collapse',String(progress));
+   if(identity)identity.inert=identity.getBoundingClientRect().bottom<=scroll.getBoundingClientRect().top;
   };
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):undefined;
   for(const element of [root,scroll,avatar,root.querySelector('.phone-settings-identity'),root.querySelector('.settings-heading')])if(element)observer?.observe(element);
   scroll.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);avatar.addEventListener('load',schedule);
   update();
-  return()=>{cancelAnimationFrame(frame);observer?.disconnect();scroll.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);avatar.removeEventListener('load',schedule);root.style.removeProperty('--phone-settings-cover-bottom');root.style.removeProperty('--phone-settings-cover-scroll');for(const key of ['--phone-settings-header-opacity','--phone-settings-scroll-fade'])root.style.removeProperty(key);for(const element of root.querySelectorAll<HTMLElement>('.phone-settings-identity,.phone-settings-actions'))element.inert=false;};
+  return()=>{cancelAnimationFrame(frame);observer?.disconnect();scroll.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);avatar.removeEventListener('load',schedule);root.style.removeProperty('--phone-settings-cover-bottom');root.style.removeProperty('--phone-settings-cover-scroll');root.style.removeProperty('--settings-collapse');for(const key of ['--phone-settings-header-opacity','--phone-settings-scroll-fade'])root.style.removeProperty(key);for(const element of root.querySelectorAll<HTMLElement>('.phone-settings-identity,.phone-settings-actions'))element.inert=false;};
  },[active,scrollRef]);
 }

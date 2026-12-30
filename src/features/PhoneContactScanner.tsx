@@ -125,7 +125,7 @@ export default function PhoneContactScanner({paused, onCode}: {paused: boolean; 
     {error&&<p role="alert">{error}</p>}
     {!ready&&error&&<button type="button" className="phone-settings-text-action" onClick={()=>setRetry(value=>value+1)}>Reintentar cámara</button>}
     <footer>
-      <label><Images size={22}/><span className="sr-only">Escanear desde la galería</span><input type="file" accept="image/*" aria-label="Escanear desde la galería" onChange={event=>{
+      <label><Images size={22}/><span>Galería</span><input type="file" accept="image/*" aria-label="Escanear desde la galería" onChange={event=>{
         const file=event.target.files?.[0];event.target.value='';if(file)void scanImage(file);
       }}/></label>
       <button type="button" aria-label={torch?'Apagar linterna':'Encender linterna'} disabled={!hasTorch||paused||!visible} onClick={async()=>{

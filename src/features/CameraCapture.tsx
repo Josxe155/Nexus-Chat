@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {X,Camera,Video,Square,Send,RotateCcw} from 'lucide-react';
+import {X,Camera,ScanFace,Video,Square,Send,RotateCcw} from 'lucide-react';
 import {useRecordingCamera,RecordingCameraSwitch} from './useRecordingCamera';
 export default function CameraCapture({onClose,onSend,onVideo}:{onVideo?:()=>void;onClose:()=>void;onSend:(file:File,type:'image'|'video')=>Promise<void>}){
  const [state,setState]=useState<'idle'|'live'|'recording'|'review'|'sending'>('idle'),[error,setError]=useState(''),[seconds,setSeconds]=useState(0),[captured,setCaptured]=useState<{blob:Blob;url:string;type:'image'|'video'}>(),[ready,setReady]=useState(false);
@@ -22,9 +22,9 @@ export default function CameraCapture({onClose,onSend,onVideo}:{onVideo?:()=>voi
    next.onerror=()=>{if(mounted.current)setError('La grabación se interrumpió. Revisa el video antes de enviarlo.');};next.start(1000);setSeconds(0);setState('recording');
   }catch{camera.release();setReady(false);setState('idle');setError('Este navegador no permite grabar video con la cámara seleccionada.');}
  };
- return <div className="feature-backdrop"><section className="feature-dialog capture-dialog" role="dialog" aria-modal="true" aria-label="Cámara">
+ return <div className="feature-backdrop"><section data-camera={state} className="feature-dialog capture-dialog" role="dialog" aria-modal="true" aria-label="Cámara">
   <button type="button" className="dialog-close" disabled={sending.current} aria-label="Cerrar cámara" onClick={onClose}><X/></button><h2>{state==='idle'?'Comparte lo que ves':'Cámara'}</h2>
-  {state==='idle'&&<><div className="camera-invite"><Camera/><p>Activa la cámara y revisa la captura antes de enviarla.</p></div><button type="button" disabled={camera.busy} onClick={()=>void start()}><Camera size={19}/>Activar cámara</button>{onVideo&&<button type="button" disabled={camera.busy} onClick={onVideo}><Video size={19}/>Grabar video instantáneo</button>}</>}
+  {state==='idle'&&<><div className="camera-invite"><ScanFace/><p>Elige una cámara y revisa la captura antes de compartirla.</p></div><button type="button" disabled={camera.busy} onClick={()=>void start()}><Camera size={19}/>Activar cámara</button>{onVideo&&<button type="button" disabled={camera.busy} onClick={onVideo}><Video size={19}/>Grabar video instantáneo</button>}</>}
   <video ref={preview} hidden={state==='idle'||!!captured} autoPlay muted playsInline onCanPlay={()=>setReady(true)}/>
   {captured&&(captured.type==='image'?<img src={captured.url} alt="Vista previa de la foto"/>:<video src={captured.url} controls playsInline/>)}
   {state==='recording'&&<p role="status">Grabando · {seconds} / 60 s</p>}{(error||camera.error)&&<p role="alert">{error||camera.error}</p>}

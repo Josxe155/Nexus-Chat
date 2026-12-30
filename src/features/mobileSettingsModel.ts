@@ -7,7 +7,7 @@ export const mobileColors=[
  ['Amarillo','#dbc225'],['Arena','#bda182'],['Café','#bb8a66'],['Frambuesa','#e0547d'],
  ['Oro','#d7a646'],['Terracota','#dc784a'],['Coral','#e25563'],['Naranja','#f27947'],
 ] as const;
-export const mobileIcons=[['Nexus',''],['Verde','#21c063'],['Azul','#58a8ff'],['Violeta','#b989ff'],['Coral','#ff808a']] as const;
+export const mobileIcons=[['Original',''],['Noche','#152636'],['Menta','#ccf6e1'],['Lavanda','#e7dfff'],['Arena','#ffe8c8'],['Hielo','#daf2ff']] as const;
 const accentKey='nexus-mobile-accent',iconKey='nexus-mobile-icon';
 export const mobileSettingsQuery='(max-width: 599px), (pointer: coarse) and (max-height: 599px)';
 export const mobileSettingsActive=()=>matchMedia(mobileSettingsQuery).matches;

@@ -1,7 +1,7 @@
 import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
 import {Fragment,useState} from 'react';
 import {nextProfileQuestion} from './profileQuestions';
-import {Pencil, Accessibility, Bell, CalendarDays, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
+import {Pencil, Accessibility, Bell, CalendarRange, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
@@ -12,12 +12,12 @@ const sections = [
   ['lists', 'Listas', 'Administrar personas y grupos', List],
   ['chats', 'Chats', 'Ajustes e historial de chats', MessageSquare],
   ['appAppearance', 'Apariencia', 'Fondos, colores e icono', Palette],
-  ['events', 'Eventos', 'Próximos eventos de tus chats', CalendarDays],
+  ['events', 'Eventos', 'Próximos eventos de tus chats', CalendarRange],
   ['notifications', 'Notificaciones', 'Tonos de mensajes, grupos y llamadas', Bell],
   ['storage', 'Almacenamiento y datos', 'Red y descarga automática', HardDrive],
   ['accessibility', 'Accesibilidad', 'Contraste y animación', Accessibility],
   ['help', 'Ayuda y comentarios', 'Centro de ayuda, comentarios, política de privacidad', HelpCircle],
-  ['invite', 'Invitar amigos', '', UserPlus],
+  ['invite', 'Invitar amigos', 'Compartir enlace o código QR', UserPlus],
   ['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info],
 ] as const;
 

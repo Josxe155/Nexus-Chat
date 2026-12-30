@@ -1,3 +1,4 @@
+import {settingIcons} from '../interface/settingIcons';
 import {useEffect,useRef,useState,type ComponentType,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {useMobileBack} from './useMobileBack';
@@ -14,6 +15,7 @@ function dialogControls(dialog: HTMLElement) {
 }
 
 export function SettingsRow({label,detail,icon:Icon,end,onClick}:{label:string;detail?:string;icon?:ComponentType<{size?:number}>;end?:ReactNode;onClick:()=>void}){
+ Icon??=settingIcons[label];
  return <button type="button" className="phone-setting-row" onClick={onClick}>{Icon&&<Icon size={23}/>}<span><strong>{label}</strong>{detail&&<small>{detail}</small>}</span>{end!=null&&<span className="phone-setting-end">{end}</span>}</button>;
 }
 export function SettingsHero({icon:Icon,title,detail}:{icon:ComponentType<{size?:number}>;title:string;detail:string}){

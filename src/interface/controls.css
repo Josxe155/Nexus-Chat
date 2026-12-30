@@ -1,0 +1,312 @@
+/* Settings share the active workspace palette, including custom accent and contrast. */
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .settings-center[data-page]{
+  --page-gap:clamp(10px,3.6vw,20px);
+  & .settings-heading{border:0!important;background:var(--ui-panel)!important;box-shadow:0 1px 0 var(--ui-line);z-index:3}
+  & .settings-heading h2{font:650 19px/1.28 var(--title-face)!important;letter-spacing:-.55px;overflow-wrap:anywhere}
+  & .settings-heading button{flex-shrink:0}
+  & .settings-heading button>svg{stroke-width:1.85}
+  &:not([data-page=""]) .settings-scroll{background:var(--ui-soft)!important;scroll-padding-block:14px;overscroll-behavior:contain;padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group,.phone-help-article,.settings-form,.official-profile-fields,.application-lock-setting,.phone-usage-totals,.phone-help-feedback,.phone-focus-times,.settings-push){
+   box-sizing:border-box;width:auto!important;max-width:100%;margin:12px var(--page-gap)!important;padding:6px 0!important;overflow-wrap:anywhere;
+   background:var(--ui-panel)!important;border:1px solid var(--ui-line)!important;border-radius:21px!important;box-shadow:none!important;
+  }
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group) :is(h3,.phone-setting-section-title){
+   padding:12px 16px 6px!important;margin:0!important;color:var(--ui-positive)!important;font:700 14px/1.4 var(--title-face)!important;letter-spacing:-.15px
+  }
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group)>:is(button,label):first-child{border-radius:18px 18px 0 0!important}
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group)>:is(button,label):last-child{border-radius:0 0 18px 18px!important}
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group)>:is(button,label):only-child{border-radius:18px!important}
+  &:not([data-page=""]) .settings-scroll :is(.phone-setting-row,.phone-setting-toggle,.setting-toggle,.setting-row){
+   align-items:center;min-height:58px!important;gap:13px!important;box-sizing:border-box;min-width:0!important;padding:12px 15px!important;line-height:1.35!important;
+   &>span{min-width:0;overflow-wrap:anywhere}
+   & strong{font:500 15.5px/1.36 system-ui!important;color:inherit!important}
+   & small{font:400 13.5px/1.42 system-ui!important;color:var(--ui-muted)!important;margin-top:3px!important}
+   &:not(.settings-danger)>svg:first-child{color:var(--ui-positive)!important;flex:0 0 21px!important;width:21px!important;height:21px!important;stroke-width:1.8}
+  }
+  & .settings-scroll :is(.phone-setting-note,.phone-ref-note){color:var(--ui-muted)!important;padding:10px 18px!important;font:400 14px/1.48 system-ui!important;overflow-wrap:anywhere}
+  & .settings-scroll :is(.phone-settings-hero,.phone-settings-empty){padding:28px 20px 20px!important;text-align:center;background:transparent!important}
+  & .settings-scroll .phone-settings-hero>span{display:inline-grid!important;place-items:center;width:78px!important;height:78px!important;border-radius:26px;background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+  & .settings-scroll :is(.phone-settings-hero,.phone-settings-empty,.phone-help-brand) h3{font:700 21px/1.3 var(--title-face)!important;color:var(--ui-ink)!important;letter-spacing:-.6px}
+  & .settings-scroll :is(.settings-primary,.phone-settings-primary,.reference-bottom-button,.settings-push button):not(.settings-danger){border:0!important;border-radius:26px!important;background:var(--ui-accent)!important;color:#072b1c!important;min-height:46px!important;padding:11px 18px!important;font:600 15px/1.35 system-ui!important;white-space:normal!important}
+  & .settings-scroll :is(.phone-settings-text-action,.phone-inline-link){color:var(--ui-positive)!important;min-height:44px!important}
+  & .settings-scroll :is(.settings-form,.phone-help-feedback,.settings-push,.phone-help-article,.phone-usage-totals,.phone-focus-times){padding:18px!important}
+  & .settings-scroll :is(.settings-form,.phone-help-feedback,.phone-focus-times,.application-lock-setting,.phone-help-article) :is(input,textarea,select):not([type=checkbox],[type=file],[type=radio]){
+   background:var(--ui-soft)!important;color:var(--ui-ink)!important;border:1px solid var(--ui-line)!important;border-radius:14px!important;padding:12px!important;box-sizing:border-box;min-width:0;max-width:100%;font-size:16px!important}
+  & .settings-scroll :is(.settings-radio,.setting-select){gap:14px!important;min-height:52px;padding:12px 18px!important;line-height:1.42;accent-color:var(--ui-positive)}
+  & .settings-scroll .settings-push{
+   background:var(--ui-wash)!important;border:0!important;
+   & p{font:400 14px/1.48 system-ui!important;color:var(--ui-ink)!important;margin:0 0 14px!important}
+   & button{width:100%;background:var(--ui-panel)!important;color:var(--ui-positive)!important}
+  }
+  & .phone-privacy-card,& .privacy-review-card{background:var(--ui-wash)!important;color:var(--ui-ink)!important;border-radius:22px!important;padding:18px!important;margin:14px var(--page-gap)!important;width:auto!important}
+  & :is(.phone-privacy-card,.privacy-review-card) :is(button,svg){color:var(--ui-positive)!important}
+  & .phone-privacy-card p{line-height:1.48!important}
+  & .account-settings-page .account-logout{margin:12px var(--page-gap)!important;width:calc(100% - 2 * var(--page-gap))!important;border-radius:18px!important;background:var(--ui-panel)!important}
+  & .settings-scroll .settings-danger{color:var(--ui-danger)!important}
+  & .settings-scroll :is(.reference-account-page,.official-chat-lists,.phone-event-library,.phone-profile-page,.appearance-settings){background:var(--ui-panel)!important;min-height:100%}
+  & .settings-scroll .reference-account-page{padding-top:12px!important}
+  & .settings-scroll .reference-icon-row{border-radius:14px!important}
+  & .settings-scroll .reference-icon-row svg:first-child{stroke-width:1.75}
+  & .settings-scroll .phone-color-grid{box-sizing:border-box;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(46px,1fr))!important;gap:14px!important;margin:10px 14px!important;padding:14px!important;justify-items:center;max-width:100%;width:auto!important;background:var(--ui-panel)!important;border-radius:20px!important}
+  & .settings-scroll .phone-icon-grid{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;padding:10px!important;
+   & button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;width:100%!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important;position:relative!important;padding:14px 2px!important;border:2px solid transparent!important;background:var(--ui-soft)!important;border-radius:17px!important;color:var(--ui-ink)!important}
+   & button[aria-pressed=true]{border-color:var(--ui-positive)!important;background:var(--ui-wash)!important}
+   & button img{width:min(62px,82%)!important;height:auto!important;aspect-ratio:1;border-radius:13px;object-fit:contain}
+   & button span{display:block;font:500 13px/1.3 system-ui}
+   & button svg{position:absolute!important;inset:4px 4px auto auto!important;box-sizing:border-box;transform:none!important;width:19px!important;height:19px!important;border-radius:50%!important;background:var(--ui-accent)!important;color:#052719!important;padding:3px}
+  }
+  & .phone-gallery button,& .wallpaper-grid button,& .style-presets button{border-radius:16px!important;border-color:var(--ui-line)}
+  & .settings-scroll .chat-style-preview{border-radius:20px!important;overflow:hidden}
+  & .settings-scroll .official-storage-meter{border-radius:12px;overflow:hidden;height:12px}
+  & .settings-scroll .phone-usage-totals{color:var(--ui-ink)!important}
+  & .settings-scroll .phone-usage-totals strong{font:700 28px/1.25 var(--title-face)!important;letter-spacing:-.8px}
+  & .settings-scroll :is(.phone-help-topics,.phone-help-feedback,.phone-help-article,.support-panel){color:var(--ui-ink)!important}
+  & .settings-scroll :is(.phone-help-article,.support-panel,.phone-help-feedback) :is(p,small){font:400 15px/1.58 system-ui!important;color:var(--ui-muted)!important;overflow-wrap:anywhere}
+  & .settings-scroll .phone-help-brand img{width:64px!important;height:64px!important}
+  & .settings-scroll .support-panel{background:var(--ui-panel);border-radius:20px;margin:14px var(--page-gap)!important;padding:14px!important;max-width:740px;width:auto!important}
+  & .settings-scroll .support-panel :is(h2,h3){font:650 18px/1.4 var(--title-face)!important;color:var(--ui-ink)!important;margin-block:14px!important}
+  & .settings-scroll .support-panel button.setting-row{border-bottom:1px solid var(--ui-line)!important}
+  & .phone-settings-about .web-about-brand{
+   border-radius:24px;background:linear-gradient(180deg,var(--ui-wash),var(--ui-panel))!important;margin:12px!important;padding:24px 16px!important;
+   & h3{font:800 27px/1.3 var(--title-face)!important;letter-spacing:-1.2px}
+   & img{margin:0 auto 12px!important;width:84px!important;height:84px!important}
+   & p{font-size:15px!important;line-height:1.5}
+  }
+  & .web-about-links :is(button,a){gap:14px!important;padding:14px!important;line-height:1.45!important}
+  & .web-about-links svg{flex:none;color:var(--ui-positive)!important}
+  & .phone-profile-page .phone-profile-photo{isolation:isolate}
+  & .settings-scroll .phone-profile-page .phone-setting-row>svg:first-child{box-sizing:content-box;flex:none!important}
+  & .settings-scroll .phone-profile-page .phone-setting-row{border-bottom:1px solid var(--ui-line)!important}
+  & .settings-scroll .phone-profile-page .phone-setting-row small{color:var(--ui-ink)!important;font-size:16px!important}
+ }
+ & .settings-center.mobile-settings[data-page=""]{
+  & .settings-heading{box-shadow:0 3px 12px rgb(0 0 0 / calc(.12 * var(--settings-collapse,0)))!important}
+  & .settings-heading h2.settings-home-title{transform-origin:left center;transform:scale(calc(1.1 - .1 * var(--settings-collapse,0)));opacity:1!important}
+  & .phone-settings-identity{opacity:calc(1 - .65 * var(--settings-collapse,0));transform:scale(calc(1 - .04 * var(--settings-collapse,0)));transform-origin:50% bottom}
+ }
+ &:is([data-motion=off],[data-contrast=high]) .settings-center.mobile-settings[data-page=""] :is(.settings-home-title,.phone-settings-identity){opacity:1!important;transform:none!important}
+ & .settings-center.mobile-settings[data-page] .settings-scroll :is(.phone-settings-group,.account-settings-group) :is(.phone-setting-row,.phone-setting-toggle)+:is(.phone-setting-row,.phone-setting-toggle){border-top:1px solid color-mix(in srgb,var(--ui-line) 60%,transparent)!important}
+ & .phone-settings-dialog{border-radius:24px!important;color:var(--ui-ink)!important;background:var(--ui-panel)!important}
+ & .phone-settings-dialog h3{font:650 20px/1.35 var(--title-face)!important;letter-spacing:-.5px!important}
+ & .phone-settings-dialog :is(input[type=radio],input[type=checkbox]){accent-color:var(--ui-positive)}
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .settings-center .invite-friends{
+  background:var(--ui-panel);color:var(--ui-ink);width:min(480px,calc(100% - 24px));margin:12px auto;padding:22px 16px;box-sizing:border-box;border-radius:24px;text-align:center;
+  &>svg{width:52px;height:52px;background:var(--ui-wash);color:var(--ui-positive);border-radius:18px;padding:12px;margin:auto}
+  & h3{font:700 22px/1.35 var(--title-face)!important;color:var(--ui-ink)!important;letter-spacing:-.55px;margin:12px auto 8px!important}
+  & p{color:var(--ui-muted)!important;font:400 14px/1.5 system-ui;margin:6px auto}
+  & .share-qr{background:transparent!important;display:grid;gap:4px;justify-items:center;padding:6px 0!important;margin:0!important;border:none!important;min-height:0!important}
+  & .share-qr img{width:min(218px,100%)!important;max-width:100%!important;height:auto!important;background:white!important;padding:0!important;border-radius:15px;border:1px solid var(--ui-line);image-rendering:pixelated}
+  & .share-qr a{display:flex;gap:7px;align-items:center;justify-content:center;color:var(--ui-positive)!important;min-height:44px!important;font-size:14px}
+  & input{border:none!important;border-radius:14px!important;background:var(--ui-soft)!important;text-align:center;font-size:16px!important;width:100%;box-sizing:border-box;padding:12px!important;color:var(--ui-ink)!important}
+  & .invite-actions{display:grid;gap:9px;margin-top:14px}
+  & button{display:flex;gap:10px;align-items:center;justify-content:center;border-radius:26px!important;background:var(--ui-wash)!important;color:var(--ui-positive)!important;min-height:46px;font-size:15px;font-weight:600}
+  & button:first-child{background:var(--ui-accent)!important;color:#062319!important}
+  & button svg{width:20px}
+ }
+ & .settings-center.phone-qr-page{
+  background:var(--ui-panel)!important;
+  & .phone-qr-tabs{display:flex!important;gap:4px;background:var(--ui-soft)!important;margin:10px 12px!important;padding:4px!important;flex-shrink:0;border-radius:26px!important;border:none!important}
+  & .phone-qr-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;border:0!important;border-radius:24px!important;min-height:44px!important;color:var(--ui-muted)!important;font:550 14px/1.3 system-ui!important;padding:6px!important;flex:1}
+  & .phone-qr-tabs button::after{display:none!important}
+  & .phone-qr-tabs button[aria-pressed=true]{background:var(--ui-panel)!important;color:var(--ui-positive)!important;box-shadow:0 1px 5px #0001}
+  & .phone-qr-tabs svg{width:19px;height:19px;flex:none}
+  & .phone-qr-content{padding:18px 14px 32px!important;max-width:460px;margin:auto;box-sizing:border-box}
+  & .phone-qr-card{display:flex!important;flex-direction:column;align-items:center;gap:6px;padding:20px!important;border-radius:26px!important;background:linear-gradient(var(--ui-wash),var(--ui-soft))!important;border:none!important;margin:0 auto!important;height:auto!important;width:100%!important;box-sizing:border-box}
+  & .phone-qr-avatar{width:72px!important;height:72px!important;border:3px solid var(--ui-panel)!important;border-radius:50%;position:static!important;transform:none!important;margin:0 0 6px!important;object-fit:cover}
+  & .phone-qr-card strong{font:700 19px/1.35 var(--title-face)!important;overflow-wrap:anywhere;color:var(--ui-ink)!important;text-align:center}
+  & .phone-qr-card small,& .phone-qr-content p{color:var(--ui-muted)!important;font-size:14px!important;line-height:1.5!important;text-align:center}
+  & .phone-qr-image{width:min(232px,100%)!important;height:auto!important;padding:0!important;border-radius:16px!important;background:white;image-rendering:pixelated;margin:8px 0 0!important}
+  & .phone-qr-menu button{display:flex;gap:12px;align-items:center;min-height:50px;color:var(--ui-ink)!important}
+  & .phone-qr-menu svg{color:var(--ui-positive)!important;width:20px;flex:none}
+  & .phone-qr-scan{background:#0b171c!important;color:white!important;border-radius:24px;margin:10px;padding:14px!important}
+  & .phone-qr-camera{border-radius:20px!important;overflow:hidden;max-height:48dvh}
+  & .phone-qr-scan footer :is(label,button){background:#ffffff1f!important;color:white!important;min-height:48px;min-width:48px;border-radius:25px!important;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px!important;width:auto!important}
+ }
+ & .phone-inbox-search{
+  background:var(--ui-panel)!important;color:var(--ui-ink)!important;
+  & header{background:var(--ui-panel)!important;gap:8px;padding:10px!important;border-color:var(--ui-line)!important}
+  & header input{font-size:16px!important;color:var(--ui-ink)!important}
+  &>nav[aria-label]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(122px,1fr))!important;gap:9px!important;padding:14px!important;white-space:normal!important;height:auto!important;max-height:55dvh!important;overflow:auto;flex-shrink:0}
+  &>nav[aria-label] button{display:flex!important;align-items:center;justify-content:start!important;gap:10px!important;background:var(--ui-soft)!important;color:var(--ui-ink)!important;min-height:51px!important;border-radius:16px!important;border:none!important;padding:10px!important;font:500 14px/1.3 system-ui!important}
+  &>nav[aria-label] button:hover{background:var(--ui-wash)!important}
+  &>nav[aria-label] svg{color:var(--ui-positive)!important;width:20px!important;height:20px!important;flex:none}
+  & .phone-search-chip{background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+  & .phone-search-result{padding-block:12px!important;border-color:var(--ui-line)!important}
+ }
+ & .mobile-menu[role=menu] button>svg:first-child{
+  color:var(--ui-positive)!important;width:34px!important;height:34px!important;flex:0 0 34px!important;padding:7px;box-sizing:border-box;background:var(--ui-wash);border-radius:12px
+ }
+ & .mobile-menu[role=menu]>button{padding-block:7px!important;gap:12px!important}
+ & .mobile-chat-row.official-chat-row .chat-list-avatar img{background:var(--ui-soft)!important;padding:6px!important}
+ & .official-chat{
+  background:var(--ui-soft)!important;min-height:100%;color:var(--ui-ink)!important;
+  &>header{display:flex;gap:12px!important;padding:18px 14px!important;background:var(--ui-wash)!important;color:var(--ui-ink)!important;border-radius:20px!important}
+  &>header strong{font:700 18px/1.3 var(--title-face)}
+  &>header svg{color:var(--ui-positive)!important}
+  &>header div{flex:1}
+  &>header p{margin-top:6px;color:var(--ui-muted)!important}
+  & ol li{background:var(--ui-panel)!important;border-radius:6px 20px 20px!important;padding:18px!important;width:min(100%,620px)!important;box-shadow:0 2px 7px #0001}
+  & ol li small{background:var(--ui-wash)!important;color:var(--ui-positive)!important;padding:5px 10px;border-radius:14px}
+  & ol li h2{font:700 19px/1.35 var(--title-face);margin-top:16px}
+  & ol li p{font:400 15px/1.5 system-ui}
+ }
+ & .feature-dialog.capture-dialog:has(.camera-invite){
+  & .camera-invite>svg{width:96px!important;height:78px!important;color:var(--ui-positive)!important;background:var(--ui-wash)!important;border-radius:24px!important;padding:16px!important}
+  & .camera-invite p{max-width:280px!important}
+  & .feature-actions{justify-content:center!important}
+ }
+}
+
+/* Call controls stay in a dark surface so they remain legible on camera feeds. */
+html:root .nexus-call-screen:not(.is-minimized){
+ --call-glass:#14262df5;
+ color:#f4faf8;background:radial-gradient(ellipse at 50% 30%,#19493e,#0b2224 55%,#071619);border-color:#ffffff1c;
+ &.is-video{background:#081417}
+ & .call-screen-header{padding:calc(14px + env(safe-area-inset-top)) 14px 14px;gap:10px;align-items:center;background:linear-gradient(#06181880,transparent)}
+ & .call-screen-header>button{width:44px;height:44px;background:#ffffff15!important;color:#fff!important;border:1px solid #ffffff14;backdrop-filter:blur(12px)}
+ & .call-screen-header h2{font:650 clamp(19px,5.5vw,25px)/1.3 "Plus Jakarta Sans",system-ui;letter-spacing:-.6px}
+ & .call-screen-header p{color:#c9dcd5;font-size:14px}
+ & .call-kind{display:block;font:550 12px/1.4 system-ui;color:#97ebc9;letter-spacing:.25px;margin-bottom:4px}
+ & .call-person-avatar{width:min(46vw,208px,32dvh);box-shadow:0 0 0 6px #ffffff10,0 0 0 24px #8dffd406,0 14px 50px #0003;position:relative}
+ & .call-person-avatar img{object-fit:cover;border-radius:50%}
+ & .call-self-preview{border-radius:21px!important;box-shadow:0 6px 26px #0006;border:1px solid #ffffff40;overflow:hidden}
+ & .call-self-preview button{height:40px;width:40px;background:#071b20ac;border-radius:50%}
+ & .call-self-preview span{padding:4px 9px;border-radius:14px;background:#071b20aa}
+ & .call-screen-bottom{padding:10px 10px max(12px,env(safe-area-inset-bottom))}
+ & .call-screen-controls{background:var(--call-glass);border:1px solid #ffffff16;box-shadow:0 10px 30px #0002;gap:17px 6px;padding:20px 10px;border-radius:30px}
+ & .call-screen-controls>button{gap:7px;min-width:0;color:#f1f6f5}
+ & .call-screen-controls>button>span{width:clamp(48px,15vw,60px);height:clamp(48px,15vw,60px);border-radius:50%;background:#2c4147;color:#f4faf8}
+ & .call-screen-controls>button.is-on>span{background:#e4fff2;color:#0d3428}
+ & .call-screen-controls>button.is-danger>span{background:#eb3855;color:white}
+ & .call-screen-controls small{font:500 12px/1.25 system-ui;white-space:normal;overflow-wrap:anywhere}
+ &.is-video .call-screen-controls{padding:12px 6px;gap:4px;border-radius:36px}
+ &.is-video .call-screen-controls>button>span{width:clamp(43px,13vw,53px);height:clamp(43px,13vw,53px)}
+ & :is(.call-confirm,.call-more-sheet,.call-output-menu,.call-invite-list){border:1px solid #ffffff1a;background:var(--call-glass);color:#f4faf8;border-radius:24px;max-height:70dvh;overflow-y:auto}
+ & .call-more-sheet button{min-height:44px}
+ & .call-reactions{display:flex;justify-content:space-between;gap:3px}
+ & .call-reactions button{min-width:0;flex:1}
+ & .call-inline-notice{background:#16383a;color:#fff;border-radius:18px}
+ @media(max-height:520px){
+  & .call-screen-header{padding-block:6px}
+  & .call-screen-controls{display:flex;padding:8px;gap:4px;justify-content:space-evenly}
+  & .call-screen-controls>button>span{width:44px;height:44px}
+  & .call-screen-controls>button small{display:none}
+  & .call-person-avatar{max-width:27dvh}
+ }
+}
+html:root .incoming-call-notice{background:linear-gradient(135deg,#183c36,#102329);border:1px solid #ffffff1c;border-radius:25px;color:white;box-shadow:0 12px 48px #0004}
+html:root .incoming-call-person img{border:2px solid #9cedc6;object-fit:cover}
+html:root .incoming-call-actions button{min-height:46px;border-radius:25px}
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .nexus-chat-window .chat-composer .messenger-send{display:grid;place-items:center;background:var(--ui-accent)!important;color:#072d1d!important;box-shadow:0 2px 6px #0002!important}
+ & .messenger-microphone{touch-action:none;user-select:none;-webkit-touch-callout:none}
+ & .messenger-microphone svg{width:25px!important;height:25px!important;stroke-width:2!important}
+ & .mobile-voice-reference{
+  --voice-record-danger:var(--ui-danger);--voice-record-panel:var(--ui-panel);
+  background:var(--ui-panel)!important;color:var(--ui-ink)!important;padding:10px!important;border-radius:24px!important;box-shadow:0 3px 18px #0001;
+  &[data-held=true]{background:transparent!important;padding:0!important;box-shadow:none!important}
+  & .mobile-held-line{height:49px;background:var(--ui-panel)!important;color:var(--ui-muted)!important;gap:6px;padding:0 68px 0 12px;box-shadow:0 2px 7px #0002}
+  & .mobile-held-line time{color:var(--ui-ink);font:500 17px/1.3 system-ui;font-variant-numeric:tabular-nums}
+  & .mobile-held-line>span{font-size:clamp(11px,3.4vw,14px);min-width:0}
+  & .mobile-held-button{width:72px;height:72px;bottom:-5px;right:-5px;background:var(--ui-accent)!important;color:#072716!important;box-shadow:0 0 0 7px color-mix(in srgb,var(--ui-accent) 23%,transparent)}
+  & .mobile-held-button svg{width:32px;height:32px;stroke-width:2}
+  & .mobile-lock-rail{background:var(--ui-panel)!important;color:var(--ui-ink)!important;box-shadow:var(--ui-shadow);right:3px;width:52px;bottom:54px;height:124px;border:1px solid var(--ui-line)}
+  & .mobile-lock-rail .voice-lock-icon{color:var(--ui-positive)!important}
+  & .mobile-lock-rail[data-engaging=true]{background:var(--ui-wash)!important;border-color:var(--ui-positive)}
+  & .mobile-lock-rail>svg:last-child{color:var(--ui-muted)!important}
+  & .voice-mode{display:flex;align-items:center;gap:6px;color:var(--ui-positive);font:600 12px/1.4 system-ui;justify-content:center;margin:1px auto 8px}
+  & .mobile-record-top{background:var(--ui-soft)!important;border-radius:24px;margin:0 0 10px!important;padding:0 10px!important;gap:10px!important;box-sizing:border-box}
+  & .mobile-record-top time{font:500 17px/1.4 system-ui;color:var(--ui-ink)!important;font-variant-numeric:tabular-nums}
+  & .record-live-wave i{background:var(--ui-positive)!important;border-radius:4px}
+  & .voice-once{color:var(--ui-muted)!important}
+  & .voice-once[aria-pressed=true]{color:var(--ui-positive)!important;background:var(--ui-wash)!important}
+  & .mobile-record-bottom{gap:12px!important;align-items:center}
+  & .mobile-record-bottom button{height:48px!important;min-width:48px!important;box-sizing:border-box;border-radius:25px!important}
+  & .mobile-record-bottom button:first-child{background:color-mix(in srgb,var(--ui-danger) 10%,var(--ui-panel))!important;color:var(--ui-danger)!important}
+  & .mobile-record-bottom .mobile-record-pause{background:var(--ui-soft)!important;color:var(--ui-ink)!important;font-weight:600!important}
+  & .mobile-record-bottom .mobile-record-pause[data-paused=true]{background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+  & .mobile-record-bottom .voice-send{background:var(--ui-accent)!important;color:#092416!important}
+ }
+}
+@keyframes nc-record-ring{0%,100%{box-shadow:0 0 0 5px #21c0633d}50%{box-shadow:0 0 0 13px #21c06314}}
+@keyframes nc-record-open{from{opacity:.5;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes nc-call-ripple{from{opacity:.75;transform:scale(1)}to{opacity:0;transform:scale(1.4)}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]){
+  & .mobile-voice-reference .mobile-held-button{animation:nc-record-ring 1.3s ease-in-out infinite!important}
+  & .mobile-voice-reference[data-held=false],& .voice-mode{animation:nc-record-open .2s ease-out}
+  & .mobile-lock-rail,& .call-screen-controls button span,& .messenger-microphone{transition:background .18s,box-shadow .18s,scale .16s}
+  & .messenger-microphone:active,& .call-screen-controls button:active span{scale:.92}
+  & .nexus-call-screen[data-connected=false] .call-person-avatar::after{content:"";position:absolute;inset:0;border:2px solid #9bffce55;border-radius:50%;animation:nc-call-ripple 1.65s ease-out infinite}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html:root .settings-center.mobile-settings[data-page=""] :is(.settings-home-title,.phone-settings-identity){opacity:1!important;transform:none!important}
+}
+html:root .nexus-call-screen:not(.is-minimized){
+ &.is-audio .call-person-avatar{inset:auto!important;transform:none!important;align-self:center;justify-self:center}
+ & .call-screen-controls .is-danger svg{transform:none!important}
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .phone-qr-scan>p{color:#e7f4f1!important;text-align:center}
+ & .settings-center.phone-qr-page .phone-qr-tabs button{text-transform:none!important}
+ & .settings-center.phone-qr-page .phone-qr-card .phone-qr-image{width:min(218px,100%)!important}
+ & .settings-center .invite-friends .share-qr img{width:min(185px,100%)!important}
+ & .settings-center .invite-friends{padding:16px!important}
+ & .settings-center .invite-friends>svg{width:45px;height:45px}
+ & .phone-settings-about .about-details{width:100%;margin:18px auto 0;text-align:start;font-size:14px!important;color:var(--ui-muted)}
+ & .about-details summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--ui-positive);font-weight:600}
+ & .settings-center .account-detail,& .settings-center .report-reference-page .reference-report-section{
+  margin:14px!important;border-radius:20px!important;padding:20px!important;background:var(--ui-panel)!important;color:var(--ui-ink)!important;
+  & h3{font:700 19px/1.35 var(--title-face)!important;color:var(--ui-ink)!important;margin:12px 0!important}
+  & p{font:400 15px/1.5 system-ui!important;color:var(--ui-muted)!important}
+  &>svg{color:var(--ui-positive)}
+ }
+ & .settings-center .report-reference-page .reference-report-section .reference-icon-row{padding:10px 0!important;gap:10px!important}
+ & .settings-center[data-page=delete] .settings-form h3{font:700 19px/1.4 var(--title-face)!important;color:var(--ui-danger)!important}
+ & .settings-center[data-page] .settings-scroll .reference-password-checks{color:var(--ui-muted)!important;line-height:1.6}
+ & .reference-outlined-field input{font-size:16px!important;color:var(--ui-ink)!important;background:var(--ui-soft)!important;border-radius:14px}
+ & .settings-center .official-chat-lists{
+  padding:14px!important;margin-top:0!important;box-sizing:border-box;
+  & .list-illustration{margin:10px auto 20px;justify-content:center}
+  & .list-illustration svg{background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+  & .list-built-in,& .list-entry{padding:12px!important;gap:14px!important;min-height:64px!important;background:var(--ui-soft)!important;border:0!important;border-radius:15px!important;margin:8px 0!important}
+  & h3{color:var(--ui-positive)!important;padding:10px 0;font:650 16px/1.35 var(--title-face)!important}
+  & .official-list-name input{font-size:16px!important;border-color:var(--ui-line)!important;background:var(--ui-soft)!important}
+ }
+ & .phone-event-library .event-heading{
+  display:flex;gap:14px;align-items:center;color:var(--ui-ink);padding:18px!important;background:var(--ui-wash);border-radius:19px;margin:12px;
+  & svg{flex:none;color:var(--ui-positive)}
+  & strong{font:700 16px/1.35 var(--title-face)}
+  & small{display:block;font:400 13px/1.4 system-ui;color:var(--ui-muted);margin-top:4px}
+ }
+ & .phone-event-library .library-controls{padding:8px 14px!important;gap:10px!important;flex-wrap:wrap}
+ & .phone-event-library .library-controls label{min-width:140px!important;flex:1}
+ & .phone-event-library .library-controls input{min-width:0!important;font-size:16px!important}
+ & .phone-event-library .library-controls select{max-width:100%!important;padding-inline:10px!important}
+ & .settings-center[data-page] .settings-scroll .settings-radio{background:var(--ui-panel)!important;min-height:54px!important;margin:6px 12px!important;width:auto!important;border-radius:14px!important}
+ & .settings-center[data-page] .settings-scroll :is(.settings-radios,.settings-people){background:transparent!important}
+ & .settings-center .phone-chat-settings .phone-settings-group{margin-top:12px!important}
+ & .settings-center .settings-scroll :is(.phone-notification-settings,.phone-chat-settings)>.phone-setting-toggle{margin:12px!important;background:var(--ui-panel)!important;border-radius:18px!important;width:auto!important}
+ & .settings-center .phone-profile-page{padding-top:4px!important}
+ & .settings-center .official-appearance .phone-gallery button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ui-positive)!important}
+ & .capture-dialog[data-camera] .feature-actions button{border-radius:24px!important;min-width:44px;min-height:44px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+ & .capture-dialog[data-camera] :is(video,img){border-radius:18px;max-height:52dvh;object-fit:contain}
+ & .capture-dialog[data-camera=idle] .camera-invite{padding-top:16px;background:linear-gradient(var(--ui-wash),transparent);border-radius:20px}
+ & .capture-dialog[data-camera=idle] .camera-invite>svg{background:none!important}
+ & .settings-center .phone-help-article summary,& .support-panel details summary{color:var(--ui-ink)!important;font-weight:550;min-height:44px;cursor:pointer}
+}
+
+/* Allow long settings titles on compact screens. A legal document has its own back button. */
+@media (max-width: 700px) {
+ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center[data-page]:not([data-page=""]) {
+  & .settings-heading h2 {white-space:normal!important;line-height:1.18!important;text-wrap:balance;min-width:0}
+  &:has(.support-panel .official-subheading) .settings-heading {display:none!important}
+  & .settings-scroll .support-panel .official-subheading {position:sticky;top:0;z-index:1;background:var(--ui-panel)!important}
+ }
+}

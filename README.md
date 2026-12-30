@@ -31,7 +31,7 @@ Una interfaz adaptable a móvil, tablet y computadora.
 
 [Ver la web](https://nexus-chat-nc.web.app/) · [Instalación](#-inicio-rápido) · [Configuración](#-configuración) · [Documentación](#-documentación)
 
-El código de AdSense se carga en la [guía pública](https://nexus-chat-nc.web.app/guia.html). La portada incluye la metaetiqueta para verificar la propiedad del sitio. El archivo de vendedores autorizados se publica en [ads.txt](https://nexus-chat-nc.web.app/ads.txt).
+La [guía pública](https://nexus-chat-nc.web.app/guia.html) incluye búsqueda local y no carga anuncios. La portada incluye la metaetiqueta para verificar la propiedad del sitio. El archivo de vendedores autorizados se publica en [ads.txt](https://nexus-chat-nc.web.app/ads.txt).
 
 </div>
 
@@ -263,6 +263,8 @@ La versión **26.119** incluye la portada y la guía pública en [sitemap.xml](h
 Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que su URL coincida con la canónica. Tras desplegar, verifica que el mapa devuelve XML antes de enviarlo a Google Search Console.
 
 ### Versión de la web
+
+La [versión **26.128**](docs/MESSENGER-26.128.md) reorganiza Ajustes, el perfil y la ayuda, renueva las tarjetas QR y los controles de llamadas y grabación, y añade búsqueda en la guía pública.
 
 La [versión **26.127**](docs/MESSENGER-26.127.md) renueva la carga, los filtros vacíos, Ajustes, Novedades, comunidades, llamadas, fichas de contacto, archivos y Nexus AI. Incluye seis GIF originales con búsqueda local.
 

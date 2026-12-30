@@ -1,38 +1,11 @@
+import {makeShareCard} from '../interface/contactCard';
 import {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, MoreVertical, Share2} from 'lucide-react';
+import {ArrowLeft, MoreVertical, ImageUp, ScanLine, QrCode, RotateCcw} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {contactCodeURL, resolveContactCode, updateContactCode, validContactCode, watchContactCode} from './contactCode';
 import PhoneContactScanner from './PhoneContactScanner';
 import {SettingsDialog} from './MobileSettingsControls';
 import {useMobileBack} from './useMobileBack';
-
-async function makeShareCard(qr: string, name: string) {
-  const image = new Image();
-  image.src = qr;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = 480;
-  canvas.height = 680;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return qr;
-  ctx.fillStyle = '#148647';
-  ctx.fillRect(0, 0, 480, 680);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(46, 119, 388, 414);
-  ctx.textAlign = 'center';
-  ctx.font = '600 30px system-ui';
-  ctx.fillText('Nexus Chat', 240, 79, 388);
-  ctx.fillStyle = '#102018';
-  ctx.font = '600 26px system-ui';
-  ctx.fillText(name, 240, 169, 345);
-  ctx.font = '18px system-ui';
-  ctx.fillText('Contacto de Nexus Chat', 240, 204, 345);
-  ctx.drawImage(image, 94, 223, 292, 292);
-  ctx.fillStyle = '#fff';
-  ctx.font = '18px system-ui';
-  ctx.fillText('Escanea este código para abrir el contacto.', 240, 597, 410);
-  return canvas.toDataURL('image/png');
-}
 
 export function ContactCodeConfirmation({token, uid, onClose, onContact}: {
   token: string; uid: string; onClose: () => void; onContact: (uid: string) => Promise<void>;
@@ -124,7 +97,7 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     if (!token) return;
     let active = true;
     import('qrcode').then(module => (module.default || module).toDataURL(contactCodeURL(token), {
-      width:480, margin:3, errorCorrectionLevel:'M',
+      width:480, margin:4, errorCorrectionLevel:'M',
     })).then(async image => {
       if(!active)return;
       setRendered({token,qr:image});
@@ -153,11 +126,10 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       'contacto-nexus.png', {type:'image/png'});
     try {
       if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
-      else if (navigator.share) await navigator.share({title:'Contacto de Nexus Chat', url:contactCodeURL(token)});
       else {
         const link=document.createElement('a');
         link.href=shareCard;link.download=file.name;link.click();
-        setMessage('Código QR guardado.');
+        setMessage('Descarga iniciada.');
       }
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) setMessage('No se pudo compartir el código.');
@@ -171,16 +143,16 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       <button type="button" aria-label="Volver del código QR" onClick={onBack}><ArrowLeft/></button>
       <h2>Código QR</h2>
       {!scan&&<div className="phone-settings-actions" ref={menuRef}>
-        <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><Share2 size={21}/></button>
+        <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><ImageUp size={23}/></button>
         <button type="button" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={22}/></button>
         {menu&&<div className="phone-qr-menu">
-          <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}>Restablecer código QR</button>
+          <button type="button" disabled={busy||!token} onClick={()=>{setMenu(false);setReset(true);}}><RotateCcw/>Restablecer código QR</button>
         </div>}
       </div>}
     </header>
     <nav className="phone-qr-tabs" aria-label="Código QR de contacto">
-      <button type="button" aria-pressed={!scan} onClick={()=>{setScan(false);setMenu(false);}}>Mi código</button>
-      <button type="button" aria-pressed={scan} onClick={()=>{setScan(true);setMenu(false);}}>Escanear código</button>
+      <button type="button" aria-pressed={!scan} onClick={()=>{setScan(false);setMenu(false);}}><QrCode/>Mi código</button>
+      <button type="button" aria-label="Escanear código" aria-pressed={scan} onClick={()=>{setScan(true);setMenu(false);}}><ScanLine/>Escanear</button>
     </nav>
     <div className="settings-scroll">
       {scan?<PhoneContactScanner paused={!!target} onCode={setTarget}/>:<div className="phone-qr-content">
@@ -198,7 +170,7 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     {reset&&<SettingsDialog title="¿Deseas restablecer el código QR?" onClose={()=>{if(!busy)setReset(false);}} actions={<>
       <button type="button" disabled={busy} onClick={()=>setReset(false)}>Mantener</button>
       <button type="button" disabled={busy} onClick={()=>void load(true)}>{busy?'Restableciendo…':'Restablecer'}</button>
-    </>}><p>El código QR existente dejará de funcionar.</p>{message&&<p role="alert">{message}</p>}</SettingsDialog>}
+    </>}><p>Tu código anterior dejará de funcionar. Comparte el nuevo solo con las personas que elijas.</p>{message&&<p role="alert">{message}</p>}</SettingsDialog>}
     {target&&<ContactCodeConfirmation token={target} uid={user.uid} onClose={()=>setTarget('')} onContact={onContact}/>}
   </section>;
 }

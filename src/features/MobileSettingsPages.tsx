@@ -1,3 +1,4 @@
+import {settingIcons} from '../interface/settingIcons';
 import {ApplicationLockSettings} from './ApplicationLock';
 import {useEffect,useState,type CSSProperties,type ReactNode} from 'react';
 import {Archive,ArrowRight,Bell,CalendarClock,Check,CheckCheck,Clock,Download,Eye,Folder,HardDrive,Image,Info,Lock,Mic,Smile,Sticker,SquarePlay,Timer,CircleGauge,SlidersHorizontal,RefreshCw,MapPin,MessageCircle,Palette,Phone,Shield,Smartphone,Trash2,User,Users,Wifi} from 'lucide-react';
@@ -23,6 +24,7 @@ const networks:{id:DownloadNetwork;label:string}[]=[{id:'mobile',label:'Descarga
 const labelFor=(downloads:DownloadSelection)=>Object.entries(downloadFields).filter(([key])=>downloads[key as keyof DownloadSelection]).map(([,label])=>label).join(', ')||'Ningún archivo';
 
 function Switch({label,detail,icon:Icon,value,onChange}:{label:string;detail?:string;icon?:typeof Info;value:boolean;onChange:(checked:boolean)=>void}){
+ Icon??=settingIcons[label];
  return <label className="phone-setting-toggle">{Icon&&<Icon size={21} aria-hidden="true"/>}<span><strong>{label}</strong>{detail&&<small>{detail}</small>}</span><input type="checkbox" role="switch" checked={value} onChange={event=>onChange(event.target.checked)}/></label>;
 }
 
@@ -38,7 +40,7 @@ export default function MobileSettingsPages(p:Props){
  const group=(title:string,children:ReactNode)=><section className="phone-settings-group"><h3 className="phone-setting-section-title">{title}</h3>{children}</section>;
  const colorGrid=(kind:'accent'|'icon')=><div className={'phone-color-grid'+(kind==='icon'?' phone-icon-grid':'')}>{(kind==='accent'?mobileColors:mobileIcons).map(([name,color])=>{
   const selected=(kind==='accent'?accent:icon)===color;
-  return <button type="button" aria-label={(kind==='accent'?'Color ':'Icono ')+name} aria-pressed={selected} key={name} style={kind==='accent'?{'--phone-swatch':color} as CSSProperties:undefined} onClick={()=>{saveMobileBranding(kind,color);if(kind==='accent')setAccent(color);else setIcon(color);}}>{kind==='icon'?<img src={mobileIconURL(color)} alt=""/>:null}{selected&&<Check size={20}/>}</button>;
+  return <button type="button" aria-label={(kind==='accent'?'Color ':'Icono ')+name} aria-pressed={selected} key={name} style={kind==='accent'?{'--phone-swatch':color} as CSSProperties:undefined} onClick={()=>{saveMobileBranding(kind,color);if(kind==='accent')setAccent(color);else setIcon(color);}}>{kind==='icon'?<><img src={mobileIconURL(color)} alt=""/><span>{name}</span></>:null}{selected&&<Check size={20}/>}</button>;
  })}</div>;
  const mediaChoices=(network?:DownloadNetwork)=>{
   const current=network?(preferences.chat.networkDownloads?.[network]||preferences.chat.downloads):preferences.chat.downloads;
@@ -63,7 +65,7 @@ export default function MobileSettingsPages(p:Props){
     {!calls&&'reactions' in settings&&<Switch label="Notificaciones de reacciones"
       detail="Avisa cuando alguien reacciona a un mensaje que enviaste." value={settings.reactions} onChange={reactions=>update({reactions})}/>}
     <Switch label={calls?'Notificaciones de llamadas':'Mostrar notificaciones'} value={settings.enabled} onChange={enabled=>update({enabled})}/>
-    {calls&&'sound' in settings&&<Switch label="Reproducir el tono de llamada" value={settings.sound} onChange={sound=>update({sound})}/>}
+    {calls&&'sound' in settings&&<Switch label="Reproducir el tono de llamada" detail="Sonido de llamadas entrantes" value={settings.sound} onChange={sound=>update({sound})}/>}
   </>);
  }
  let content:ReactNode;
@@ -78,13 +80,13 @@ export default function MobileSettingsPages(p:Props){
       <Row label="Estilo de la aplicación" icon={Palette} end={<i className="phone-setting-color-preview" style={{background:accent}}/>} onClick={()=>go('appStyle')}/>
     </>)}
   </>;break;
- case 'appIcon':content=<><p className="phone-setting-note">Cambia el icono de Nexus en la pestaña del navegador.</p>{colorGrid('icon')}</>;break;
+ case 'appIcon':content=<><p className="phone-setting-note">Elige el fondo del logotipo de Nexus Chat para la pestaña de este navegador.</p>{colorGrid('icon')}</>;break;
  case 'appStyle':content=
   <>
     <Row label="Modo oscuro" detail={modeNames[p.mode]} icon={SlidersHorizontal} onClick={()=>radio('Elige un estilo',options(Object.entries(modeNames)),p.mode,value=>{setThemeMode(value as ThemeMode);p.updateMode(value as ThemeMode);})}/>
     {group('Color',colorGrid('accent'))}
   </>;break;
- case 'accessibility':content=<><Switch label="Aumenta el contraste" detail="Resalta los elementos para que sean más fáciles de distinguir." value={experience.contrast} onChange={contrast=>saveExperience({contrast})}/><Row label="Animación" detail="Elige qué elementos pueden animarse automáticamente." onClick={()=>go('animation')}/></>;break;
+ case 'accessibility':content=<div className="phone-settings-group"><Switch label="Aumenta el contraste" detail="Resalta los elementos para que sean más fáciles de distinguir." value={experience.contrast} onChange={contrast=>saveExperience({contrast})}/><Row label="Animación" detail="Elige qué elementos pueden animarse automáticamente." onClick={()=>go('animation')}/></div>;break;
  case 'animation':content=
   <>
     <p className="phone-setting-note">Si el ajuste está activado, los elementos del chat se animan automáticamente.</p>
