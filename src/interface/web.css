@@ -1,0 +1,81 @@
+.start-conversation {height:100%;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:12px;padding:28px;overflow:auto;background:var(--ui-soft);color:var(--ui-ink)}
+.start-conversation img {max-height:26vh;object-fit:contain}
+.start-conversation h1 {margin:4px 0 0;font:400 32px/1.25 "Segoe UI",system-ui,sans-serif;letter-spacing:-.9px}
+.start-conversation p,.start-conversation small {font-size:15px;color:var(--ui-muted)}
+.start-conversation small {min-height:22px;font-size:13px}
+.start-conversation button {display:flex;align-items:center;justify-content:center;gap:10px}
+.start-conversation .start-primary {margin:12px 0 16px;background:var(--ui-accent);color:#052816;padding:12px 24px;border-radius:28px;font-weight:600;font-size:15px}
+.start-conversation button svg {width:21px;height:21px}
+.start-shortcuts {display:flex;gap:24px;margin:0 auto}
+.start-shortcuts button {flex-direction:column;font-size:14px;min-width:75px}
+.start-shortcuts button>span {display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--ui-panel);color:var(--ui-ink);box-shadow:0 1px 3px #0001}
+.start-shortcuts button:hover>span {background:var(--ui-wash)}
+@media(max-height:460px){.start-conversation img{display:none}}
+html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ --inbox-highlight:var(--ui-wash);
+ & .workspace-frame .desktop-rail {background:var(--ui-soft)!important;color:var(--ui-ink)!important;padding-block:12px!important;border-inline-end:1px solid var(--ui-line)!important}
+ & .desktop-rail>div {gap:8px!important}
+ & .desktop-rail button {display:grid!important;place-items:center;border:0!important;color:var(--ui-muted)!important;width:42px!important;height:42px!important;border-radius:50%!important;position:relative}
+ & .desktop-rail button:hover,& .desktop-rail button[aria-current=page] {background:var(--ui-wash)!important;color:var(--ui-ink)!important}
+ & .desktop-rail button>svg {width:23px!important;height:23px!important}
+ & .desktop-rail button b {background:var(--ui-accent)!important;color:#072819!important;border:2px solid var(--ui-panel)!important;display:grid;place-items:center;min-width:19px;min-height:19px;font-size:11px;line-height:1}
+ & .workspace-sidebar .desktop-shell,& .desktop-shell :is(.mobile-header,.mobile-body,.mobile-chat-list,.mobile-filters) {background:var(--ui-panel)!important}
+ & .desktop-shell .mobile-header {border:none!important;height:64px!important;padding:0 15px 0 20px!important}
+ & .desktop-shell .mobile-header h1 {font-size:23px!important;font-weight:600!important;letter-spacing:-.6px!important}
+ & .desktop-shell .mobile-header>button {display:grid;place-items:center;background:transparent!important;color:var(--ui-ink)!important;width:40px!important;height:40px!important;border-radius:50%!important;box-shadow:none!important}
+ & .desktop-shell .mobile-header>button:hover {background:var(--ui-soft)!important}
+ & .desktop-shell .mobile-header>button[aria-label="Nueva conversación"] {order:5!important}
+ & .desktop-shell .mobile-header>button[aria-label="Opciones de la lista de chats"] {order:6!important}
+ & .desktop-shell .mobile-search {margin:6px 14px 10px!important;min-height:40px!important;border-radius:24px!important;border:1px solid transparent!important;background:var(--ui-soft)!important}
+ & .desktop-shell .mobile-search:focus-within {border-color:var(--ui-positive)!important}
+ & .desktop-shell .mobile-search input {font-size:14px!important;outline:none!important;background:transparent!important}
+ & .desktop-shell .mobile-filters {padding:1px 14px 10px!important;gap:7px!important}
+ & .desktop-shell .mobile-filters button {font-size:14px!important;min-height:33px;border:1px solid var(--ui-line)!important;background:transparent!important;color:var(--ui-muted)!important;border-radius:22px!important}
+ & .desktop-shell .mobile-filters button:is([aria-pressed=true],.active,.is-active,:hover) {background:var(--ui-wash)!important;border-color:transparent!important;color:var(--ui-positive)!important}
+ & .desktop-shell .mobile-chat-row {margin:0 8px!important;border-radius:13px!important;background:transparent!important}
+ & .desktop-shell .mobile-chat-row:hover {background:var(--ui-soft)!important}
+ & .desktop-shell .mobile-chat-row.is-active {background:var(--ui-wash)!important}
+ & .desktop-shell .mobile-chat-row .mobile-chat-open {background:transparent!important;min-height:72px!important;border:0!important}
+ & .desktop-shell .mobile-chat-row .mobile-chat-open strong {font-size:16px!important;font-weight:500!important}
+ & .desktop-shell .mobile-chat-row .mobile-chat-open small {font-size:14px!important;color:var(--ui-muted)!important}
+ & .desktop-shell .mobile-chat-row .mobile-chat-open time {font-size:12px!important}
+ & .nexus-chat-window>header {min-height:64px!important;padding-inline:18px!important;border-left:1px solid var(--ui-line)}
+ & .nexus-chat-window>header>div:last-child>button:hover {background:var(--ui-soft)!important}
+ & :is(.floating-message-menu,.settings-account-menu,.chats-list-menu,.desktop-background-menu)[role=menu] {background:var(--ui-panel)!important;border:1px solid var(--ui-line)!important;box-shadow:var(--ui-shadow)!important;border-radius:14px!important;color:var(--ui-ink)!important;padding:6px!important}
+ & :is(.floating-message-menu,.settings-account-menu,.chats-list-menu,.desktop-background-menu)[role=menu]>button {min-height:40px;gap:14px!important;border-radius:9px!important;font-size:14px!important}
+ & [role=menu]>button:hover {background:var(--ui-soft)!important}
+ & .desktop-section-stage {background:var(--ui-soft)!important}
+ & .desktop-section-list {background:var(--ui-panel)!important}
+}
+html:root[data-nexus-web=desktop][data-nexus-palette=graphite][data-nexus-surface=workspace][data-nexus-mode] {--ui-accent:#21c063}
+html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .start-conversation .start-primary {background:#21c063!important;color:#032c18!important}
+ & .start-conversation .start-primary:hover {background:#46d87e!important}
+ & .official-settings-placeholder {background:transparent!important;border:none!important;box-shadow:none!important}
+ & .desktop-reference-composer {border-radius:28px!important;min-height:52px!important;background:var(--ui-panel)!important;box-shadow:0 2px 5px #0002!important;border:1px solid var(--ui-line)!important}
+ & .desktop-reference-composer>button {width:40px!important;height:40px!important;border-radius:50%!important;color:var(--ui-ink)!important}
+ & .desktop-reference-composer>button:hover {background:var(--ui-soft)!important}
+ & .desktop-reference-composer>button[title="Enviar mensaje"] {background:var(--ui-accent)!important;color:#062612!important}
+ & .desktop-reference-composer textarea {font-size:15px!important;color:var(--ui-ink)!important;background:transparent!important}
+ & .desktop-landing {color:var(--ui-ink)!important;background:transparent!important;text-align:center}
+ & .desktop-landing h1 {font-size:28px!important;letter-spacing:-.7px;font-weight:400}
+ & .desktop-landing p {color:var(--ui-muted)!important;font-size:15px!important;line-height:1.55}
+ & .desktop-landing .landing-symbol {color:var(--ui-positive)!important;padding:20px;width:94px;height:94px;background:var(--ui-wash)!important;border-radius:32px}
+ & .desktop-landing-actions button>span {color:var(--ui-ink)!important;background:var(--ui-panel)!important;box-shadow:0 1px 3px #0001;border-radius:50%!important}
+ & .desktop-landing-actions button:hover>span {background:var(--ui-wash)!important}
+ & .desktop-section-list :is(.section-panel,.channels-panel) {background:var(--ui-panel)!important;color:var(--ui-ink)!important}
+ & .desktop-section-list :is(.section-heading,.section-filters) {border-bottom:1px solid var(--ui-line)!important}
+ & .desktop-section-list .section-filters button {color:var(--ui-muted)!important;border-radius:22px!important}
+ & .desktop-section-list .section-filters button[aria-pressed=true] {background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+}
+html:root[data-nexus-web=desktop][data-nexus-mode][data-nexus-palette][data-nexus-surface=workspace] .desktop-section-list .calls-panel {
+ & .call-picker {padding:0 6px 12px!important;border:0!important;border-radius:0}
+ & .call-picker .call-picker-back {padding:10px 4px!important;color:var(--ui-positive)!important;font-weight:500;font-size:14px}
+ & .call-picker>input,& .call-history-search {background:var(--ui-soft)!important;border:1px solid transparent!important;border-radius:24px!important;color:var(--ui-ink)!important;padding-inline:16px!important}
+ & .call-picker>input:focus,& .call-history-search:focus {outline:1px solid var(--ui-positive)!important}
+ & .call-contact {padding:12px 6px!important;border:0!important;gap:12px}
+ & .call-contact:hover {background:var(--ui-soft);border-radius:12px}
+ & .call-contact img {width:44px;height:44px;object-fit:cover}
+ & .call-contact button {color:var(--ui-positive)!important}
+ & .call-shortcuts button svg {color:var(--ui-positive)!important}
+}

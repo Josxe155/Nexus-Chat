@@ -114,29 +114,22 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
   }catch(e:any){if(e?.code==='auth/user-disabled')setBlocked(true);const message=e?.code?authErrorMessage(e):e.message||'No se pudo continuar.';setError(message);if(signUp&&auth.currentUser&&needsEmailVerification(auth.currentUser))reportRegistrationStatus(message);}finally{setLoading(false);}};
   if(blocked)return <BlockedAccount theme={theme} onLogout={async()=>{await signOut(auth);setBlocked(false);setError('');setPassword('');}}/>;
   return (
-    <div className="auth-shell" data-theme={theme}><PermissionReview/>
+    <div className="auth-shell nexus-login" data-theme={theme}><PermissionReview/>
       <header className="auth-header">
         <a className="nexus-brand" href="/" aria-label="Nexus Chat, inicio"><img className="brand-mark" src="/icons/nexus-48.png?v=4" width="43" height="43" alt=""/><span>Nexus<span className="brand-light"> Chat</span><span className="brand-dot">.</span></span></a>
         <div className="header-actions"><span className="header-note">Un espacio para estar cerca</span><button className="theme-button" onClick={onToggleTheme} id="toggle_theme_btn" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title="Cambiar tema">{theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button></div>
       </header>
       <main className="auth-main">
         <section className="welcome-story" aria-labelledby="welcome-heading">
-          <span className="eyebrow"><span className="live-dot" /> TU CONEXIÓN ES INTERNET.</span>
-          <h1 id="welcome-heading">Sin SIM.<br /><span>Conéctate.</span><span className="headline-star" aria-hidden="true">✳</span></h1>
-          <p className="hero-description">¿Para qué comprar una tarjeta SIM?<br className="desktop-break" /> Chatea gratis por internet.</p>
-          <div className="conversation-preview" aria-hidden="true">
-            <div className="preview-top"><span className="preview-avatars"><span>M</span><span>A</span><span>Tú</span></span><span>Pequeños mensajes.<br /><strong>Grandes conexiones.</strong></span><MessageCircle size={20} /></div>
-            <div className="preview-bubble received">¿Y si hacemos algo diferente hoy? <span>10:24</span></div>
-            <div className="preview-bubble sent">Me gusta cómo suena eso ✨ <span>10:25 <CheckCheck size={14} /></span></div>
-            <div className="preview-typing"><i /><i /><i /><span>La conversación sigue…</span></div>
-          </div>
-          <div className="hero-caption"><span className="caption-line" /><span>MENOS DISTANCIA. MÁS CONVERSACIÓN.</span></div>
+          <img className="welcome-art" src="/nexus-welcome.svg" width="260" height="175" alt=""/>
+          <h1 id="welcome-heading">Nexus Chat para web</h1>
+          <p className="hero-description">Envía mensajes, comparte archivos y llama desde tu navegador. Solo necesitas internet.</p>
         </section>
         <section className="auth-card" aria-labelledby={recovering?'recovery-heading':'signin-heading'}>
           {!recovering&&!emailMode&&!showGuestForm&&<div className="phone-intro-art" aria-hidden="true"/>}
           <div className="card-topline"><span className="card-icon"><Sparkles size={22} /></span><span>ESTE ES TU ESPACIO</span></div>
-          {!recovering&&<><h2 id="signin-heading">Qué bueno<br /> tenerte aquí.</h2>
-          <p className="card-description">Entra a Nexus Chat y dale vida a tu próxima conversación.</p></>}
+          {!recovering&&<><h2 id="signin-heading">Bienvenido a Nexus Chat</h2>
+          <p className="card-description">Elige cómo quieres entrar.</p></>}
           {error && <div role="alert" className="auth-error">{error}</div>}
           {recovering?<PasswordRecovery initialEmail={email} onBack={()=>{setRecovering(false);setEmailMode(true);setError('');}}/>:emailMode ? <form className="guest-form" onSubmit={handleEmail} aria-label={signUp?'Registro por correo':'Acceso por correo'}>
             <h3>{signUp?'Regístrate en Nexus Chat':'Entrar con correo'}</h3>
@@ -153,7 +146,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
               {loading ? <LoaderCircle size={20} className="animate-spin" /> : <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.39-.18-2.05H12v3.88h5.38a4.6 4.6 0 0 1-2 3.02v2.51h3.24c1.89-1.74 2.98-4.3 2.98-7.36Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.41l-3.24-2.51c-.9.6-2.05.96-3.38.96-2.6 0-4.8-1.76-5.59-4.12H3.07v2.59A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.41 13.92a6 6 0 0 1 0-3.84V7.49H3.07a10 10 0 0 0 0 9.02l3.34-2.59Z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.82 1.51l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.49l3.34 2.59A5.99 5.99 0 0 1 12 5.96Z"/></svg>}
               {loading ? 'Conectando…' : 'Continuar con Google'}
             </button>
-            <div className="signin-divider"><span />o entra a tu manera<span /></div>
+            <div className="signin-divider"><span />o<span /></div>
             <button id="guest_signin_btn" className="signin-button guest-button" onClick={() => {setShowGuestForm(true); setError('');}} disabled={loading}>Entrar como invitado<ArrowRight size={19} /></button>
             <button className="back-link" disabled={loading} onClick={()=>{setEmailMode(true);setError('');}}>Usar correo y contraseña</button><p className="guest-hint">Solo necesitas un nombre para empezar como invitado.</p>
           </div> : <form onSubmit={handleGuestLogin} className="guest-form">

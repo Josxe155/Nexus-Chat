@@ -1,0 +1,56 @@
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center {
+ & :is(.account-settings-group,.phone-settings-group) {padding:7px 0!important;border:0!important;border-bottom:7px solid var(--ui-soft)!important}
+ & :is(.account-settings-group,.phone-settings-group,.phone-settings-index) h3 {font-size:14px!important;font-weight:600!important;margin:0!important;line-height:1.35;color:var(--ui-positive)!important;padding:14px 20px 5px!important}
+ & .settings-section-title:not(:first-child) {border-top:7px solid var(--ui-soft)!important;margin-top:5px!important}
+ & .settings-heading h2 {font-weight:500!important;letter-spacing:-.35px}
+ & .settings-heading .settings-home-title {display:block!important;font-size:21px!important}
+ & :is(.phone-setting-row,.setting-row,.setting-toggle,.phone-setting-toggle) {color:var(--ui-ink);text-align:start;line-height:1.33}
+ & :is(.phone-setting-row,.setting-row,.setting-toggle,.phone-setting-toggle) :is(strong,small) {overflow-wrap:anywhere}
+ & :is(.phone-setting-row,.setting-row,.setting-toggle,.phone-setting-toggle) small {color:var(--ui-muted)!important;line-height:1.4}
+ & :is(.phone-setting-row,.setting-row,.setting-toggle,.phone-setting-toggle):not(:disabled):hover {background:var(--ui-soft)!important}
+ & :is(.settings-danger,.settings-danger svg,.settings-danger strong) {color:var(--ui-danger)!important}
+ &.mobile-settings :is(.phone-setting-row,.phone-setting-toggle) {gap:18px!important;padding:11px 20px!important;min-height:58px}
+ &.mobile-settings .phone-setting-row>svg:first-child {width:22px;height:22px}
+ &.mobile-settings .phone-setting-row strong {font-size:16px!important;font-weight:400!important}
+ &.mobile-settings :is(.settings-heading,.phone-settings-group,.account-settings-group) {background:var(--ui-panel)}
+ &.mobile-settings .phone-profile-page .phone-setting-row {margin:0!important;min-height:75px;border-bottom:1px solid var(--ui-line)!important}
+ &.mobile-settings .phone-profile-page .phone-setting-row strong {font-size:14px!important;color:var(--ui-muted)!important}
+ &.mobile-settings .phone-profile-page .phone-setting-row small {font-size:16px!important;color:var(--ui-ink)!important}
+ &.mobile-settings .phone-profile-camera {width:44px!important;height:44px!important;border:3px solid var(--ui-panel)!important}
+}
+html:root[data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .desktop-settings[data-directory=true] {
+ display:grid!important;grid-template-columns:clamp(325px,30vw,425px) minmax(0,1fr)!important;
+ grid-template-rows:64px minmax(0,1fr)!important;background:var(--ui-soft)!important;overflow:hidden;
+ & .settings-heading {grid-area:1/2!important;padding:0 24px!important}
+ & .settings-scroll {grid-area:2/2!important;overflow-y:auto!important;min-width:0;width:100%!important;max-width:none!important;background:var(--ui-soft)!important;padding:22px clamp(18px,4vw,56px) 48px!important}
+ & .settings-scroll>:not(.settings-error,.settings-success) {max-width:780px;margin-inline:auto}
+ & .settings-desktop-preview {grid-area:1/2/3/3!important;display:flex!important;align-items:center;justify-content:center;background:var(--ui-soft)!important}
+ &[data-page=""]>:is(.settings-heading,.settings-scroll) {display:none!important}
+ & .settings-desktop-preview h2 {font-size:26px;font-weight:400;margin:20px auto 8px;color:var(--ui-ink)}
+ & .settings-desktop-preview img {margin:auto}
+ & .settings-directory {grid-area:1/1/3/2;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--ui-panel);border-right:1px solid var(--ui-line);color:var(--ui-ink)}
+ & .settings-directory header {display:flex;align-items:center;gap:16px;padding:0 16px;height:64px;flex:none}
+ & .settings-directory header h2 {font-size:22px!important;font-weight:600}
+ & .settings-directory header button {width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+ & .settings-directory label {display:flex;align-items:center;gap:12px;min-height:42px;margin:5px 16px 14px;padding:0 14px;background:var(--ui-soft);border-radius:30px;color:var(--ui-muted)}
+ & .settings-directory label:focus-within {box-shadow:inset 0 0 0 1px var(--ui-positive)}
+ & .settings-directory label input {flex:1;min-width:0;font-size:14px;background:transparent!important;padding:0!important;outline:0!important;border:none!important;color:var(--ui-ink)!important}
+ & .directory-list {min-height:0;overflow-y:auto;padding:0 10px 16px;scrollbar-width:thin}
+ & .directory-list button {display:flex;align-items:center;gap:18px;width:100%;min-height:64px;padding:12px 15px;border-radius:14px;text-align:left;font-size:16px;color:var(--ui-ink)}
+ & .directory-list button>span {min-width:0;flex:1;overflow-wrap:anywhere}
+ & .directory-list button small {display:block;font-size:13px;margin-top:3px;color:var(--ui-muted)!important;line-height:1.4}
+ & .directory-list img {border-radius:50%;width:58px;height:58px;object-fit:cover}
+ & .directory-list .directory-user {margin-bottom:8px;font-weight:500}
+ & .directory-list .directory-logout {color:var(--ui-danger)!important}
+ & .directory-list button:hover,& .settings-directory header button:hover {background:var(--ui-soft)}
+ & .directory-list button[aria-current=page] {background:var(--ui-wash)}
+ & .directory-list button[aria-current=page] svg {color:var(--ui-positive)}
+ & .settings-scroll :is(.setting-row,.setting-toggle,.phone-setting-row,.account-settings-group,.settings-form,.official-profile-fields,.account-detail) {background:var(--ui-panel)!important;border:none!important;color:var(--ui-ink)!important;border-radius:0!important;box-shadow:none!important}
+ & .settings-scroll :is(.setting-row,.setting-toggle,.phone-setting-row) {display:flex;align-items:center;gap:20px;padding:15px 22px!important;min-height:64px;width:100%;border-bottom:1px solid var(--ui-line)!important}
+ & .settings-scroll :is(.setting-row,.setting-toggle,.phone-setting-row):hover {background:var(--ui-wash)!important}
+ & .settings-scroll :is(.setting-row,.setting-toggle,.phone-setting-row) strong {font-size:16px!important;font-weight:500!important}
+ & .settings-scroll :is(.setting-row,.setting-toggle,.phone-setting-row) small {font-size:14px!important}
+ & .settings-scroll :is(.account-settings-group,.settings-form,.account-detail) {padding:16px!important;border-radius:18px!important;margin-bottom:16px}
+ & .settings-scroll>h3 {padding:15px 0!important;color:var(--ui-positive)!important;font-size:15px!important}
+ & input[role=switch]:checked {background:var(--ui-positive)!important;border-color:var(--ui-positive)!important}
+}

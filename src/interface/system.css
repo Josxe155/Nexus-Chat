@@ -1,0 +1,98 @@
+@import './access.css';
+@import './web.css';
+@import './preferences.css';
+
+/* Shared visual language. Custom palettes still supply the accent and the chat wallpaper. */
+html:root[data-nexus-mode][data-nexus-palette][data-nexus-surface=workspace] {
+ --ui-panel:var(--nx-panel);
+ --ui-ink:var(--nx-text);
+ --ui-muted:var(--nx-muted);
+ --ui-accent:var(--nx-mobile-accent,var(--nx-accent,#21c063));
+ --ui-wash:color-mix(in srgb,var(--ui-accent) 15%,var(--ui-panel));
+ --ui-soft:color-mix(in srgb,var(--ui-ink) 5%,var(--ui-panel));
+ --ui-line:color-mix(in srgb,var(--ui-ink) 11%,var(--ui-panel));
+ --ui-positive:color-mix(in srgb,var(--ui-accent) 55%,black);
+ --ui-danger:#ba2639;
+ --ui-shadow:0 2px 6px #0001,0 10px 30px #0002;
+ &[data-nexus-palette=graphite][data-nexus-mode=light] {
+  --ui-accent:var(--nx-mobile-accent,#21c063);--nx-panel:#fff;--nx-field:#f0f2f5;--nx-text:#111b21;--nx-muted:#54656f;
+ }
+ &[data-nexus-mode=dark] {
+  --ui-positive:color-mix(in srgb,var(--ui-accent) 68%,white);
+  --ui-danger:#ff8993;
+  --ui-shadow:0 4px 24px #0005;
+ }
+ &[data-nexus-palette=graphite][data-nexus-mode=dark] {
+  --ui-accent:var(--nx-mobile-accent,#21c063);--nx-panel:#111b21;--nx-field:#202c33;--nx-text:#e9edef;--nx-muted:#aebac1;
+ }
+ & .nexus-workspace {font-family:"Segoe UI",Roboto,system-ui,sans-serif;letter-spacing:0}
+ & :is(.nexus-workspace,[role=dialog],[role=menu]) :is(button,label,a,header)>svg.lucide {
+  stroke-width:1.8;flex-shrink:0;stroke-linecap:round;stroke-linejoin:round;
+ }
+ & :is(.desktop-rail,.nexus-chat-window>header,.mobile-header,.settings-heading,.pcm-page>header,.phone-ref-page>header) button {
+  touch-action:manipulation;
+ }
+ & :is(.nexus-chat-window>header,.phone-contact-reference>header,.pcm-page>header,.settings-heading) {
+  border:none!important;box-shadow:0 1px 0 var(--ui-line)!important;
+  background:var(--ui-panel)!important;color:var(--ui-ink)!important;
+ }
+ & .nexus-chat-window>header .contact-title-trigger {text-align:start}
+ & .nexus-chat-window>header .contact-title-trigger h2 {font-size:16px!important;font-weight:600!important}
+ & .nexus-chat-window>header .contact-title-trigger p {font-size:13px!important;color:var(--ui-muted)!important}
+ & :is(.mobile-shell,.mobile-body,.mobile-chat-list,.pcm-page,.phone-contact-reference) {color:var(--ui-ink)}
+ & .mobile-chat-row .chat-list-avatar img {object-fit:cover}
+ & .mobile-chat-row .mobile-chat-open strong {font-weight:500}
+ & .mobile-chat-row:active {background:var(--ui-soft)!important}
+ & :is(.pcm-page,.pcm-page>main,.mobile-chat-list,.mobile-body,.mobile-shell) {scrollbar-width:thin;scrollbar-color:var(--ui-line) transparent}
+ & :is(.pcm-dialog-scrim .pcm-reference-dialog,.phone-settings-dialog,.settings-dialog,.confirmation-dialog) {
+  background:var(--phone-sheet,var(--ui-panel))!important;color:var(--ui-ink)!important;
+  border-radius:22px!important;box-shadow:var(--ui-shadow)!important;max-width:min(440px,calc(100vw - 32px));
+ }
+ & :is(.phone-settings-dialog,.pcm-reference-dialog) h2 {font-size:21px!important;line-height:1.25;font-weight:500}
+ & :is(.phone-settings-dialog,.pcm-reference-dialog) p {line-height:1.5;color:var(--ui-muted)}
+ & :is(.phone-settings-dialog,.pcm-reference-dialog) footer button {min-height:44px;padding:8px 14px;font-weight:600}
+ & .phone-settings-dialog .pci-delete {color:var(--ui-danger)!important}
+ & .phone-contact-reference .pci-storage-grid {gap:6px;padding:6px 12px}
+ & .phone-contact-reference .pci-storage-grid button {border-radius:12px;background:var(--ui-panel)!important;filter:none}
+ & .phone-contact-reference .pci-storage-grid :is(small,svg) {color:var(--ui-muted)!important}
+ & .phone-contact-reference .pci-storage-grid button[aria-pressed=true] {background:var(--ui-wash)!important;box-shadow:inset 0 0 0 2px var(--ui-positive)}
+ & .phone-contact-reference .pci-storage-grid button[aria-pressed=true] svg {color:var(--ui-positive)!important}
+ & :is(.settings-center,.pcm-page,.phone-contact-reference,.desktop-rail,.mobile-shell,.start-conversation) button:focus-visible {
+   outline:2px solid var(--ui-positive)!important;outline-offset:-3px;
+ }
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-palette][data-nexus-mode] {
+ & :is(.pcm-page,.phone-reference-page) {color:var(--ui-ink)!important;background:var(--ui-panel)!important}
+ & :is(.pcm-page,.phone-reference-page)>header {align-items:center;gap:10px;background:var(--ui-panel)!important;color:var(--ui-ink)!important;border-bottom:1px solid var(--ui-line)!important;min-height:58px;padding-inline:8px!important}
+ & :is(.pcm-page,.phone-reference-page)>header h2 {font-size:20px!important;line-height:1.24;letter-spacing:-.3px;min-width:0;overflow-wrap:anywhere;font-weight:500!important}
+ & :is(.pcm-page,.phone-reference-page)>header button {min-width:44px;min-height:44px;display:grid;place-items:center}
+ & .pcm-page .pcm-shortcuts {padding-bottom:10px;border-bottom:6px solid var(--ui-soft)}
+ & .pcm-page .pcm-shortcut-row i {color:#06391e!important;background:var(--ui-accent)!important}
+ & .pcm-page .pcm-shortcut-row button:first-child {min-height:58px}
+ & .pcm-page :is(.pcm-person,.pcm-member,.pcm-setting,.pcm-group-option) {min-height:62px;font-size:16px;gap:16px}
+ & :is(.pcm-page,.phone-reference-page) main h3 {font-weight:600;font-size:14px;color:var(--ui-positive)}
+ & :is(.pcm-page,.phone-reference-page) main small {color:var(--ui-muted);line-height:1.4}
+ & :is(.pcm-page,.phone-reference-page) main button:active {background:var(--ui-soft)}
+ & :is(.new-chat-fab,.calls-new-fab,.pcm-fab) {border-radius:17px!important;background:var(--ui-accent)!important;color:#072b17!important;box-shadow:0 3px 7px #0002!important}
+ & .nexus-chat-window .messenger-input-pill {box-shadow:0 1px 4px #0002!important;background:var(--ui-panel)!important;border:1px solid var(--ui-line)!important;border-radius:28px!important}
+ & .nexus-chat-window .messenger-input-pill button {color:var(--ui-muted)!important}
+ & .nexus-chat-window .messenger-send {background:var(--ui-accent)!important;color:#062612!important;box-shadow:0 2px 4px #0001}
+ & .inbox-reference-menu hr,& .inbox-menu-reference hr {margin:5px 0!important;border:0!important;border-top:1px solid var(--ui-line)!important}
+ & :is(.inbox-submenu-portal,.inbox-menu-reference)[role=menu] {background:var(--ui-panel)!important;color:var(--ui-ink)!important;box-shadow:var(--ui-shadow)!important;border-radius:14px!important;border:1px solid var(--ui-line)!important;padding:6px!important}
+ & :is(.inbox-reference-item,.inbox-menu-reference>div,.inbox-submenu-portal)>button {min-height:42px!important;gap:15px!important;font-size:15px!important;border-radius:9px!important}
+ & :is(.inbox-reference-item,.inbox-menu-reference>div,.inbox-submenu-portal)>button:hover {background:var(--ui-soft)!important}
+ & .inbox-menu-reference>div:last-child button {color:var(--ui-danger)!important}
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .settings-account-menu[role=menu] button.settings-danger,
+ & .settings-account-menu[role=menu] button.settings-danger :is(svg,span),
+ & .account-settings-page button.account-logout :is(span,svg) {color:var(--ui-danger)!important}
+ & .settings-account-menu[role=menu] button.settings-danger {border-top:1px solid var(--ui-line)!important}
+}
+@media(max-width:350px){
+ html:root[data-nexus-web=messenger][data-nexus-mode][data-nexus-surface=workspace][data-nexus-palette] .nexus-workspace .mobile-shell .mobile-filters {
+  padding-inline:10px!important;gap:5px!important;
+  & button {padding-inline:10px!important;font-size:13px!important}
+ }
+}

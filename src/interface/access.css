@@ -1,0 +1,44 @@
+html:root .auth-shell.nexus-login {
+ --login-paper:#fff;--login-back:#f6f5f0;--login-text:#111b21;--login-muted:#52626c;--login-line:#dce2e5;
+ &[data-theme=dark] {--login-paper:#111b21;--login-back:#0b141a;--login-text:#e9edef;--login-muted:#adbbc2;--login-line:#304049}
+ color:var(--login-text)!important;background:var(--login-back)!important;min-height:100dvh;
+ font-family:"Segoe UI",Roboto,system-ui,sans-serif;
+ & .auth-header {background:transparent!important;border:0!important;max-width:1130px;margin-inline:auto}
+ & .header-note,& .card-topline,& .card-bottom,& .footer-spark {display:none!important}
+ & .auth-card {background:var(--login-paper)!important;color:var(--login-text)!important;box-shadow:none!important;border:0!important}
+ & .auth-card h2,& .welcome-story h1 {font-size:clamp(25px,2.4vw,32px)!important;font-weight:500!important;letter-spacing:-.7px!important;line-height:1.2!important;color:var(--login-text)!important}
+ & .auth-card :is(.guest-hint,.card-description),& .welcome-story .hero-description {color:var(--login-muted)!important;line-height:1.48}
+ & .signin-button {border-radius:28px!important;min-height:48px!important;font-size:15px!important;box-shadow:none!important}
+ & .google-button {border:1px solid var(--login-line)!important;background:var(--login-paper)!important;color:var(--login-text)!important}
+ & .guest-button {background:#25d366!important;color:#072716!important}
+ & .auth-card input {border:1px solid var(--login-line)!important;border-radius:13px!important;background:var(--login-paper)!important;color:var(--login-text)!important}
+ & .auth-card input:focus {outline:2px solid #168552!important;outline-offset:1px}
+ & .welcome-features {display:none!important}
+ & .auth-footer {border:0!important;color:var(--login-muted)!important}
+ & .back-link {min-height:42px;color:#087842!important}
+ &[data-theme=dark] .back-link {color:#70e2a5!important}
+}
+@media(min-width:900px) {
+ html:root .auth-shell.nexus-login {
+  display:flex!important;flex-direction:column;align-items:center;gap:20px;padding:0 36px;
+  & .auth-header,& .auth-footer {width:100%;flex:none}
+  & .auth-main {display:grid!important;grid-template-columns:1fr 1fr;align-items:center;gap:0!important;width:min(960px,100%)!important;min-height:470px;margin:auto!important;padding:42px 0!important;background:var(--login-paper);border:1px solid var(--login-line);border-radius:28px}
+  & .welcome-story {display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px!important;gap:18px;min-height:340px;border-right:1px solid var(--login-line)}
+  & .welcome-story h1,& .welcome-story .hero-description {margin:0!important;max-width:336px}
+  & .welcome-story .hero-description {font-size:16px!important}
+  & .auth-card {width:100%!important;max-width:440px!important;margin:auto!important;padding:22px 40px!important;text-align:center}
+  & .auth-card .guest-form {text-align:left}
+  & .phone-intro-art {display:none!important}
+ }
+}
+@media(max-width:899px) {
+ html:root .auth-shell.nexus-login {background:var(--login-paper)!important}
+ html:root .auth-shell.nexus-login .welcome-story {display:none!important}
+}
+@media(min-width:900px){
+ html:root .auth-shell.nexus-login .auth-header {padding-block:22px!important}
+ html:root .auth-shell.nexus-login .auth-footer {padding-block:18px!important}
+}
+@media(max-width:599px) {
+ html:root .auth-shell.nexus-login .auth-card h2 {font-size:clamp(21px,6.3vw,26px)!important;text-wrap:balance}
+}

@@ -1,20 +1,21 @@
 import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
-import {useState} from 'react';
+import {Fragment,useState} from 'react';
 import {nextProfileQuestion} from './profileQuestions';
 import {Accessibility, Bell, CalendarDays, ChevronRight, Search, HardDrive, HelpCircle, Info, KeyRound, List, Lock, MessageSquare, Palette, UserPlus} from 'lucide-react';
 import type {UserProfile} from '../types';
 import {SettingsRow} from './MobileSettingsControls';
 
+const headings:Record<string,string>={account:'Cuenta y privacidad',lists:'Conversaciones',notifications:'Preferencias',help:'Ayuda e información'};
 const sections = [
-  ['account', 'Cuenta', 'Notificaciones de seguridad e información de la cuenta', KeyRound],
+  ['account', 'Cuenta', 'Seguridad, correo y número de Nexus', KeyRound],
   ['privacy', 'Privacidad', 'Cuentas bloqueadas, mensajes temporales', Lock],
   ['lists', 'Listas', 'Administrar personas y grupos', List],
   ['chats', 'Chats', 'Ajustes e historial de chats', MessageSquare],
-  ['appAppearance', 'Apariencia', 'Estilo del chat, ícono de la aplicación, estilo de la aplicación', Palette],
-  ['events', 'Eventos', 'Visualizar eventos de tus chats', CalendarDays],
+  ['appAppearance', 'Apariencia', 'Fondos, colores e icono', Palette],
+  ['events', 'Eventos', 'Próximos eventos de tus chats', CalendarDays],
   ['notifications', 'Notificaciones', 'Tonos de mensajes, grupos y llamadas', Bell],
-  ['storage', 'Almacenamiento y datos', 'Uso de red, descarga automática', HardDrive],
-  ['accessibility', 'Accesibilidad', 'Aumentar contraste, animación', Accessibility],
+  ['storage', 'Almacenamiento y datos', 'Red y descarga automática', HardDrive],
+  ['accessibility', 'Accesibilidad', 'Contraste y animación', Accessibility],
   ['help', 'Ayuda y comentarios', 'Centro de ayuda, comentarios, política de privacidad', HelpCircle],
   ['invite', 'Invitar amigos', '', UserPlus],
   ['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info],
@@ -37,7 +38,10 @@ export default function PhoneSettingsHome({user, photo, bio, search, go}: {
       </button>
     </div>}
     <div className="phone-settings-index">
-      {results.map(([id, label, detail, Icon])=><SettingsRow key={id} label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>)}
+       {results.map(([id,label,detail,Icon])=><Fragment key={id}>
+        {!query&&headings[id]&&<h3 className="settings-section-title">{headings[id]}</h3>}
+        <SettingsRow label={label} detail={detail} icon={Icon} onClick={()=>go(id)}/>
+      </Fragment>)}
       {!!links.length&&<div className="settings-matches">
         <h3>Opciones</h3>
         {links.map(([id,label,detail])=><SettingsRow key={id} label={label} detail={detail} icon={Search} onClick={()=>go(id)}/>)}

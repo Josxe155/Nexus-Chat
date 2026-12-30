@@ -6,7 +6,8 @@ import {normalizePrivacy} from './privacy';
 // A missing private chat/community is not publicly readable under the existing rules.
 async function existing(reference:ReturnType<typeof doc>){try{const snapshot=await getDoc(reference);return snapshot.exists()?snapshot:null;}catch(error){if((error as {code?:string}).code==='permission-denied')return null;throw error;}}
 function session(uid:string){if(auth.currentUser?.uid!==uid)throw Error('La sesión cambió. Vuelve a iniciar sesión.');}
-export async function createContactGroup(user:UserProfile,id:string,title:string,members:string[],disappearingMs:number){
+export async function createContactGroup(user:UserProfile,id:string,title:string,members:string[],disappearingMs:number,
+ permissions={membersCanEdit:false,membersCanAdd:false,sendPolicy:'everyone' as 'everyone'|'admins'}){
  const draft=validateGroupDraft(title,members,user.uid);if(![0,86400000,604800000,7776000000].includes(disappearingMs))throw Error('Elige una duración válida.');session(user.uid);
  const target=doc(db,'chats',id),validExisting=(data:Record<string,any>)=>data.kind==='group'&&data.createdBy===user.uid;
  const saved=await existing(target);session(user.uid);if(saved){if(!validExisting(saved.data()))throw Error('No se pudo recuperar el grupo.');return id;}
@@ -15,7 +16,7 @@ export async function createContactGroup(user:UserProfile,id:string,title:string
   const settings=normalizePrivacy(snapshot.exists()?snapshot.data():user.privacy);
   if(draft.members.some(uid=>!settings.contactIds.includes(uid)||settings.blockedIds.includes(uid)))throw Error('Revisa los miembros: deben estar en tus contactos y disponibles.');
   const profiles=await Promise.all(draft.members.map(uid=>tx.get(doc(db,'users',uid))));if(profiles.some(profile=>!profile.exists()||profile.data()?.moderationRemoved))throw Error('Uno de los contactos ya no está disponible.');session(user.uid);
-  tx.set(target,{id,kind:'group',createdBy:user.uid,title:draft.title,description:'',photoURL:'',participants:[user.uid,...draft.members],admins:[user.uid],sendPolicy:'everyone',membersCanEdit:false,membersCanAdd:false,disappearingMs,createdAt:Date.now(),unreadCount:{}});
+  tx.set(target,{id,kind:'group',createdBy:user.uid,title:draft.title,description:'',photoURL:'',participants:[user.uid,...draft.members],admins:[user.uid],sendPolicy:permissions.sendPolicy,membersCanEdit:permissions.membersCanEdit,membersCanAdd:permissions.membersCanAdd,disappearingMs,createdAt:Date.now(),unreadCount:{}});
  });}catch(error){const recovered=await existing(target);if(!recovered||!validExisting(recovered.data()))throw error;}
  session(user.uid);return id;
 }
