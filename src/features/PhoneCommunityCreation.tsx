@@ -18,7 +18,7 @@ const templates = [
   },
 ];
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Users, X, Megaphone, MessagesSquare, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Camera, Users, X, ChevronRight } from 'lucide-react';
 import { useMobileBack } from './useMobileBack';
 export default function PhoneCommunityCreation({
   name,
@@ -79,13 +79,26 @@ export default function PhoneCommunityCreation({
       {step === 'intro' ? (
         <>
           <main className="pcm-community-intro">
-            <div className="community-scene" aria-hidden="true"><MessagesSquare/><Users/><Megaphone/></div>
+            <svg className="community-picture" aria-hidden="true" viewBox="0 0 244 158" fill="none" stroke="#103e30" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+              <rect x="40" y="11" width="185" height="127" rx="22" fill="#e3fed9"/>
+              <rect x="101" y="28" width="105" height="34" rx="12" fill="#ffedae"/>
+              <path d="M119 41h65m-65 9h36"/>
+              <rect x="97" y="76" width="112" height="41" rx="14" fill="#65eab4"/>
+              <path d="M146 90h45m-45 10h26"/>
+              <circle cx="122" cy="89" r="6" fill="#f7fff1"/>
+              <path d="M110 106q12-21 24 0Z" fill="#f7fff1"/>
+              <g transform="rotate(-18 58 92)">
+                <path d="M24 100l12 34h16l-9-35" fill="#65eab4"/>
+                <path d="M17 79h23l38-22v63l-38-18H17Z" fill="#23d878"/>
+                <path d="M40 79v23M88 68l10-7m-9 25h12m-13 17 10 5"/>
+                <rect x="12" y="78" width="12" height="26" rx="6" fill="#fff4ba"/>
+              </g>
+              <path d="M69 25v22m-11-11h22m126 90v19m-9-10h18" strokeWidth="5" stroke="#23c972"/>
+            </svg>
             <h2>Crea una comunidad</h2>
-            <p>Un espacio para los grupos de tu colegio, tu barrio o tu equipo.</p>
-            <div className="community-benefit"><MessagesSquare/><span><strong>Grupos por tema</strong>Organiza las conversaciones en un solo lugar.</span></div>
-            <div className="community-benefit"><Megaphone/><span><strong>Avisos para todos</strong>Comparte las novedades con toda la comunidad.</span></div>
+            <p>Reúne los chats de tu colegio, tu barrio o tu equipo. Organiza los grupos por tema y comparte avisos con toda la comunidad.</p>
             <button className="pcm-inline-link" disabled={busy} onClick={() => setExamples(true)}>
-              Ver ejemplos <ChevronRight size={17}/>
+              Ver ejemplos de comunidades <ChevronRight size={17}/>
             </button>
           </main>
           <footer>

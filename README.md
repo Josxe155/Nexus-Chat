@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La [versión **26.129**](docs/MESSENGER-26.129.md) incorpora estados y búsqueda en Chats, acceso a Eventos desde el menú y un nuevo diseño móvil para el perfil, ajustes, contactos, grupos y comunidades.
+
 La [versión **26.128**](docs/MESSENGER-26.128.md) reorganiza Ajustes, el perfil y la ayuda, renueva las tarjetas QR y los controles de llamadas y grabación, y añade búsqueda en la guía pública.
 
 La [versión **26.127**](docs/MESSENGER-26.127.md) renueva la carga, los filtros vacíos, Ajustes, Novedades, comunidades, llamadas, fichas de contacto, archivos y Nexus AI. Incluye seis GIF originales con búsqueda local.

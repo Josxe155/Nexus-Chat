@@ -1,0 +1,140 @@
+/* Phone screens only. Use the system typeface and user-selected accent. */
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & :is(.mobile-shell.messenger-phone,.settings-center.mobile-settings,.pcm-page,.phone-inbox-search) {
+  --phone-face:Roboto,system-ui,sans-serif;
+  font-family:var(--phone-face);
+ }
+ &[data-nexus-mode=dark][data-nexus-palette=graphite] :is(.mobile-shell.messenger-phone,.settings-center.mobile-settings,.pcm-page,.phone-inbox-search){
+  --ui-panel:#0b1014;--nx-panel:#0b1014;--ui-ink:#f7f8fa;--ui-muted:#a4adb2;--ui-soft:#23282c;--ui-line:#202529;
+ }
+ & .mobile-shell.messenger-phone {
+  &, & .mobile-body, & .mobile-header, & .mobile-chat-list, & .mobile-bottom-nav, & .mobile-chat-row, & .mobile-chat-open {background:var(--ui-panel)!important;border:0!important;box-shadow:none!important}
+  & .mobile-header {padding-inline:14px 4px!important;min-height:54px!important}
+  & .mobile-header h1 {font:400 22px var(--phone-face)!important}
+  & .mobile-header .nexus-mobile-wordmark, & .nexus-mobile-wordmark span {color:var(--ui-ink)!important;font:700 23px var(--phone-face)!important;letter-spacing:-.7px!important}
+  & .inbox-overview {padding:0 0 6px;background:var(--ui-panel)}
+  & .inbox-status-strip {display:flex!important;gap:9px;padding:8px 12px 16px}
+  & .inbox-status-strip>:is(button,.status-self-item){flex:0 0 72px}
+  & .inbox-status-strip strong{color:var(--ui-ink);font:400 12px var(--phone-face)}
+  & .status-self-add{background:var(--ui-accent)!important;color:var(--ui-panel)!important;border:2px solid var(--ui-panel)!important}
+  & .inbox-overview .inbox-search{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;border:0;border-radius:30px;background:var(--ui-soft);color:var(--ui-muted);font:400 16px var(--phone-face);padding:0 14px;margin:0 12px;width:calc(100% - 24px);height:48px}
+  & .mobile-filters{background:var(--ui-panel)!important;gap:6px!important;padding:14px 16px!important;box-shadow:none!important;border:0!important;scrollbar-width:none}
+  & .mobile-filters button{background:transparent!important;border:1px solid var(--ui-line)!important;color:var(--ui-muted)!important;min-height:32px!important;height:32px!important;padding:0 11px!important;font:500 13px var(--phone-face)!important;box-shadow:none!important}
+  & .mobile-filters button[aria-pressed=true], & .mobile-bottom-nav button[aria-current=page]>span{background:var(--ui-wash)!important;color:var(--ui-ink)!important}
+  & .mobile-filters button[aria-label="Crear lista de chats"]{padding:0 7px!important}
+  & .mobile-bottom-nav{height:calc(66px + env(safe-area-inset-bottom))!important;padding:0 0 env(safe-area-inset-bottom)!important}
+  & .mobile-bottom-nav button{font-size:0!important;gap:0!important;color:var(--ui-ink)!important;justify-content:center!important}
+  & .mobile-bottom-nav button>span{display:grid!important;place-items:center;width:64px!important;height:32px!important;border-radius:24px!important}
+  & .mobile-bottom-nav button>span svg{width:23px;height:23px}
+  & .mobile-menu{width:min(240px,90vw)!important;padding:8px 0!important;border:0!important;border-radius:10px!important;background:color-mix(in srgb,var(--ui-panel) 96%,var(--ui-ink))!important}
+  & .mobile-menu button{padding:0 22px!important;min-height:48px!important;text-align:start;border:0!important;display:flex!important;justify-content:flex-start!important;font:400 16px var(--phone-face)!important}
+  & .mobile-menu button>svg,& .mobile-menu button:before,& .mobile-menu button>span:not(:last-child){display:none!important}
+  & .phone-calls-reference, & .phone-call-shortcuts{background:var(--ui-panel)!important;box-shadow:none!important;border:none!important}
+  & .phone-call-shortcuts{overflow-x:auto;scrollbar-width:none;padding-inline:12px!important}
+  & .phone-call-recents{font:500 19px var(--phone-face)!important;color:var(--ui-ink)!important}
+ }
+ & .settings-center.mobile-settings[data-page] {
+  &, & .settings-heading, & .settings-scroll, & .phone-settings-index, & .account-settings-page{background:var(--ui-panel)!important;box-shadow:none!important}
+  & .settings-heading h2{font:400 21px/1.18 var(--phone-face)!important;letter-spacing:0!important}
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group,.application-lock-setting,.phone-help-article,.settings-form,.support-panel,.phone-setting-row,.phone-setting-toggle,.setting-toggle,.setting-row){
+   background:transparent!important;box-shadow:none!important;border-radius:0!important;border:none!important;margin:0!important;width:100%!important
+  }
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group){padding:8px 0!important;border-bottom:1px solid var(--ui-line)!important}
+  & .settings-scroll :is(.phone-settings-group,.account-settings-group) :is(h3,.phone-setting-section-title), & .settings-section-title{
+   font:500 14px var(--phone-face)!important;letter-spacing:0!important;color:var(--ui-muted)!important;padding:14px 24px 6px!important
+  }
+  & .settings-scroll :is(.phone-setting-row,.phone-setting-toggle,.setting-toggle,.setting-row){
+   padding:14px 24px!important;gap:24px!important;min-height:58px!important;
+   & strong{font:400 16px/1.35 var(--phone-face)!important}
+   & small{font:400 14px/1.26 var(--phone-face)!important;margin-top:1px!important;color:var(--ui-muted)!important}
+   &:not(.settings-danger)>svg:first-child{color:var(--ui-muted)!important;stroke-width:1.65!important}
+  }
+  &:is([data-page=notifications],[data-page=lists]) .settings-scroll :is(.phone-setting-row,.phone-setting-toggle)>svg:first-child{display:none!important}
+ }
+ & .pcm-page{
+  &, & header,& main,& .pcm-shortcuts,& .pcm-shortcut-row{background:var(--ui-panel)!important;border:none!important;box-shadow:none!important}
+  & .pcm-shortcuts{margin:0!important;padding:0!important}
+  & .pcm-shortcut-row button:first-child {min-height:66px!important;gap:16px!important;background:none!important;border:none!important}
+  & .pcm-shortcut-row i{display:grid;place-items:center;background:var(--ui-accent)!important;color:var(--ui-panel)!important;width:40px!important;height:40px!important;border-radius:50%!important}
+  & .pcm-shortcut-row b{display:none}
+ }
+}
+
+/* Keep the profile cover independent of the account's own photograph. */
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .settings-center.mobile-settings[data-page] {
+  --profile-horizon:radial-gradient(circle at 52% 30%,#080910 0 9%,#fff8db 9.5%,#f59c55 10%,#ee73372b 11%,transparent 17%),
+   radial-gradient(ellipse 105% 64% at 42% 121%,#172535 54%,#436e82 72%,#ffbd83 87%,#ffe6cb 89%,#ff95424a 92%,transparent 100%),
+   radial-gradient(ellipse at 65% 99%,#593333,transparent 60%),linear-gradient(#040608,#0e121c);
+  & .settings-scroll .phone-settings-identity{
+   margin:0!important;padding:18px 16px 12px!important;align-items:center!important;flex-direction:column!important;gap:4px!important;
+   background-image:var(--profile-horizon)!important;background-repeat:no-repeat!important;background-size:100% 126px!important;background-position:center top!important;border-radius:0!important;
+  }
+  & .settings-scroll .phone-settings-identity{background-color:var(--ui-panel)!important;padding-top:52px!important}
+  & .phone-settings-identity .phone-settings-info-bubble{
+   width:fit-content!important;max-width:85%!important;min-height:36px!important;background:#20282def!important;color:white!important;padding:8px 14px!important;border-radius:18px!important
+  }
+  & .phone-settings-info-bubble span{color:inherit!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  & .phone-settings-identity-profile{
+   display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;
+   & img{width:130px!important;height:130px!important;border-radius:50%;border:3px solid var(--ui-panel);margin-bottom:8px!important}
+   & strong,& small{align-self:center!important;text-align:center!important;max-width:100%!important}
+  }
+  & .phone-profile-page{
+   background-image:var(--profile-horizon)!important;background-repeat:no-repeat!important;background-size:100% clamp(160px,58vw,275px)!important;background-position:center top!important;
+   padding-top:calc(clamp(160px,58vw,275px) - 82px)!important;
+   & .phone-profile-photo{margin:0 auto 36px!important}
+   & .phone-profile-image-button{box-shadow:0 0 0 3px var(--ui-panel)!important}
+  }
+  & .settings-scroll :is(.phone-settings-index,.phone-profile-page) .phone-setting-row>svg:first-child{
+   background:none!important;padding:0!important;flex:0 0 22px!important;width:22px!important;height:22px!important;color:var(--ui-muted)!important;border-radius:0!important
+  }
+  & .settings-scroll .phone-settings-index .settings-section-title{display:none}
+  & .settings-scroll .phone-profile-page .phone-setting-row span strong{font:400 14px var(--phone-face)!important;color:var(--ui-muted)!important}
+  & .settings-scroll .phone-profile-page .phone-setting-row span small{font:400 16px var(--phone-face)!important;color:var(--ui-ink)!important}
+  &[data-page=privacy] .phone-settings-group :is(.phone-setting-row,.phone-setting-toggle)>svg:first-child{display:none!important}
+  & .official-chat-lists {
+   & .list-illustration{gap:0!important;justify-content:center}
+   & .list-illustration svg{border-radius:50%!important;background:#e2ffda!important;color:#08613b!important;box-shadow:0 0 0 2px var(--ui-panel)}
+   & .list-illustration+p{text-align:center!important;margin:12px 24px!important}
+   & .list-built-in,& .list-entry{background:none!important;box-shadow:none!important;border:0!important;min-height:66px!important}
+   & .list-built-in>svg,& .list-create>svg:last-child{display:none!important}
+   & h3{font:500 14px var(--phone-face)!important;color:var(--ui-muted)!important}
+  }
+  & .settings-scroll .official-chat-lists button.setting-row.list-create{background:var(--ui-wash)!important;border-radius:28px!important;min-height:46px!important;justify-content:center!important}
+ }
+ & .mobile-shell.messenger-phone{
+  & .mobile-header h1 button.nexus-mobile-wordmark,& .mobile-header h1 button.nexus-mobile-wordmark span{color:var(--ui-ink)!important;font:700 24px var(--phone-face)!important;letter-spacing:-.65px!important}
+  & .mobile-bottom-nav{min-height:calc(66px + env(safe-area-inset-bottom))!important;flex-basis:calc(66px + env(safe-area-inset-bottom))!important}
+  & .mobile-menu button[data-divider]{border:0!important;box-shadow:none!important}
+  & .phone-calls-reference .phone-call-shortcuts button i{width:56px!important;height:56px!important;border-radius:50%!important;background:var(--ui-soft)!important;color:var(--ui-ink)!important}
+  & .nx-ai-studio{background:var(--ui-panel)!important}
+  & .nx-ai-studio .nx-ai-welcome{background:none!important;box-shadow:none!important}
+  & .nx-ai-studio .nx-ai-suggestions{display:flex!important;flex-direction:column!important;gap:8px!important}
+  & .nx-ai-studio .nx-ai-suggestions button{background:var(--ui-soft)!important;color:var(--ui-ink)!important;border:0!important;border-radius:12px!important;min-height:48px!important}
+ }
+ & .pcm-page .pcm-shortcuts .pcm-shortcut-row button:first-child>i{background:var(--ui-accent)!important;color:var(--ui-panel)!important;border-radius:50%!important;width:40px!important;height:40px!important}
+ & .pcm-page.pcm-group main .pcm-group-subject{
+  display:flex!important;align-items:center!important;padding:10px 0!important;margin:8px 12px!important;gap:10px!important;background:none!important;
+  & .pcm-group-photo{flex:none!important;width:50px!important;height:50px!important;border-radius:50%!important;margin:0!important;background:var(--ui-soft)!important;color:var(--ui-muted)!important}
+  & input:not([hidden]){flex:1;min-width:0;background:none!important;border:1px solid var(--ui-muted)!important;border-radius:8px!important;height:54px!important}
+  & input:focus{outline:2px solid var(--ui-accent);outline-offset:-1px}
+ }
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .mobile-shell.messenger-phone .mobile-body button.phone-archive-note{
+  background:none!important;border:0!important;display:block!important;text-align:center!important;box-shadow:none!important;
+  width:100%!important;color:var(--ui-muted)!important;padding:12px 20px!important;margin:0!important;font:400 14px/1.35 var(--phone-face)!important
+ }
+ & .pcm-page.pcm-community main.pcm-community-intro{
+  & .community-picture{display:block;width:min(260px,76%);margin:10px auto 16px}
+  & h2{font:400 24px/1.3 var(--phone-face)!important;letter-spacing:0!important}
+  & p{font:400 16px/1.5 var(--phone-face)!important;max-width:360px;margin:12px auto 0!important}
+  & .pcm-inline-link{color:var(--ui-positive)!important;font-size:15px}
+ }
+ & .pcm-page.pcm-group footer:has(>.pcm-primary){
+  display:flex!important;justify-content:flex-end!important;background:var(--ui-panel)!important;border:none!important;
+  & button.pcm-primary{display:grid!important;place-items:center;border-radius:17px!important;width:58px!important;min-width:58px!important;min-height:58px!important;flex:none!important;padding:0!important;margin:0!important}
+ }
+}

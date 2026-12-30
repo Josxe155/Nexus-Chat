@@ -1,4 +1,4 @@
-import {Archive,ArchiveRestore,CheckCheck,Heart,Inbox,ListFilter,Search,UsersRound,Settings2,ArrowUpRight} from 'lucide-react';
+import {Archive,CheckCheck,Heart,Inbox,ListFilter,Search,UsersRound,ArrowUpRight} from 'lucide-react';
 
 type Props = {
   archived:boolean; filter:string; query:string; onReset:()=>void;
@@ -32,10 +32,8 @@ export function InboxState({archived,filter,query,onReset,onContacts,onAsk}:Prop
 }
 
 export function ArchiveNotice({keep,onClick}:{keep:boolean;onClick:()=>void}) {
-  const Icon=keep?Archive:ArchiveRestore;
+
   return <button className="phone-archive-note" onClick={onClick} aria-label="Ajustes de archivado">
-    <Icon/><span><strong>{keep?'Mantener archivados':'Volver a Chats'}</strong>
-    <small>{keep?'Los mensajes nuevos no sacarán estos chats del archivo.':'Los chats volverán a la lista al recibir un mensaje.'}</small></span>
-    <Settings2/>
+    <span>{keep?'Los chats permanecerán archivados cuando reciban mensajes nuevos.':'Cuando reciban mensajes nuevos, los chats volverán a la lista principal.'} Toca para cambiar.</span>
   </button>;
 }
