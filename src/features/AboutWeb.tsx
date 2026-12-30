@@ -1,8 +1,12 @@
-import {BookOpen, Shield} from 'lucide-react';
+import {useState} from 'react';
+import PhoneLicenses from './PhoneLicenses';
+import {usePhoneExpressions} from './PhoneExpressionSheet';
+import {BookOpen, Shield,ScrollText} from 'lucide-react';
 import ReleaseManager from './ReleaseManager';
 import {version} from '../webVersion.json';
 
 export default function AboutWeb({onPolicies}: {onPolicies: () => void}) {
+  const phone=usePhoneExpressions(),[licenses,setLicenses]=useState(false);
   return (
     <div className="phone-settings-about">
       <div className="web-about-brand">
@@ -24,6 +28,8 @@ export default function AboutWeb({onPolicies}: {onPolicies: () => void}) {
         <button type="button" onClick={onPolicies}>
           <Shield size={21} aria-hidden="true" /> Condiciones y Política de privacidad
         </button>
+        {phone&&<button type="button" onClick={()=>setLicenses(true)}><ScrollText size={21}/>Licencias</button>}
+        {licenses&&<PhoneLicenses back={()=>setLicenses(false)}/>}
       </div>
     </div>
   );

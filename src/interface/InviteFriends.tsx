@@ -1,9 +1,12 @@
+import InviteContacts from './InviteContacts';
+import {usePhoneExpressions} from '../features/PhoneExpressionSheet';
 import {useState} from 'react';
 import {Copy, Share2, UsersRound} from 'lucide-react';
 import ShareQR from '../features/ShareQR';
 import {copyText} from '../features/copyText';
 
 export default function InviteFriends(){
+ const phone=usePhoneExpressions();
  const url=new URL('/',location.origin).href;
  const [message,setMessage]=useState('');
  const [busy,setBusy]=useState(false);
@@ -32,5 +35,6 @@ export default function InviteFriends(){
    <button disabled={busy} onClick={()=>invite(false)}><Copy/>Copiar enlace</button>
   </div>
   <p role="status">{message}</p>
+  {phone&&<InviteContacts url={url}/>}
  </section>
 }

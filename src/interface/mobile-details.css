@@ -1,0 +1,113 @@
+/* Phone-only routes and portals. Sizes follow the viewport, never the height of a stitched capture. */
+@media (max-width:599px),(pointer:coarse) and (max-height:599px) {
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  --detail-bg:var(--ui-panel);--detail-fill:var(--ui-soft);--detail-text:var(--ui-ink);
+  --detail-face:Roboto,system-ui,sans-serif;
+  &[data-nexus-mode=dark][data-nexus-palette=graphite][data-contrast=normal]{
+   --detail-bg:#0b1014;--detail-fill:#202529;--detail-text:#f5f6f7;
+  }
+  & :is(.phone-reference-page,.phone-inbox-search,.phone-contact-reference,.phone-locked-chats,.call-info-screen,.pcm-page){
+   background:var(--detail-bg)!important;color:var(--detail-text)!important;
+   &>header{background:var(--detail-bg)!important;box-shadow:none!important;border-bottom:1px solid var(--ui-line)!important;min-height:54px}
+   &>header :is(h1,h2){font:400 21px/1.2 var(--detail-face)!important;letter-spacing:0!important}
+  }
+  & .phone-reference-page.nx-dialer main{overflow:auto;padding:0!important;display:flex;flex-direction:column}
+  & .nx-dialer form{width:min(100%,400px);margin:auto;padding:18px 18px calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:center}
+  & .nx-dialer form :is(label,small){color:var(--ui-muted);font:400 14px/1.35 var(--detail-face)}
+  & .nx-dialer form input{display:block;box-sizing:border-box;width:100%;background:transparent;color:var(--detail-text);font:400 clamp(21px,7vw,30px) var(--detail-face);text-align:center;letter-spacing:.5px;margin-top:10px;border:0;padding:6px 0}
+  & .nx-dialer form [aria-live]{min-height:50px;color:var(--ui-positive);overflow-wrap:anywhere;padding:6px}
+  & .nx-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.4vh,16px) 8px;margin:0 auto 14px;max-width:324px;justify-items:center}
+  & .nx-keys button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(54px,9.2dvh,78px);aspect-ratio:1;border-radius:100%;background:var(--detail-fill);color:var(--detail-text);font:400 27px/1 var(--detail-face)}
+  & .nx-keys button small{font:500 11px var(--detail-face);letter-spacing:1px}
+  & .nx-keys button:disabled{opacity:.45}
+  & .nx-keys button:active{background:var(--ui-wash)}
+  & .nx-keys button[type=submit]{background:var(--ui-accent);color:#061e15}
+  & .nx-keys button:last-child{background:none}
+  & .messenger-phone .phone-call-shortcuts{display:flex!important;overflow-x:auto!important;gap:10px!important}
+  & .messenger-phone .phone-call-shortcuts button{flex:0 0 68px!important}
+  & .phone-calls-reference .call-history-list :is(.call-history-open,.call-history-redial){background:transparent!important;border:none!important}
+  & .phone-calls-reference .phone-event-filters button{border-radius:24px!important;font:500 14px var(--detail-face)!important}
+  & .settings-center.mobile-settings[data-page]{
+   & .phone-profile-page,& .phone-settings-identity{position:relative!important;isolation:isolate}
+   & .nx-custom-cover{position:absolute;inset:0 0 auto;z-index:-1;background-size:cover;background-position:center;height:clamp(160px,58vw,275px);pointer-events:none}
+   & .phone-settings-identity .nx-custom-cover{height:126px}
+   & .nx-cover-edit{position:absolute;right:14px;top:14px;background:#111b21cc;color:white;padding:0 16px;height:42px;border-radius:22px;display:flex;align-items:center;gap:8px;font:500 14px var(--detail-face)}
+   & .settings-scroll :is(.reference-account-page,.reference-email-page,.application-lock-setting,.settings-form,.phone-info-editor,.phone-report,.appearance-settings,.phone-notification-settings,.phone-chat-settings,.phone-event-library){background:var(--detail-bg)!important;box-shadow:none!important;border:none!important}
+   & .settings-scroll :is(.phone-settings-hero,.reference-password-intro){padding:24px 22px!important;background:transparent!important;text-align:center}
+   & .phone-settings-hero>span{border-radius:50%!important;background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+   & .phone-settings-hero h3{font:400 22px/1.25 var(--detail-face)!important}
+   & .settings-scroll :is(.phone-setting-note,.phone-settings-hero p,.reference-note,.reference-password-intro p){font:400 14px/1.42 var(--detail-face)!important;color:var(--ui-muted)!important}
+   & .settings-scroll :is(.phone-settings-primary,.phone-info-save,.reference-bottom-button button){min-height:46px!important;border-radius:26px!important;font:500 15px var(--detail-face)!important}
+   & .phone-info-options button{background:transparent!important;border:1px solid var(--ui-line)!important;border-radius:24px!important}
+   & .phone-info-field{background:none!important;border:1px solid var(--ui-muted)!important;border-radius:10px!important}
+   & .phone-info-field:focus-within{border-color:var(--ui-accent)!important;box-shadow:0 0 0 1px var(--ui-accent)}
+   & .phone-info-suggestions button{background:transparent!important;min-height:53px;font:400 16px var(--detail-face)!important}
+   & .phone-settings-group .phone-setting-toggle input[role=switch]{width:51px!important;min-width:51px!important}
+   & .settings-scroll .phone-help-topics details{background:none!important;border-bottom:1px solid var(--ui-line)!important;border-radius:0!important}
+   & .settings-scroll .phone-help-topics summary{font:400 16px/1.35 var(--detail-face)!important;padding-block:17px!important}
+   & .phone-qr-tabs{background:var(--detail-fill)!important;border-radius:30px!important;margin-inline:14px!important;width:auto!important}
+   & .phone-qr-tabs button{border-radius:24px!important;min-height:42px!important;font:500 15px var(--detail-face)!important}
+   & .phone-qr-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--detail-text) 19%,var(--detail-bg))!important;color:var(--detail-text)!important}
+   & .phone-qr-content .phone-qr-card{border:0!important;box-shadow:none!important;background:none!important}
+   & .phone-qr-image{border-radius:15px!important;max-width:100%!important;height:auto!important}
+  }
+  & .nx-cover-editor main{text-align:center;padding:0!important}
+  & .nx-cover-editor .nx-cover-preview{width:100%;aspect-ratio:16/9;background:radial-gradient(circle at 52% 30%,#080910 0 9%,#fff8db 9.5%,#f59c55 10%,transparent 14%),radial-gradient(ellipse 105% 64% at 42% 121%,#172535 54%,#436e82 72%,#ffbd83 87%,#ffe6cb 89%,transparent 100%),#070a12;background-size:cover;background-position:center}
+  & .nx-cover-editor main p{color:var(--ui-muted);margin:22px 24px;line-height:1.5}
+  & .nx-cover-editor main button{width:100%;display:flex;align-items:center;gap:20px;padding:16px 24px;color:var(--detail-text);background:none}
+  & .nx-cover-editor main button svg{color:var(--ui-positive)}
+  & .messenger-phone .nx-ai-studio .nx-ai-top{display:flex!important;overflow-x:auto;scrollbar-width:none}
+  & .messenger-phone .nx-ai-studio .nx-ai-top button{flex:1 0 64px;min-width:0;font-size:11px!important}
+  & .nx-ai-top button[aria-pressed=true]{background:var(--ui-wash)!important;color:var(--ui-positive)!important}
+  & .phone-settings-mask .phone-settings-dialog{border-radius:26px!important;box-shadow:0 12px 42px #0004!important;background:color-mix(in srgb,var(--detail-bg) 94%,var(--detail-text))!important;border:0!important}
+  & .phone-settings-dialog h2{font:500 21px/1.3 var(--detail-face)!important;color:var(--detail-text)!important}
+  & .phone-settings-dialog p{font:400 15px/1.42 var(--detail-face)!important;color:var(--ui-muted)!important}
+  & .phone-setting-options label{min-height:50px!important;gap:18px!important;font:400 16px/1.25 var(--detail-face)!important}
+  & .phone-setting-options input{accent-color:var(--ui-accent)}
+  & .pcm-page :is(.pcm-contact-field input,.pcm-contact-number input,.pcm-outlined-label input){border-radius:8px!important;font:400 16px var(--detail-face)!important}
+  & .pcm-page :is(.pcm-contact-field,.pcm-contact-number,.pcm-outlined-label):focus-within{border-color:var(--ui-accent)!important}
+  & .pcm-page :is(.pcm-event-row,.pcm-setting,.pcm-group-option,.pcm-person){background:transparent!important;box-shadow:none!important;border:none!important;min-height:58px!important}
+  & .pcm-page .pcm-group-option svg{color:var(--ui-muted)!important}
+  & .pcm-page .pcm-save-contact{border-radius:26px!important}
+  & .phone-contact-reference .pci-scroll{background:var(--detail-bg)!important}
+  & .phone-contact-reference .pci-quick button{border-radius:14px!important;background:var(--detail-fill)!important;color:var(--detail-text)!important;border:0!important}
+  & .phone-contact-reference .pci-quick svg{color:var(--ui-positive)!important}
+  & .phone-contact-reference .pci-scroll :is(.pci-kept-empty,.pci-temporary-intro){text-align:center!important;color:var(--ui-muted)!important;padding:20px!important}
+  & .phone-locked-chats .phone-locked-note{background:transparent!important;text-align:center!important;color:var(--ui-muted)!important;font:400 14px/1.4 var(--detail-face)!important}
+  & .phone-locked-chats .phone-secret-code input{border:1px solid var(--ui-accent)!important;border-radius:9px!important;font:400 17px var(--detail-face)!important}
+  & .phone-inbox-search header>div{background:var(--detail-fill)!important;border-radius:28px!important}
+  & .phone-inbox-search header nav button{border-radius:24px!important;background:none!important;border:1px solid var(--ui-line)!important;color:var(--detail-text)!important}
+ }
+}
+
+html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .mobile-shell.messenger-phone {
+ & .nx-selection{display:flex;align-items:center;flex:none;min-height:56px;padding:4px 6px;gap:1px;background:var(--ui-soft);color:var(--ui-ink)}
+ & .nx-selection+header[hidden]{display:none!important}
+ & .nx-selection button{background:transparent;border:0;border-radius:50%;width:clamp(38px,11.9vw,48px);height:46px;display:grid;place-items:center;color:inherit;padding:0}
+ & .nx-selection button:active{background:var(--ui-wash)}
+ & .nx-selection button svg{width:21px;height:21px;stroke-width:1.8}
+ & .nx-selection strong{flex:1;font:500 19px var(--phone-face);padding-inline:6px}
+ & .mobile-chat-row button.mobile-chat-open[aria-pressed=true]{background:var(--ui-wash)!important}
+ & .mobile-chat-row .nx-check{position:absolute!important;inset:auto auto 10px 43px!important;display:grid!important;place-items:center;border-radius:50%;background:var(--ui-accent);color:#081b12!important;z-index:2;width:19px!important;height:19px!important;font-size:13px}
+ & .mobile-chat-row button[aria-pressed=false] .nx-check{display:none!important}
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+ & .nx-licenses main,& .invite-friends .nx-invite-contacts{text-align:left;padding:12px 18px;width:100%;box-sizing:border-box}
+ & :is(.nx-licenses main,.nx-invite-contacts) p{color:var(--ui-muted);font-size:14px;line-height:1.4}
+ & :is(.nx-licenses main,.nx-invite-contacts) a{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--ui-ink);padding:14px 0;
+  font:400 16px system-ui;overflow-wrap:anywhere;text-decoration:none;border-bottom:1px solid var(--ui-line)
+ }
+ & :is(.nx-licenses main,.nx-invite-contacts) a small{display:block;font-size:14px;color:var(--ui-muted)}
+ & .nx-invite-contacts button{background:none!important;color:var(--ui-positive)!important;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;width:100%;min-height:46px}
+ & .nx-invite-contacts label{display:flex;align-items:center;background:var(--ui-soft);border-radius:24px;padding:0 16px}
+ & .nx-invite-contacts label input{flex:1;min-width:0;background:transparent!important;text-align:start!important;font-size:16px!important}
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .settings-center.mobile-settings[data-page=report] .report-reference-page .reference-report-section{
+ display:flex!important;flex-direction:column;gap:10px;min-height:0;height:auto!important;
+ & p,& h3{padding:0!important;margin:0!important;line-height:1.45!important;height:auto!important}
+ & .reference-icon-row{height:auto!important;min-height:48px;align-items:center;position:static!important;margin:0!important}
+ & .reference-info-link{display:inline!important;position:static!important;line-height:inherit!important}
+}

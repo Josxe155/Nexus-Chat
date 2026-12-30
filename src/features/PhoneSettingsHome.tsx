@@ -1,3 +1,4 @@
+import {coverStyle} from "./PhoneCover";
 import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
 import {Fragment,useState} from 'react';
 import {nextProfileQuestion} from './profileQuestions';
@@ -30,6 +31,7 @@ export default function PhoneSettingsHome({user, photo, bio, search, go}: {
   const links=query?settingsLinks.filter(([, ...fields])=>matchesSetting(query,...fields)):[];
   return <>
     {search===undefined&&<div className="phone-settings-identity">
+      {coverStyle(user.uid)&&<div aria-hidden="true" className="nx-custom-cover" style={coverStyle(user.uid)}/>}
       <button className="phone-settings-info-bubble" type="button" onClick={()=>go('info')}><Pencil size={16}/><span>{bio?.trim()?bio:question}</span></button>
       <button className="phone-settings-identity-profile" type="button" aria-label="Abrir perfil" onClick={()=>go('profile')}>
         <img src={photo} alt=""/>
