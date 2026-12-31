@@ -10,6 +10,28 @@ function edit(file,changes){
 const prefix=(line)=>[line,"import {nativeAvailable,nativeRequest} from './nativeBridge';\n"+line];
 for(const file of fs.readdirSync(path.join(base,'web')))fs.copyFileSync(path.join(base,'web',file),path.join(root,'src/features',file));
 edit('src/App.tsx', [["if (isSecureContext && 'serviceWorker' in navigator)","if (import.meta.env.VITE_NEXUS_NATIVE !== '1' && isSecureContext && 'serviceWorker' in navigator)"]]);
+// APK settings describe the installed app, never the browser update mechanism.
+const installedVersion=fs.readFileSync(path.join(base,'app/build.gradle'),'utf8').match(/versionName '([^']+)'/)?.[1];
+if(!installedVersion)throw Error('No se encontró la versión de Android.');
+edit('src/features/PhoneSettingsHome.tsx',[
+ ["  ['beta','Actualizaciones de la aplicación','Acceso anticipado',Sparkles],\n",''],
+ ["['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info]","['aboutWeb', 'Acerca de Nexus Chat', 'Versión e información de la aplicación', Info]"]
+]);
+edit('src/features/PhoneOptions.tsx',[
+ [" beta:[Sparkles,'Actualizaciones de la aplicación','Acceso anticipado','Actualmente solo se distribuye la versión estable. En Acerca de la web puedes buscar actualizaciones disponibles.','Acceso anticipado a las funciones','Configurar actualizaciones automáticas'],\n",'']
+]);
+edit('src/features/AboutWeb.tsx',[
+ ["import ReleaseManager from './ReleaseManager';\n",''],
+ ["import {version} from '../webVersion.json';",'const version='+JSON.stringify(installedVersion)+';'],
+ ["Chats, llamadas y comunidades desde tu navegador.","Chats, llamadas y comunidades en Android."],
+ ["        <ReleaseManager/>\n",''],
+ ["Las notificaciones requieren permiso del navegador.","Las notificaciones requieren permiso de Android."]
+]);
+edit('src/features/SettingsCenter.tsx',[
+ ["aboutWeb:'Acerca de la web'","aboutWeb:'Acerca de Nexus Chat'"],
+ ["['aboutWeb','Acerca de la web','Información de Nexus y actualizaciones',Info]","['aboutWeb','Acerca de Nexus Chat','Versión e información de la aplicación',Info]"]
+]);
+edit('src/interface/SettingsDirectory.tsx',[["'Versión y actualizaciones'","'Versión e información'"]]);
 edit('src/features/backgroundNotifications.ts',[["if(!isSecureContext||!('serviceWorker'in navigator))","if(import.meta.env.VITE_NEXUS_NATIVE==='1'||!isSecureContext||!('serviceWorker'in navigator))"]]);
 edit('src/components/AuthScreen.tsx', [
  ["import {withSecondFactor} from '../features/secondFactor';","import {nativeGoogleSignIn} from '../features/nativeGoogle';\nimport {withSecondFactor} from '../features/secondFactor';"],

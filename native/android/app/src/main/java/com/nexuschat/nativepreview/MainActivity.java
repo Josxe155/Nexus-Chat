@@ -8,7 +8,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.*;
-import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
 import java.util.ArrayList;
@@ -39,17 +40,25 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         bridge = new NativeBridge(this);
         bridge.attach(web);
-        setContentView(web);
-        web.setOnApplyWindowInsetsListener((view, insets) -> {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
-                android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
+        // Keep the actual WebView bounds (and its CSS viewport) inside Android's
+        // usable area; padding WebView itself does not reliably resize fixed HTML.
+        FrameLayout content = new FrameLayout(this);
+        content.setBackgroundColor(0xff10141d);
+        content.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            content.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
                 view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-            } else {
-                view.setPadding(0, 0, 0, 0);
-            }
-            return insets;
-        });
+                // The container already accounts for these insets. Do not apply them twice.
+                return WindowInsets.CONSUMED;
+            });
+        }
+        // API 24–29 keep the platform's fitted decor and adjustResize behavior.
+        setContentView(content);
+        content.requestApplyInsets();
         web.setBackgroundColor(0xff10141d);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
