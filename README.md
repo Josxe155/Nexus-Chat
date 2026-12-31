@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.142** rehace la creación de comunidades en móvil. Permite elegir una foto de la galería o usar la cámara del dispositivo. La flecha se adapta al teclado. La pantalla omite los mensajes de carga y conserva los errores.
+
 La **26.141** actualiza Comunidades en la web móvil. El menú abre Eventos y Ajustes. La bienvenida lleva al formulario con foto opcional y descripción editable. El artículo de ayuda permite compartir la guía pública y probar tres ejemplos sin publicar datos del usuario.
 
 La **26.140** permite elegir varias fotos y videos del teléfono para mostrarlos como recientes al crear estados. La selección permanece en este navegador hasta siete días, con un máximo de 18 archivos y 40 MB. Se puede borrar desde el selector. Los chats permiten elegir y revisar hasta diez archivos antes de enviarlos. El navegador solicita la selección y no concede acceso automático a toda la galería.
