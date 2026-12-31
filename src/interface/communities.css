@@ -1,0 +1,53 @@
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  & .communities-panel[data-community-view] {
+    & .section-heading {display:none!important}
+    & .nc-return {display:flex;align-items:center;gap:14px;min-height:48px;font-size:17px}
+    & .community-detail {overflow-wrap:anywhere}
+    & .nc-welcome {
+      text-align:center;margin:auto;max-width:430px;padding:clamp(18px,5vh,50px) 22px 24px;
+      & img {display:block;width:min(47vw,188px);margin:0 auto 20px}
+      & h3 {font:550 21px/1.26 system-ui!important;margin:auto;max-width:290px;text-wrap:balance;color:var(--ui-ink)}
+      & p {font:400 15px/1.48 system-ui!important;margin:10px auto 34px;color:var(--ui-ink)!important}
+      & button {width:100%;background:#21c367!important;color:#071b10!important;font-weight:550;height:44px;border-radius:24px}
+      & small {display:block;color:var(--ui-muted);font-size:14px;line-height:1.5;margin:52px auto 0}
+      & small svg {display:inline;vertical-align:middle}
+    }
+  }
+  & .mobile-menu.nc-community-menu, & .pcm-community .nc-article-menu {
+    width:min(215px,75vw)!important;min-width:0!important;border-radius:13px!important;
+    padding:10px 0!important;background:var(--ui-panel);box-shadow:0 6px 22px #0003;
+    & button {display:flex!important;align-items:center;justify-content:flex-start!important;width:100%;padding:0 22px!important;min-height:50px;font-size:16px!important;border:0!important;text-align:start}
+    & button:focus-visible {outline:2px solid var(--ui-positive);outline-offset:-2px}
+    & svg {display:none!important}
+  }
+  & .pcm-page.pcm-community[data-stage=create] {
+    & footer {display:flex!important;justify-content:flex-end!important;padding:6px 16px calc(12px + env(safe-area-inset-bottom))!important}
+    & footer button.pcm-primary {display:grid!important;place-items:center!important;flex:none!important;width:58px!important;min-width:58px!important;height:58px!important;border-radius:18px!important;padding:0!important}
+    & footer button svg {width:26px!important;height:26px!important;margin:auto!important}
+    & main {scroll-padding-block:18px;overflow:auto}
+    & textarea {font-size:16px!important;line-height:1.38}
+    & .pcm-community-photo {margin-top:clamp(12px,3vh,32px)!important}
+    @media(max-height:550px) {
+      & .pcm-community-photo {width:78px!important;height:78px!important}
+      & .pcm-community-photo>small {top:calc(100% + 7px);width:120px;left:50%;transform:translateX(-50%)}
+      & .pcm-community-photo>svg {width:48px;height:48px}
+      & .pcm-community-examples {margin-block:5px!important}
+    }
+  }
+  & .pcm-page.pcm-community.nc-article {
+    & header h2 {flex:1}
+    & .nc-article-menu {position:absolute;right:8px;top:48px;z-index:4;background:var(--ui-soft)!important}
+    & .nc-dismiss {position:absolute;inset:0;z-index:3;background:transparent}
+    & main {padding:28px 18px 42px!important;display:block!important;overflow:auto!important;text-align:start!important;overflow-wrap:anywhere}
+    & main h2 {font:600 24px/1.22 system-ui!important;margin:0 0 16px}
+    & main p {font:400 16px/1.5 system-ui!important;margin:12px 0 22px;color:var(--ui-ink)}
+    & main h3 {font:500 19px/1.35 system-ui!important;color:var(--ui-positive)!important;margin:26px 0 12px}
+    & .nc-diagram {max-width:275px;margin:auto;padding:16px;background:#fdf3e8;color:#15241e;border-radius:6px}
+    & .nc-diagram>* {display:flex;align-items:center;gap:12px;background:white;padding:12px;font-size:14px}
+    & .nc-diagram strong {border-radius:14px 14px 0 0;border-bottom:1px solid #ddd}
+    & .nc-diagram span:last-child {border-radius:0 0 14px 14px}
+    & .nc-diagram svg {color:#087b46;width:21px;height:21px}
+    & main button {display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;margin:auto}
+    & main button svg {width:17px}
+  }
+}

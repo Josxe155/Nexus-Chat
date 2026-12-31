@@ -1,5 +1,6 @@
-import { SettingsDialog } from './MobileSettingsControls';
+import ActionMenu from './ActionMenu';
 import { School, House, Trophy } from 'lucide-react';
+const defaultDescription='¡Hola! Esta comunidad es para que los miembros chateen en grupos en función de temas y reciban avisos importantes.';
 const templates = [
   {
     icon: School,
@@ -18,7 +19,7 @@ const templates = [
   },
 ];
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Users, X, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Camera, Users, X, ChevronRight, ArrowRight, MoreVertical, Megaphone } from 'lucide-react';
 import { useMobileBack } from './useMobileBack';
 export default function PhoneCommunityCreation({
   name,
@@ -43,6 +44,8 @@ export default function PhoneCommunityCreation({
   onCreate: () => void;
   onClose: () => void;
 }) {
+  const [menu,setMenu]=useState(false);
+  const [notice,setNotice]=useState('');
   const [examples, setExamples] = useState(false);
   const [step, setStep] = useState<'intro' | 'create'>('intro'),
     [preview, setPreview] = useState('');
@@ -53,7 +56,21 @@ export default function PhoneCommunityCreation({
       else onClose();
     }
   };
-  useMobileBack(!examples, back, 90);
+  useMobileBack(true, () => menu ? setMenu(false) : examples ? setExamples(false) : back(), 90);
+  const guide = new URL('/guia.html#comunidad',location.origin).href;
+  async function share(send:boolean){
+    setMenu(false);
+    try {
+      if(send && navigator.share) await navigator.share({title:'Ejemplos de comunidades',url:guide});
+      else {await navigator.clipboard.writeText(guide);setNotice('Enlace copiado');}
+    }catch(e){
+      if(!(e instanceof DOMException && e.name==='AbortError'))setNotice(guide);
+    }
+  }
+  function begin(){
+    if(!description && !name)onDescription(defaultDescription);
+    setStep('create');
+  }
   useEffect(() => {
     if (!photo) {
       setPreview('');
@@ -63,9 +80,41 @@ export default function PhoneCommunityCreation({
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [photo]);
+  if(examples)return <section className="pcm-page pcm-community nc-article" role="dialog" aria-label="Artículo de ayuda">
+    <header>
+      <button aria-label="Volver" onClick={()=>setExamples(false)}><ArrowLeft/></button>
+      <h2>Artículo de ayuda</h2>
+      <button aria-label="Opciones del artículo" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical/></button>
+    </header>
+    {menu&&<button className="nc-dismiss" aria-label="Cerrar menú" onClick={()=>setMenu(false)}/>}
+    {menu&&<ActionMenu className="nc-article-menu" label="Opciones del artículo" onClose={()=>setMenu(false)}>
+      <button role="menuitem" onClick={()=>{setMenu(false);window.open(guide,'_blank','noopener,noreferrer')}}>Abrir en el navegador</button>
+      <button role="menuitem" onClick={()=>void share(true)}>Enviar</button>
+      <button role="menuitem" onClick={()=>void share(false)}>Copiar enlace</button>
+    </ActionMenu>}
+    <main>
+      {notice&&<p role="status">{notice}</p>}
+      <h2>Ejemplos de comunidades en Nexus Chat</h2>
+      <p>Una comunidad reúne a sus miembros en grupos por temas. Los administradores pueden enviar avisos a todos. Elige un ejemplo para completar los campos vacíos y edítalos antes de crear tu comunidad.</p>
+      {templates.map(({icon:Icon,title,detail},i)=><section key={title}>
+        <h3>{['Primer','Segundo','Tercer'][i]} ejemplo: {title}</h3>
+        <p>{detail}</p>
+        <div className="nc-diagram">
+          <strong><Icon/>{title}</strong>
+          <span><Megaphone/>Avisos</span>
+          {(i===0?['Familias por curso','Actividades']:i===1?['Reuniones','Objetos perdidos']:['Entrenamientos','Partidos']).map(label=><span key={label}><Users/>{label}</span>)}
+        </div>
+        <button className="pcm-inline-link" onClick={()=>{
+          if(!name.trim())onName(title);
+          if(!description.trim()||description===defaultDescription)onDescription(detail);
+          setStep('create');setExamples(false);
+        }}>Usar este ejemplo <ChevronRight/></button>
+      </section>)}
+    </main>
+  </section>
   return (
     <section
-      className="pcm-page pcm-community"
+      className="pcm-page pcm-community" data-stage={step}
       role="dialog"
       aria-modal="true"
       aria-label={step === 'intro' ? 'Crea una comunidad' : 'Nueva comunidad'}
@@ -96,13 +145,13 @@ export default function PhoneCommunityCreation({
               <path d="M69 25v22m-11-11h22m126 90v19m-9-10h18" strokeWidth="5" stroke="#23c972"/>
             </svg>
             <h2>Crea una comunidad</h2>
-            <p>Reúne los chats de tu colegio, tu barrio o tu equipo. Organiza los grupos por tema y comparte avisos con toda la comunidad.</p>
+            <p>Reúne los chats del vecindario, la escuela y mucho más. Crea grupos por temas para los miembros y envía avisos fácilmente como administrador.</p>
             <button className="pcm-inline-link" disabled={busy} onClick={() => setExamples(true)}>
               Ver ejemplos de comunidades <ChevronRight size={17}/>
             </button>
           </main>
           <footer>
-            <button className="pcm-primary" onClick={() => setStep('create')}>
+            <button className="pcm-primary" onClick={begin}>
               Comenzar
             </button>
           </footer>
@@ -134,8 +183,9 @@ export default function PhoneCommunityCreation({
               accept="image/jpeg,image/png,image/webp"
               disabled={busy}
               aria-label="Foto de la comunidad"
-              onChange={(e) => onPhoto(e.target.files?.[0])}
+              onChange={(e) => {const file=e.target.files?.[0];if(file)onPhoto(file);e.target.value='';}}
             />
+            {photo&&<button className="pcm-inline-link" disabled={busy} onClick={()=>onPhoto()}>Quitar foto</button>}
             <label className="pcm-outlined-label">
               Nombre de la comunidad
               <input
@@ -171,40 +221,10 @@ export default function PhoneCommunityCreation({
               disabled={busy || !name.trim()}
               onClick={onCreate}
             >
-              {busy ? 'Creando…' : 'Crear comunidad'}
+              {busy ? '…' : <ArrowRight/>}
             </button>
           </footer>
         </>
-      )}
-      {examples && (
-        <SettingsDialog
-          title="Ejemplos de comunidades"
-          onClose={() => setExamples(false)}
-          actions={<button onClick={() => setExamples(false)}>Cancelar</button>}
-        >
-          <p>
-            Elige un ejemplo para completar los campos vacíos. Puedes editarlo antes de crear la
-            comunidad.
-          </p>
-          {templates.map(({ icon: Icon, title, detail }) => (
-            <button
-              className="community-template"
-              key={title}
-              onClick={() => {
-                if (!name.trim()) onName(title);
-                if (!description.trim()) onDescription(detail);
-                setStep('create');
-                setExamples(false);
-              }}
-            >
-              <Icon />
-              <span>
-                {title}
-                <small>{detail}</small>
-              </span>
-            </button>
-          ))}
-        </SettingsDialog>
       )}
     </section>
   );

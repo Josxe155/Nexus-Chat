@@ -103,3 +103,4 @@ import './interface/mobile-tools.css';
 import './interface/inbox-mobile.css';
 import './interface/updates.css';
 import './interface/session-page.css';
+import './interface/communities.css';
