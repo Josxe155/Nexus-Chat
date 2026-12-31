@@ -57,7 +57,7 @@ internal static class OAuthCallbackPage
                 "Por seguridad, no se ha procesado esta solicitud.",
                 "Si estabas iniciando sesión, vuelve a Nexus Chat y comienza de nuevo.", "!", "neutral")
         };
-        return $$"""
+        return $$$"""
 <!doctype html>
 <html lang="es">
 <head>
