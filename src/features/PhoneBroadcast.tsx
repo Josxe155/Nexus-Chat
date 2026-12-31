@@ -16,6 +16,10 @@ import {uuid} from './uuid';
 type List={id:string;name:string;ids:string[]};
 export default function PhoneBroadcast({user,users,chats,close}:{user:UserProfile;users:UserProfile[];chats:Chat[];close:()=>void}){
  const uid=user.uid,key='nexus-local-lists:'+uid;
+ const today=new Date();
+ const month=key+':sent:'+today.getFullYear()+'-'+today.getMonth();
+ const [sent,setSent]=useState(()=>{try{return Number(localStorage.getItem(month))||0}catch{return 0}});
+ const period=new Date(today.getFullYear(),today.getMonth(),1).toLocaleDateString('es',{day:'2-digit',month:'short'})+' – '+new Date(today.getFullYear(),today.getMonth()+1,0).toLocaleDateString('es',{day:'2-digit',month:'short'});
  const [lists,setLists]=useState<List[]>(()=>{
   try{return JSON.parse(localStorage.getItem(key)||'[]').filter((l:List)=>l&&typeof l.name==='string'&&typeof l.id==='string'&&Array.isArray(l.ids))}catch{return []}
  });
@@ -67,6 +71,10 @@ export default function PhoneBroadcast({user,users,chats,close}:{user:UserProfil
      count++;setNotice('En cola: '+count+' de '+selected.length);
     }catch{failed.push(person.uid)}
    }
+   if(count){
+      const total=sent+count;setSent(total);
+      try{localStorage.setItem(month,String(total))}catch{/* Solo durante la sesión. */}
+   }
    if(failed.length){setIds(failed);setNotice(count+' en cola. Solo quedan seleccionados los '+failed.length+' que fallaron.')}
    else if(count===selected.length){setBody('');setNotice(count+' mensajes en cola. Consulta la entrega en cada chat.')}
    else setNotice('La sesión cambió. Revisa los chats antes de volver a enviar.');
@@ -76,13 +84,17 @@ export default function PhoneBroadcast({user,users,chats,close}:{user:UserProfil
   footer={stage==='lists'?<button className="nt-fab" aria-label="Nueva difusión" onClick={()=>edit()}><Plus/></button>:stage==='choose'?<button className="nt-primary" disabled={!name.trim()||!selected.length} onClick={save}><Check/>Guardar lista</button>:<button className="nt-primary" disabled={busy||!body.trim()||!selected.length} onClick={()=>setConfirm(true)}><Send/>Revisar envío</button>}>
   {notice&&<p role="status">{notice}</p>}
   {stage==='lists'?<>
-   <p>Envía un mensaje por separado a cada contacto. Solo tú ves la lista en este navegador.</p>
+   <div className="broadcast-month">
+    <div>Este mes <span>{period}</span></div>
+    <div><strong>{sent}<small>Mensajes encolados</small></strong><strong>{lists.length}<small>Listas</small></strong></div>
+   </div>
+   <p>Los mensajes se envían por separado. Las listas y el contador se guardan en este navegador.</p>
    {!lists.length&&<div className="nt-empty"><Megaphone/><h3>No hay difusiones</h3><p>Pulsa + para crear la primera lista.</p></div>}
    {lists.map(l=><button key={l.id} className="nt-row" onClick={()=>edit(l)}><Megaphone/><span>{l.name}<small>{l.ids.length} contactos</small></span></button>)}
   </>:stage==='choose'?<>
    <input placeholder="Nombre de la lista" aria-label="Nombre de la lista" maxLength={55} value={name} onChange={e=>setName(e.target.value)}/>
    <label className="nt-search"><Search/><input aria-label="Buscar contactos" placeholder="Buscar" value={query} onChange={e=>setQuery(e.target.value)}/></label>
-   <p>{selected.length} de 256 seleccionados</p>
+   <p aria-live="polite">{selected.length} de 256 seleccionados</p><h3>Contactos con Nexus Chat</h3>
    {filtered.map(p=><button key={p.uid} className="nt-row" aria-pressed={ids.includes(p.uid)} disabled={!ids.includes(p.uid)&&selected.length>=256} onClick={()=>setIds(old=>old.includes(p.uid)?old.filter(x=>x!==p.uid):[...old,p.uid])}><img src={avatar(p.foto)} alt=""/><span>{p.nombre}</span>{ids.includes(p.uid)&&<Check/>}</button>)}
    {!filtered.length&&<p>{query?'Sin coincidencias.':'Añade contactos a tu agenda de Nexus para seleccionarlos.'}</p>}
   </>:<>

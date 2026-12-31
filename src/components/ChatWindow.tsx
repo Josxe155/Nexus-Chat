@@ -198,6 +198,11 @@ export default function ChatWindow({
   const openGroup=(page='general')=>{setGroupSection(page);setShowGroupSettings(true);};
   const [showStickers,setShowStickers]=useState(false);
   const [recordMode,setRecordMode]=useState<'audio'|'video'|null>(null);
+  useEffect(()=>{
+    if(phoneExpressions&&sessionStorage.getItem('nexus-new-event')===activeChat.id){
+      sessionStorage.removeItem('nexus-new-event');setShowEvent(true);
+    }
+  },[activeChat.id,phoneExpressions]);
   const [showEvent,setShowEvent]=useState(false),[conversationTool,setConversationTool]=useState<'mute'|'lists'|'temporary'|null>(null);
   const [showPoll,setShowPoll]=useState(false);
   const [pinTarget,setPinTarget]=useState<Message|null>(null);const sharedPins=useSharedPins(activeChat,currentUser.uid);const pinClock=usePinClock([...messages,...sharedPins]);const pinnedInView=Array.from(new Map([...messages,...sharedPins].map(message=>[message.id,message])).values()).filter(message=>messagePinned(message,activeChat,pinClock)&&visibleMessage(message,personal.conversations[activeChat.id],personal.flags));

@@ -1,3 +1,4 @@
+import {useWebSession} from './features/webSessions';
 import StartConversation from './interface/StartConversation';
 import {purgeExpiredMessages} from './features/messageRetention';
 import BlockedAccount from './features/BlockedAccount';
@@ -80,6 +81,7 @@ export default function App() {
  useDesktopWeb();
   const [authUid,setAuthUid]=useState('');const accountRemoved=useRemovedAccount(authUid);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  useWebSession(currentUser?.uid);
   const [loading, setLoading] = useState(true);
   const theme=useTheme();
   useAccountPreferences(currentUser?.uid);

@@ -145,10 +145,10 @@ export default function PhoneCommunityCreation({
                 maxLength={100}
                 value={name}
                 disabled={busy}
-                onChange={(e) => onName(e.target.value)}
+                autoComplete="off" onChange={(e) => onName(e.target.value)}
               />
             </label>
-            <small className="pcm-counter">{name.length}/100</small>
+            <small className="pcm-counter" aria-live="polite">{name.length}/100</small>
             <label>
               <span className="pcm-sr-only">Descripción de la comunidad</span>
               <textarea
@@ -161,7 +161,7 @@ export default function PhoneCommunityCreation({
                 onChange={(e) => onDescription(e.target.value)}
               />
             </label>
-            <small className="pcm-counter">{description.length}/2048</small>
+            <small className="pcm-counter" aria-live="polite">{description.length}/2048</small>
             {error && <p role="alert">{error}</p>}
           </main>
           <footer>

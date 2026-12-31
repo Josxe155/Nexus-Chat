@@ -1,8 +1,9 @@
+import {logoutWebSession} from "./webSessions";
 import {withSecondFactor} from './secondFactor';
 import {visibleAccountEmail} from './guestIdentity';
 import {useEffect,useState} from 'react';
 import {Fingerprint,LockKeyhole} from 'lucide-react';
-import {EmailAuthProvider,GoogleAuthProvider,reauthenticateWithCredential,reauthenticateWithPopup,signOut} from 'firebase/auth';
+import {EmailAuthProvider,GoogleAuthProvider,reauthenticateWithCredential,reauthenticateWithPopup} from 'firebase/auth';
 import {auth} from '../firebase';
 import {verifyLocalLock} from './AppLock';
 import './application-lock.css';
@@ -138,7 +139,7 @@ export function ApplicationLockGate({uid,onLock}:{uid:string;onLock:(locked:bool
    {(google||email)&&<button type="button" className="application-lock-secondary" disabled={busy} onClick={()=>{setRecover(value=>!value);setPassword('');setError('');}}>{recover?'Volver al desbloqueo':'Restablecer con mi cuenta'}</button>}
    {error&&<p role="alert">{error}</p>}
    {busy&&<p role="status">Verificando…</p>}
-   <button type="button" className="application-lock-secondary" disabled={busy} onClick={()=>void run(()=>signOut(auth))}>Cerrar sesión</button>
+   <button type="button" className="application-lock-secondary" disabled={busy} onClick={()=>void run(()=>logoutWebSession())}>Cerrar sesión</button>
   </section>
  </div>;
 }

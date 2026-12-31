@@ -98,8 +98,9 @@ export function StatusAudience({uid,contacts,privacy,saving,onSave,draft}:Props)
         aria-pressed={id==='friends'?undefined:privacy.statusAudience===id}
         onClick={()=>id==='contacts'?void save():edit(id)}>
         <Icon/><span>{title}{detail&&<small>{detail}{id!=='friends'&&' · Editar'} <ChevronRight size={14}/></small>}</span>
-        {id!=='friends'&&<i aria-hidden="true"/>}
+        {id!=='friends'?<i aria-hidden="true"/>:<ChevronRight size={20}/>}
       </button>)}
+    {!draft&&<p aria-live="polite">Público actual · {statusAudience(privacy,uid).length} de {available.length} contactos</p>}
     <p>Mejores amigos es una lista de este navegador. Puedes elegirla en «Solo compartir con…».</p>
     <p>{draft?'Esta selección se aplica a la publicación que estás preparando.':'Si reduces el público, se retira el acceso a tus estados activos. Los nuevos destinatarios solo verán publicaciones futuras.'}</p>
     {available.length>500&&<p>Cada estado admite hasta 500 destinatarios. Usa «Solo compartir con…» para elegirlos.</p>}

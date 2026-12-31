@@ -1,3 +1,4 @@
+import LinkedDevices from './LinkedDevices';
 import {PhoneArt} from './PhoneArt';
 import {useState} from 'react';
 import {ArrowRight,Check,ChevronRight,Copy,FileKey2,Globe,KeyRound,Languages,Link2,LockKeyhole,MonitorSmartphone,Network,Plus,QrCode,ShieldCheck,ShieldOff,Smartphone,Sparkles,Trash2,UserPlus,Users,CalendarDays,ScanLine,Shield,Cloud,AtSign} from 'lucide-react';
@@ -8,7 +9,7 @@ import {calendarURL,strictPatch,safeProfileLink} from './phoneTools';
 import type {PrivacyOptions} from './privacy';
 
 export const offers={
- devices:[MonitorSmartphone,'Dispositivos vinculados','Usa Nexus en otros dispositivos','El inicio de sesión por QR aún no está disponible. Puedes abrir Nexus en otro navegador e iniciar sesión con tu cuenta.','Vincular un dispositivo','Escanear código QR','Cerrar otras sesiones'],
+ devices:[MonitorSmartphone,'Dispositivos vinculados','Estado del dispositivo','Consulta tu cuenta de Nexus.'],
  passkeys:[KeyRound,'Llaves de acceso','Inicia sesión con tu dispositivo','El bloqueo local ya admite la verificación del dispositivo. Registrar una llave para iniciar sesión requiere verificación en el servidor.','Crear una llave de acceso','Administrar llaves de acceso'],
  addAccount:[UserPlus,'Añadir cuenta','Usa más de una cuenta','Este navegador admite una sesión de Nexus a la vez. Para entrar con otra cuenta puedes cerrar la sesión actual desde Cuenta.','Añadir una cuenta','Elegir país','Verificar número por SMS'],
  usernameKey:[AtSign,'Clave de nombre de usuario','Controla quién inicia un chat','La validación de una clave para nuevos contactos aún no está habilitada. El nombre de usuario sigue funcionando como antes.','Crear clave','Cambiar clave','Eliminar clave'],
@@ -35,6 +36,7 @@ type EventDraft={start:number;end:number;name:string;description:string;place:st
 export function OfferPage({kind,close,uid,event}:{kind:Offer;close:()=>void;uid?:string;event?:EventDraft}){
  const [Icon,title,heading,detail,...options]=offers[kind];
  const [choice,choose]=useState('');
+ if(kind==='devices'&&uid)return <LinkedDevices key={uid} uid={uid} close={close}/>;
  const service=choice===options[0]?'google':'outlook';
  let url='',problem='';
  if(event&&choice)try{url=calendarURL(service,event)}catch(e){problem=(e as Error).message}
@@ -42,10 +44,9 @@ export function OfferPage({kind,close,uid,event}:{kind:Offer;close:()=>void;uid?
  return <PhoneReferencePage title={title} className={"nx-tools nt-"+kind} onBack={close}>
   <div className="nt-hero"><PhoneArt kind={kind} icon={Icon}/><h3>{heading}</h3><p>{detail}</p></div>
   {kind==='links'&&uid&&<LocalLinks uid={uid}/>}
-  {kind==='devices'&&<><h3>Este dispositivo</h3><div className="nt-row"><Smartphone/><span>Este navegador<small>Sesión actual</small></span></div></>}
   {kind==='language'&&<div className="nt-row"><Check/>Español</div>}
   {options.map((item,i)=>{
-   const Mark=kind==='calendar'?CalendarDays:kind==='devices'&&i<2?QrCode:kind==='language'||kind==='proxy'?Globe:kind==='backupKey'?Cloud:LockKeyhole;
+   const Mark=kind==='calendar'?CalendarDays:kind==='language'||kind==='proxy'?Globe:kind==='backupKey'?Cloud:LockKeyhole;
    return <button className="nt-row" key={item} type="button" onClick={()=>choose(item)}>{kind==='calendar'?<b aria-hidden="true" className={'nt-calendar-icon icon-'+i}>{i?'O':'31'}</b>:<Mark/>}<span>{item}<small>{kind==='calendar'?(event?'Abrir con este evento':'Abrir calendario'):'No disponible'}</small></span><ChevronRight/></button>
   })}
   {choice&&<SettingsDialog title={choice} onClose={()=>choose('')} actions={<>

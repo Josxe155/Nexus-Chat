@@ -264,6 +264,14 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.138** deja únicamente el menú de tres puntos a la derecha de Nexus Chat. Actualiza Nuevo grupo, Nueva comunidad, Difusiones, Dispositivos vinculados, Destacado, Marcar todos como leídos, Privacidad de estados y Eventos. El contador de difusión mide mensajes encolados localmente y se guarda por cuenta en este navegador. En Eventos se puede elegir una conversación para crear una invitación y consultar llamadas programadas o sin respuesta.
+
+Cada navegador que abre esta versión con una sesión iniciada registra su navegador, sistema y actividad en un documento privado de la cuenta. El sistema y el navegador se estiman a partir de su identificación web. El alias se sincroniza y la actividad se actualiza con la página visible, aproximadamente cada cinco minutos. Las pestañas de una misma sesión comparten el registro si disponen de almacenamiento local. Borrar los datos del navegador puede dejar registros anteriores.
+
+Cerrar otra sesión marca el registro como cerrado. El cliente de Nexus que lo observa sale de la cuenta cuando recibe el cambio, incluso si vuelve a conectarse más tarde. Esto no revoca los tokens en los servidores de Firebase ni afecta a la cuenta de Google. Las versiones anteriores deben actualizarse para registrarse. Los mensajes nuevos carecen de cifrado de extremo a extremo.
+
+Referencias funcionales de WhatsApp Messenger sobre [el uso de una cuenta en varios teléfonos](https://blog.whatsapp.com/one-whatsapp-account-now-across-multiple-phones) y [la privacidad de estados](https://blog.whatsapp.com/new-ways-to-enjoy-whatsapp-status).
+
 La **26.137** separa las opciones de Chats, de los chats seleccionados y de la conversación abierta en el celular. Al cerrar el menú de selección se conservan los chats marcados. «Seleccionar todos» respeta el filtro actual. Dentro de una conversación, «Más» agrupa las acciones adicionales. «Crear acceso directo» permite copiar el enlace del chat para guardarlo como favorito en el navegador.
 
 La **26.136** renueva Estados en Novedades para celular. Incluye tarjetas, actualizaciones ocultas, filtros de archivos recientes, pausa en el visor y elección de público por publicación. «Mejores amigos» se guarda en este navegador y sirve para completar «Solo compartir con…». La difusión automática a otras aplicaciones y el reenvío de estados siguen sin estar disponibles.
