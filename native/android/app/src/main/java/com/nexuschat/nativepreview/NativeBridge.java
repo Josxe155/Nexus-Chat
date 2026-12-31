@@ -132,6 +132,13 @@ final class NativeBridge {
                         case "notifications.diagnostics":
                             android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
                             result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
+                        case "permissions.status": result(id, reply, reviewedPermissionState(req.optString("permission"))); break;
+                        case "permissions.settings":
+                            try {
+                                activity.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.getPackageName(), null)));
+                                result(id, reply, true);
+                            } catch (Exception failure) { error(id, reply, "No se pudieron abrir los ajustes de Android."); }
+                            break;
                         case "notifications.status": result(id, reply, noticeState()); break;
                         case "notifications.request":
                             if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -162,6 +169,27 @@ final class NativeBridge {
         });
     }
     private boolean granted(String p) { return activity.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+    /** Read-only status for the permission review; do not request anything here. */
+    private String reviewedPermissionState(String permission) {
+        try {
+            PackageManager pm = activity.getPackageManager();
+            switch (permission) {
+                case "microphone":
+                    if (!pm.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)) return "unavailable";
+                    return granted(Manifest.permission.RECORD_AUDIO) ? "granted" : "denied";
+                case "camera":
+                    if (!pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) return "unavailable";
+                    return granted(Manifest.permission.CAMERA) ? "granted" : "denied";
+                case "location":
+                    if (!pm.hasSystemFeature(PackageManager.FEATURE_LOCATION)
+                        && !pm.hasSystemFeature(PackageManager.FEATURE_LOCATION_GPS)
+                        && !pm.hasSystemFeature(PackageManager.FEATURE_LOCATION_NETWORK)) return "unavailable";
+                    return granted(Manifest.permission.ACCESS_COARSE_LOCATION) || granted(Manifest.permission.ACCESS_FINE_LOCATION) ? "granted" : "denied";
+                case "notifications": return noticeState();
+                default: return "unavailable";
+            }
+        } catch (RuntimeException unavailable) { return "waiting"; }
+    }
     private String[] galleryPermissions() {
         if (Build.VERSION.SDK_INT >= 34) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED};
         if (Build.VERSION.SDK_INT >= 33) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO};

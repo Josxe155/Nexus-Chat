@@ -152,6 +152,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        dispatchPermissionStatusChanged();
         if (bridge.permissionResult(code)) return;
         if (code == LOCATION && locationCallback != null) {
             boolean granted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -166,7 +167,14 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onResume() { super.onResume(); visible=true; }
+    private void dispatchPermissionStatusChanged() {
+        if (web == null || isFinishing() || isDestroyed()) return;
+        final WebView target = web;
+        target.post(() -> {
+            if (web == target && !isFinishing() && !isDestroyed()) target.evaluateJavascript("window.dispatchEvent(new Event('nexus:native-permissions-resume'))", null);
+        });
+    }
+    @Override protected void onResume() { super.onResume(); visible=true; dispatchPermissionStatusChanged(); }
     @Override protected void onPause() { visible=false; super.onPause(); }
     @Override protected void onDestroy() {
         visible=false;

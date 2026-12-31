@@ -69,9 +69,52 @@ edit('src/features/Notifications.tsx', [
  ["if(notice.category!=='calls'&&!notice.viaPush)playNoticeTone(notice.category);", "if(notice.category!=='calls'&&!notice.viaPush&&(!nativeAvailable()||!document.hidden))playNoticeTone(notice.category);"],
  ["if(visible){showInternal();return;}if(pushEnabled()", "if(visible){showInternal();return;}if(nativeAvailable()){if(pushEnabled())void showNativeNotice({title,body,category:notice.category,tag:notice.tag,path:notice.path}).catch(()=>{});return;}if(pushEnabled()"]
 ]);
-edit('src/features/browserPermissionReview.ts',[
- ["export type ReviewedPermissionState", "import {nativeAvailable,refreshNativeNotice} from './nativeBridge';\nexport type ReviewedPermissionState"],
- ["if(typeof Notification==='undefined')publish('notifications','unavailable');","if(nativeAvailable())void refreshNativeNotice().then(ok=>publish('notifications',ok?'granted':'waiting'));\n  else if(typeof Notification==='undefined')publish('notifications','unavailable');"]
+// The native/web overlay supplies a read-only Android review implementation.
+edit('src/features/PermissionReview.tsx',[
+ [
+  "import {useDesktopWeb} from './useDesktopWeb';",
+  "import {useDesktopWeb} from './useDesktopWeb';\nimport {nativeRequest} from './nativeBridge';"
+ ],
+ [
+  " const active=useRef<AbortController|null>(null),generation=useRef(0);",
+  " const active=useRef<AbortController|null>(null),generation=useRef(0),pendingRefresh=useRef(false);\n const [settingsError,setSettingsError]=useState('');"
+ ],
+ [
+  " useEffect(()=>()=>{generation.current++;active.current?.abort();},[]);",
+  " useEffect(()=>()=>{generation.current++;active.current?.abort();active.current=null;pendingRefresh.current=false;},[]);"
+ ],
+ [
+  "const close=()=>{generation.current++;active.current?.abort();active.current=null;setBusy(false);",
+  "const close=()=>{generation.current++;active.current?.abort();active.current=null;pendingRefresh.current=false;setBusy(false);"
+ ],
+ [
+  "const show=()=>{generation.current++;active.current?.abort();setBusy(false);setSlow(false);setOpen(true);setManual(true);setReviewed(false);};",
+  "const show=()=>{generation.current++;active.current?.abort();active.current=null;pendingRefresh.current=false;setBusy(false);setSlow(false);setOpen(true);setManual(true);setReviewed(false);setSettingsError('');void request();};"
+ ],
+ [
+  "  if(busy)return;active.current?.abort();const controller=new AbortController(),id=++generation.current;active.current=controller;setBusy(true);setSlow(false);",
+  "  if(active.current){pendingRefresh.current=true;return;}const controller=new AbortController(),id=++generation.current;active.current=controller;setBusy(true);setSlow(false);"
+ ],
+ [
+  "  if(id!==generation.current)return;active.current=null;setReviewed(true);setSlow(result.timedOut);setBusy(false);",
+  "  if(id!==generation.current)return;active.current=null;setReviewed(true);setSlow(result.timedOut);setBusy(false);\n  if(pendingRefresh.current){pendingRefresh.current=false;void request();}"
+ ],
+ [
+  " const visible=open&&(!desktop||manual);",
+  " const visible=open&&(!desktop||manual);\n // Read all OS permissions when opening the review and when returning from Android settings.\n useEffect(()=>{if(!visible)return;const refresh=()=>{if(!document.hidden)void request();};refresh();window.addEventListener('focus',refresh);window.addEventListener('nexus:native-permissions-resume',refresh);document.addEventListener('visibilitychange',refresh);return()=>{window.removeEventListener('focus',refresh);window.removeEventListener('nexus:native-permissions-resume',refresh);document.removeEventListener('visibilitychange',refresh);};},[visible]);"
+ ],
+ [
+  "No permitido · puedes cambiarlo en tu navegador",
+  "No permitido · puedes cambiarlo en los ajustes de Android"
+ ],
+ [
+  "No disponible en este navegador",
+  "No disponible en este dispositivo"
+ ],
+ [
+  "  <p className=\"permission-footnote\">",
+  "  {permissions.some(({id})=>states[id]==='denied')&&<button type=\"button\" className=\"permission-secondary\" onClick={()=>{setSettingsError('');void nativeRequest('permissions.settings').catch(()=>setSettingsError('No se pudieron abrir los ajustes. Puedes entrar desde la configuración de Android.'));}}>Abrir ajustes de Android</button>}\n  {settingsError&&<p className=\"permission-recovery\" role=\"status\">{settingsError}</p>}\n  <p className=\"permission-footnote\">"
+ ]
 ]);
 edit('src/features/SettingsCenter.tsx',[
  ["<h3>Avisos del navegador</h3><p>Para recibir avisos, permite las notificaciones en el navegador y deja Nexus Chat abierto.</p>", "<h3>Notificaciones de Android</h3><p>Activa los avisos del sistema. Los avisos de esta versión se generan durante la sesión; el envío remoto requiere activar Firebase Cloud Messaging.</p>"],

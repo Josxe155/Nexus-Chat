@@ -30,5 +30,5 @@ export function nativeNoticeGranted(){return noticeState==='granted';}
 export function showNativeNotice(notice:{title:string;body:string;category:string;tag?:string;path?:string}){return nativeRequest<boolean>('notifications.show',notice);}
 if(nativeAvailable()){
  const refresh=()=>void refreshNativeNotice().then(()=>window.dispatchEvent(new Event('nexus:push-state')));
- window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();
+ window.addEventListener('focus',refresh);window.addEventListener('nexus:native-permissions-resume',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();
 }
