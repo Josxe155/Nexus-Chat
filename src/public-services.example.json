@@ -2,7 +2,7 @@
   "groq": "",
   "openrouter": "",
   "meteredKey": "",
-  "meteredHost": "the_nexus_chat.metered.live",
+  "meteredHost": "",
   "groqModel": "openai/gpt-oss-20b",
   "openrouterModel": "openrouter/free",
   "giphyKey": "",
@@ -10,5 +10,6 @@
   "pollinationsKey": "",
   "pollinationsModel": "",
   "geminiKey": "",
-  "geminiModel": "gemini-3.1-flash-lite"
+  "geminiModel": "gemini-3.1-flash-lite",
+  "relayUrl": "https://script.google.com/macros/s/AKfycbwXYK-sVAuUumr-LvF0Z3fw8WX59WEsSgB-55jYviQbSPs9oWbdv3zBXqJmfKKnk0F6/exec"
 }
