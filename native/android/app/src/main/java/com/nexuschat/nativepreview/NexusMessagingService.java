@@ -17,16 +17,21 @@ public final class NexusMessagingService extends FirebaseMessagingService {
         int to=Integer.parseInt(end.substring(0,2))*60+Integer.parseInt(end.substring(3));
         return from<to?current>=from&&current<to:from>to&&(current>=from||current<to);
     }
+    @Override public void onNewToken(String token) {
+        preferences(this).edit().putBoolean("fcm.tokenDirty",true).apply();
+    }
     @Override public void onMessageReceived(RemoteMessage message) {
         Map<String, String> data = message.getData();
         SharedPreferences prefs = preferences(this);
         String owner = prefs.getString("uid", "");
         if (!prefs.getBoolean("enabled", false) || owner.isEmpty() || !owner.equals(data.get("uid"))) return;
+        prefs.edit().putLong("receipt.lastEventAt",System.currentTimeMillis()).putString("receipt.lastStatus","received").apply();
+        ReceiptEnvelope receipt=ReceiptEnvelope.parse(data,owner);
+        if(receipt!=null) ReceiptWorker.enqueue(this,receipt);
         // Never show arbitrary remote message content or user names on the lock screen.
-        // Sender must authenticate and authorize recipient membership before submitting a message.
         String category = data.get("category");
         if (category == null || !prefs.getBoolean("category."+category,false) || (!"calls".equals(category)&&focusActive(prefs))) return;
-        if (MainActivity.visible) return; // the active session already handles message alerts
+        if (MainActivity.visible) return;
         String eventId=data.get("eventId");
         if(eventId!=null && eventId.equals(prefs.getString("last-event."+category,""))) return;
         if(eventId!=null) prefs.edit().putString("last-event."+category,eventId).apply();

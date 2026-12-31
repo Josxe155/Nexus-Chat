@@ -5,8 +5,11 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Nexus-Chat-26.139-preview</AssemblyName>
-    <Version>26.139.0</Version>
+    <AssemblyName>Nexus-Chat-26.139.1</AssemblyName>
+    <Version>26.139.1</Version>
+    <Company>Nexus Chat</Company>
+    <Product>Nexus Chat</Product>
+    <Description>Nexus Chat para Windows</Description>
     <ApplicationIcon>../../public/favicon.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>

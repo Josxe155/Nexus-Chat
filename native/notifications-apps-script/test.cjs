@@ -15,6 +15,6 @@ const device={kind:'native-push',platform:'android',schema:2,enabled:true,token:
 assert(enabledDevice(device,events[0],now));assert(!enabledDevice(device,events[1],now));assert(!enabledDevice({...device,schema:1},events[0],now));assert(!enabledDevice({...device,enabled:false},events[0],now));assert(!enabledDevice({...device,updatedAt:now-31*86400000},events[0],now));
 const data=payload(events[0],'receiver',device.token);
 assert.equal(data.message.data.uid,'receiver');assert(!JSON.stringify(data).includes('PRIVATE'));assert(!('notification'in data.message));
-assert.equal(data.message.android.ttl,'180s');
+assert.equal(data.message.android.ttl,'600s');assert.equal(data.message.data.messageId,'m1');assert.equal(data.message.data.chatId,'room-a');assert.equal(data.message.data.senderId,'sender');assert(!('collapseKey'in data.message.android));
 assert.equal(query('chats','lastMessage.timestamp',now,['lastMessage.id'],1).structuredQuery.select.fields[0].fieldPath,'lastMessage.id');
 console.log('PASS: eventos, no duplicados de audiencia, preferencias, dispositivos autorizados, privacidad y datos FCM.');

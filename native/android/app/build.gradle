@@ -8,8 +8,8 @@ android {
         applicationId 'com.nexuschat.mobile'
         minSdk 24
         targetSdk 35
-        versionCode 261393
-        versionName '26.139.3'
+        versionCode 261394
+        versionName '26.139.4'
     }
     signingConfigs {
         release {
@@ -35,6 +35,7 @@ android {
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.work:work-runtime:2.10.1'
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'

@@ -2,35 +2,58 @@ import {auth,db} from '../firebase';
 import {onAuthStateChanged} from 'firebase/auth';
 import {doc,setDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
 import {getPreferences} from './preferences';
-import {nativeAvailable,nativeRequest,nativeNoticeGranted} from './nativeBridge';
+import {nativeAvailable,nativeRequest,nativeNoticeGranted,refreshNativeNotice} from './nativeBridge';
 const DEVICE_KEY='nexus-native-push-device';
 function deviceId(){let id=localStorage.getItem(DEVICE_KEY);if(!id){id=crypto.randomUUID();localStorage.setItem(DEVICE_KEY,id);}return id;}
-let syncing=false,needsSync=false;let registeredUid='',registeredToken='',registeredPolicy='',registeredAt=0;
+export type PushRegistration='idle'|'registering'|'ready'|'error'|'disabled';
+let registration:PushRegistration='idle';
+export const nativePushState=()=>registration;
+function update(state:PushRegistration){if(registration===state)return;registration=state;window.dispatchEvent(new Event('nexus:native-registration'));}
+let inFlight:Promise<boolean>|undefined,registeredUid='',registeredToken='',registeredPolicy='',registeredAt=0;
+const enabled=()=>localStorage.getItem('nexus-local-notices')==='true';
 function currentPolicy(uid:string){
- const p=getPreferences(uid).notifications;
- const enabled=p.banner!=='never';
- return {categories:{messages:enabled&&p.messages.enabled,groups:enabled&&p.groups.enabled,statuses:enabled&&p.statuses.enabled,calls:enabled&&p.calls.enabled},focus:p.focus||null};
+ const p=getPreferences(uid).notifications,alerts=p.banner!=='never';
+ return {categories:{messages:alerts&&p.messages.enabled,groups:alerts&&p.groups.enabled,statuses:alerts&&p.statuses.enabled,calls:alerts&&p.calls.enabled},focus:p.focus||null};
 }
-export async function syncNativePush(uid:string){
- if(!nativeAvailable()||auth.currentUser?.uid!==uid||!nativeNoticeGranted()||localStorage.getItem('nexus-local-notices')!=='true')return;
- if(syncing){needsSync=true;return;}
- syncing=true;
- try{
-  const policy=currentPolicy(uid),policyKey=JSON.stringify(policy);
-  const token=await nativeRequest<string>('notifications.register',{uid,...policy});
-  if(auth.currentUser?.uid!==uid||localStorage.getItem('nexus-local-notices')!=='true'){await nativeRequest('notifications.unregister');return;}
-  if(registeredUid===uid&&registeredToken===token&&registeredPolicy===policyKey&&Date.now()-registeredAt<24*60*60*1000)return;
-  // Only the account owner can read this token document; the trusted sender checks schema and user category preferences.
-  await setDoc(doc(db,'users',uid,'private','native-push-'+deviceId()),{kind:'native-push',platform:'android',schema:2,enabled:true,token,categories:policy.categories,updatedAt:serverTimestamp()});
-  registeredUid=uid;registeredToken=token;registeredPolicy=policyKey;registeredAt=Date.now();
- }finally{syncing=false;if(needsSync){needsSync=false;void syncNativePush(uid).catch(()=>{});}}
+export async function syncNativePush(uid:string,force=false):Promise<boolean>{
+ if(!nativeAvailable()||auth.currentUser?.uid!==uid)return false;
+ if(!enabled()){update('disabled');return false;}
+ if(inFlight){await inFlight.catch(()=>false);if(!force&&registeredUid===uid&&registeredPolicy===JSON.stringify(currentPolicy(uid))&&registration==='ready')return true;}
+ const user=auth.currentUser;
+ if(!user||user.uid!==uid||!enabled())return false;
+ const policy=currentPolicy(uid),policyKey=JSON.stringify(policy);
+ if(!force&&nativeNoticeGranted()&&registeredUid===uid&&registeredToken&&registeredPolicy===policyKey&&Date.now()-registeredAt<30*60000&&registration==='ready')return true;
+ const sessionRefresh=user.refreshToken,apiKey=auth.app.options.apiKey;
+ if(!sessionRefresh||!apiKey){update('error');throw Error('Vuelve a iniciar sesión para activar los avisos.');}
+ const operation=(async()=>{
+  update('registering');
+  try{
+   if(!nativeNoticeGranted()&&!await refreshNativeNotice())throw Error('Permite las notificaciones en los ajustes de Android.');
+   if(auth.currentUser?.uid!==uid||!enabled())return false;
+   const token=await nativeRequest<string>('notifications.register',{uid,...policy,sessionRefresh,apiKey});
+   if(auth.currentUser?.uid!==uid||!enabled()){await nativeRequest('notifications.unregister').catch(()=>{});return false;}
+   if(!token||token.length<30)throw Error('Registro de dispositivo no disponible.');
+   await Promise.race([setDoc(doc(db,'users',uid,'private','native-push-'+deviceId()),{kind:'native-push',platform:'android',schema:2,enabled:true,token,categories:policy.categories,updatedAt:serverTimestamp()}),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('No se confirmó el registro. Revisa tu conexión.')),18000))]);
+   if(auth.currentUser?.uid!==uid||!enabled()){await nativeRequest('notifications.unregister').catch(()=>{});return false;}
+   await nativeRequest('notifications.confirm').catch(()=>{});
+   registeredUid=uid;registeredToken=token;registeredPolicy=policyKey;registeredAt=Date.now();update('ready');return true;
+  }catch(error){if(enabled()&&auth.currentUser?.uid===uid)update('error');throw error;}
+ })();
+ inFlight=operation;
+ try{return await operation;}finally{if(inFlight===operation)inFlight=undefined;}
 }
 export async function unregisterNativePush(){
  if(!nativeAvailable())return;
- const uid=auth.currentUser?.uid;registeredUid='';registeredToken='';registeredPolicy='';registeredAt=0;needsSync=false;
+ const uid=auth.currentUser?.uid;registeredUid='';registeredToken='';registeredPolicy='';registeredAt=0;update('disabled');
  await nativeRequest('notifications.unregister').catch(()=>{});
  if(uid)await deleteDoc(doc(db,'users',uid,'private','native-push-'+deviceId())).catch(()=>{});
 }
-onAuthStateChanged(auth,user=>{if(!user&&nativeAvailable()){registeredUid='';registeredToken='';registeredPolicy='';registeredAt=0;void nativeRequest('notifications.unregister').catch(()=>{});}});
-window.addEventListener('nexus:push-preferences',()=>{const uid=auth.currentUser?.uid;if(uid)void syncNativePush(uid).catch(()=>{});});
-window.addEventListener('nexus:preferences',()=>{const uid=auth.currentUser?.uid;if(uid)void syncNativePush(uid).catch(()=>{});});
+onAuthStateChanged(auth,user=>{
+ if(!nativeAvailable())return;
+ if(!user){registeredUid='';registeredToken='';registeredPolicy='';registeredAt=0;update('idle');void nativeRequest('notifications.unregister').catch(()=>{});}
+ else if(enabled())void syncNativePush(user.uid).catch(()=>{});
+});
+const sync=()=>{const uid=auth.currentUser?.uid;if(uid)void syncNativePush(uid).catch(()=>{});};
+window.addEventListener('nexus:push-preferences',sync);
+window.addEventListener('nexus:preferences',sync);
+window.addEventListener('focus',()=>{const uid=auth.currentUser?.uid;if(uid&&enabled())void syncNativePush(uid,true).catch(()=>{});});

@@ -23,7 +23,7 @@ function decodeValue(v) {
   if ('mapValue' in v) return decodeFields(v.mapValue.fields || {});
 }
 function decodeFields(fields) { const out={}; Object.keys(fields||{}).forEach(k=>{out[k]=decodeValue(fields[k]);}); return out; }
-function documentValue(doc) { return {id:doc.name.split('/').pop(), ...decodeFields(doc.fields)}; }
+function documentValue(doc) { return {...decodeFields(doc.fields), id:doc.name.split('/').pop()}; }
 function validUid(u){return typeof u==='string' && /^[A-Za-z0-9_-]{1,128}$/.test(u);}
 function validChat(id){return typeof id==='string' && id.length>0 && id.length<=512 && !/[\/\u0000-\u001f]/.test(id);}
 function validStatus(id){return typeof id==='string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);}
@@ -40,10 +40,10 @@ function eventsFrom(chats,statuses,now,minimum){
   const category=chat.kind==='group'?'groups':'messages';
   const recipients=members.filter(uid=>uid!==last.senderId&&Number((chat.unreadCount||{})[uid])>0);
   if(!recipients.length)continue;
-  events.push({id:'chat:'+chat.id+':'+(last.id||last.timestamp),chat:chat.id,from:last.senderId,category,recipients,at:last.timestamp,path:'/?chat='+encodeURIComponent(chat.id),tag:'chat-'+chat.id});
+  events.push({id:'chat:'+chat.id+':'+(last.id||last.timestamp),chat:chat.id,messageId:validStatus(last.id)?last.id:'',from:last.senderId,category,recipients,at:last.timestamp,path:'/?chat='+encodeURIComponent(chat.id),tag:'chat-'+chat.id});
  }
  for(const status of statuses){
-  if(!validStatus(status.id)||!validUid(status.owner)||!Number.isFinite(status.createdAt)||status.createdAt<minimum||status.createdAt>now+30000||status.expiresAt<=now)continue;
+  if(!validStatus(status.id)||!validUid(status.owner)||!Number.isFinite(status.createdAt)||status.createdAt<minimum||status.createdAt>now+30000||!Number.isFinite(status.expiresAt)||status.expiresAt<=now)continue;
   const recipients=unique(status.audienceIds).filter(uid=>uid!==status.owner);
   if(recipients.length)events.push({id:'status:'+status.id,from:status.owner,category:'statuses',recipients,at:status.createdAt,path:'/?section=status',tag:'status-'+status.id});
  }
@@ -64,7 +64,9 @@ function enabledDevice(device,event,now){
 }
 function payload(event,uid,token){
  // Deliberately generic data only: no name, profile, chat text, audio or file URL.
- return {message:{token,data:{uid,category:event.category,tag:event.tag,path:event.path,eventId:event.id},android:{priority:event.category==='messages'||event.category==='groups'?'HIGH':'NORMAL',ttl:'180s',collapseKey:event.category}}};
+ const messageData={uid,category:event.category,tag:event.tag,path:event.path,eventId:event.id};
+ if(event.chat&&event.messageId)Object.assign(messageData,{chatId:event.chat,messageId:event.messageId,senderId:event.from});
+ return {message:{token,data:messageData,android:{priority:event.category==='messages'||event.category==='groups'?'HIGH':'NORMAL',ttl:'600s'}}};
 }
 function query(collection,field,minimum,fields,limit){
  return {structuredQuery:{from:[{collectionId:collection}],select:{fields:fields.map(fieldPath=>({fieldPath}))},
@@ -114,42 +116,45 @@ function sendOne(event,uid,device,token,s){
  const key=digest(event.id+'\n'+uid+'\n'+device.token);
  if(s.seen.includes(key))return 'duplicate';
  if(s.fetches>=LIMIT.fetchesPerDay)throw Error('Límite preventivo diario alcanzado.');
- // Persist the attempted event before sending: no duplicate sends on a crash. Delivery is best effort.
- remember(s,key);s.fetches++;
+ s.fetches++;
  const res=UrlFetchApp.fetch(FCM,options(token,payload(event,uid,device.token)));
  const status=res.getResponseCode();
- if(status>=200&&status<300)return 'accepted';
- // Never print provider response or token. On transient error let a new message trigger a fresh notification.
- if(status===401||status===403)throw Error('FCM no autorizó el emisor ('+status+').');
- return 'rejected';
+ if(status>=200&&status<300){remember(s,key);return 'accepted';}
+ if(status===401||status===403){const error=new Error('FCM no autorizó el emisor');error.status=status;throw error;}
+ if(status===400||status===404||status===410)remember(s,key);
+ return 'http-'+status;
 }
 function nexusTick(){
  const lock=LockService.getScriptLock();if(!lock.tryLock(500))return;
- const start=Date.now();let s=readState(start),sent=0,checked=0;
+ const start=Date.now();let s=readState(start),attempts=0,checked=0,accepted=0,withoutDevice=0,excluded=0,targetsFound=0,eventCount=0,chatCount=0,statusCount=0,errors={};
  try{
-  if(!s.activationAt||s.runtime>=LIMIT.runtimeMsPerDay||s.reads>=LIMIT.readsPerDay||s.fetches>=LIMIT.fetchesPerDay)return;
+  if(!s.activationAt||s.runtime>=LIMIT.runtimeMsPerDay||s.reads>=LIMIT.readsPerDay||s.fetches>=LIMIT.fetchesPerDay){console.log('Emisor inactivo o límite preventivo alcanzado.');return;}
   const minimum=Math.max(s.activationAt,start-LIMIT.lookbackMs),token=ScriptApp.getOAuthToken();
   const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount'],LIMIT.events);
   const statusQuery=query('statuses','createdAt',minimum,['owner','audienceIds','createdAt','expiresAt'],LIMIT.events);
   const chats=queryDocuments(FIRESTORE+':runQuery',token,chatQuery,s);
   const statuses=queryDocuments(FIRESTORE+':runQuery',token,statusQuery,s);
-  const events=eventsFrom(chats,statuses,start,minimum);
+  chatCount=chats.length;statusCount=statuses.length;
+  const events=eventsFrom(chats,statuses,start,minimum);eventCount=events.length;
   const devicesByUid={};
   loop: for(const event of events)for(const uid of event.recipients){
-   if(++checked>LIMIT.recipients||sent>=LIMIT.sends||Date.now()-start>20000)break loop;
+   if(++checked>LIMIT.recipients||attempts>=LIMIT.sends||Date.now()-start>20000)break loop;
    if(!validUid(uid))continue;
-   // Avoid reading private settings if no opted-in Android device is registered.
    const devices=devicesByUid[uid]|| (devicesByUid[uid]=queryDocuments(FIRESTORE+'/users/'+uid+':runQuery',token,deviceQuery(),s));
-   const targets=devices.filter(device=>enabledDevice(device,event,start)&&!s.seen.includes(digest(event.id+'\n'+uid+'\n'+device.token)));
+   const valid=devices.filter(device=>enabledDevice(device,event,start));targetsFound+=valid.length;
+   if(!valid.length){withoutDevice++;continue;}
+   const targets=valid.filter(device=>!s.seen.includes(digest(event.id+'\n'+uid+'\n'+device.token)));
    if(!targets.length)continue;
    const settings=recipientSettings(event,uid,token,s);
-   if(!eligible(event,uid,settings,start))continue;
+   if(!eligible(event,uid,settings,start)){excluded++;continue;}
    for(const device of targets){
-    if(sent>=LIMIT.sends)break loop;
-    const result=sendOne(event,uid,device,token,s);if(result!=='duplicate')sent++;
+    if(attempts>=LIMIT.sends)break loop;
+    const result=sendOne(event,uid,device,token,s);
+    if(result==='duplicate')continue;attempts++;
+    if(result==='accepted')accepted++;else errors[result]=(errors[result]||0)+1;
    }
   }
-  if(sent)console.log('Avisos procesados: '+sent);
+  console.log('Nexus: chats='+chatCount+' estados='+statusCount+' eventos='+eventCount+' destinatarios='+checked+' dispositivos='+targetsFound+' sinRegistro='+withoutDevice+' excluidos='+excluded+' intentos='+attempts+' aceptadosFCM='+accepted+' errores='+JSON.stringify(errors));
  }catch(error){console.log('Emisor detenido en esta ejecución: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
  finally{s.runtime=(s.runtime||0)+Math.max(0,Date.now()-start);saveState(s);lock.releaseLock();}
 }

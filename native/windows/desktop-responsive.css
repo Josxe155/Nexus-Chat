@@ -1,0 +1,26 @@
+/* Desktop-only sizing: smaller windows keep the desktop panes. */
+html[data-nexus-windows] .workspace-frame {min-width:680px!important;max-width:none!important}
+html[data-nexus-windows] .nexus-workspace {overflow-x:auto!important}
+html[data-nexus-windows] .workspace-frame>.mobile-hidden {display:flex!important}
+html[data-nexus-windows] .has-desktop-panel .workspace-sidebar .desktop-shell {display:none!important}
+html[data-nexus-windows] .nexus-workspace.has-desktop-panel .workspace-sidebar {width:64px!important;min-width:64px!important;max-width:64px!important}
+html[data-nexus-windows] .desktop-rail {flex:none;min-height:0;overflow-y:auto;scrollbar-width:thin}
+html[data-nexus-windows] .desktop-rail .rail-bottom {margin-top:auto}
+html[data-nexus-windows] .mobile-bottom-nav {display:none!important}
+html[data-nexus-windows] .desktop-rail svg {display:block;flex:none;stroke:currentColor}
+@media(max-width:1199px) {
+ html[data-nexus-windows][data-nexus-web=desktop] .nexus-workspace:not(.has-desktop-panel) .workspace-sidebar {
+  width:clamp(270px,38vw,390px)!important;min-width:clamp(270px,38vw,390px)!important;max-width:clamp(270px,38vw,390px)!important;
+ }
+ html[data-nexus-windows][data-nexus-web=desktop] .workspace-sidebar .desktop-shell {width:auto!important;min-width:0!important;flex:1 1 0;max-width:none!important}
+ html[data-nexus-windows] .desktop-section-grid {grid-template-columns:clamp(230px,35vw,326px) minmax(0,1fr)!important}
+ html[data-nexus-windows][data-nexus-web=desktop][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .desktop-settings[data-directory=true] {
+  grid-template-columns:clamp(220px,32vw,325px) minmax(0,1fr)!important;
+ }
+ html[data-nexus-windows] .desktop-landing-actions {gap:9px!important;flex-wrap:wrap;justify-content:center}
+ html[data-nexus-windows] .desktop-reference-composer {min-width:0!important;flex-wrap:wrap}
+ html[data-nexus-windows] .desktop-reference-composer textarea {min-width:100px!important}
+}
+html[data-nexus-windows] .auth-shell {overflow-y:auto}
+html[data-nexus-windows] .auth-footer {flex-wrap:wrap;gap:8px}
+html[data-nexus-windows] .auth-footer .footer-spark {display:none!important}

@@ -28,6 +28,7 @@ final class NativeBridge {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private Pending galleryPermission, noticePermission;
+    private volatile int registrationGeneration;
     private static final class Pending {
         final String id; final JavaScriptReplyProxy reply;
         Pending(String id, JavaScriptReplyProxy reply) { this.id = id; this.reply = reply; }
@@ -86,35 +87,51 @@ final class NativeBridge {
                                 public void failure(String message) { error(id, reply, message); }
                             }); break;
                         case "notifications.register":
-                            String uid = req.optString("uid");
-                            if (!uid.matches("[a-zA-Z0-9_-]{1,128}") || !"granted".equals(noticeState())) {
-                                error(id, reply, "Activa las notificaciones y abre una sesión."); break;
+                            String uid = req.optString("uid"), refresh = req.optString("sessionRefresh"), apiKey = req.optString("apiKey");
+                            if (!uid.matches("[a-zA-Z0-9_-]{1,128}") || !"granted".equals(noticeState()) || refresh.isEmpty() || apiKey.isEmpty()) {
+                                error(id, reply, "Activa las notificaciones e inicia sesión."); break;
                             }
-                            try {
-                                if (com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
-                                    error(id, reply, "Falta la configuración de Firebase para Android."); break;
-                                }
-                                JSONObject categories = req.optJSONObject("categories");
-                                JSONObject focus = req.optJSONObject("focus");
-                                android.content.SharedPreferences.Editor settings = NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true);
-                                for (String category : new String[]{"messages","groups","statuses","calls"}) settings.putBoolean("category."+category, categories!=null && categories.optBoolean(category,false));
-                                settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
-                                com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
-                                com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(activity, task -> {
-                                    if (task.isSuccessful()) result(id, reply, task.getResult());
-                                    else error(id, reply, "No se pudo obtener el registro de Firebase.");
-                                });
-                            } catch (Exception ex) { error(id, reply, "Firebase Cloud Messaging no está disponible."); }
-                            break;
+                            if (com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {error(id,reply,"Falta configurar Android.");break;}
+                            final int generation = ++registrationGeneration;
+                            final JSONObject categories = req.optJSONObject("categories"), focus = req.optJSONObject("focus");
+                            worker.execute(() -> {
+                                try {
+                                    if (generation != registrationGeneration) return;
+                                    NativeSession.store(activity.getApplicationContext(),uid,refresh,apiKey);
+                                    activity.runOnUiThread(() -> {
+                                        if (generation != registrationGeneration) return;
+                                        android.content.SharedPreferences.Editor settings = NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true);
+                                        for (String category : new String[]{"messages","groups","statuses","calls"}) settings.putBoolean("category."+category,categories!=null&&categories.optBoolean(category,false));
+                                        settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
+                                        try {
+                                            com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
+                                            com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                                                if (generation != registrationGeneration) return;
+                                                if (task.isSuccessful()) result(id,reply,task.getResult());
+                                                else error(id,reply,"No se pudo registrar este dispositivo.");
+                                            });
+                                        } catch (Exception ex) { error(id,reply,"No se pudo registrar este dispositivo."); }
+                                    });
+                                } catch (Exception ex) {error(id,reply,"No se pudo proteger la sesión del dispositivo.");}
+                            }); break;
+                        case "notifications.confirm":
+                            NexusMessagingService.preferences(activity).edit().putBoolean("fcm.tokenDirty",false).apply(); result(id,reply,true);break;
                         case "notifications.unregister":
+                            registrationGeneration++;
                             NexusMessagingService.preferences(activity).edit().clear().apply();
-                            try {
-                                if (!com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
-                                    com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(false);
-                                    com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken();
-                                }
-                            } catch (Exception ignored) {}
-                            result(id, reply, true); break;
+                            worker.execute(() -> {
+                                NativeSession.clear(activity.getApplicationContext());
+                                try {
+                                    if (!com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
+                                        com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(false);
+                                        com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken();
+                                    }
+                                } catch (Exception ignored) {}
+                                result(id,reply,true);
+                            });break;
+                        case "notifications.diagnostics":
+                            android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
+                            result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
                         case "notifications.status": result(id, reply, noticeState()); break;
                         case "notifications.request":
                             if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {

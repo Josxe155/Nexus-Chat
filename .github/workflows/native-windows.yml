@@ -1,0 +1,107 @@
+name: Nexus Chat · EXE firmado de prueba
+on:
+  push:
+    branches: [native-apps]
+    paths:
+      - 'native/windows/**'
+      - '.github/workflows/native-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm ci
+      - name: Prepare Windows interface and OAuth configuration
+        run: node native/windows/apply-windows-web.mjs
+        env:
+          NEXUS_WINDOWS_GOOGLE_CLIENT_ID: ${{ secrets.NEXUS_WINDOWS_GOOGLE_CLIENT_ID }}
+          NEXUS_WINDOWS_GOOGLE_CLIENT_SECRET: ${{ secrets.NEXUS_WINDOWS_GOOGLE_CLIENT_SECRET }}
+      - run: npm run lint
+      - run: npm run build:hosting
+        env:
+          VITE_NEXUS_NATIVE: '1'
+      - run: node native/windows/test-desktop-css.mjs
+      - name: Embed and compile Windows application
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!(Test-Path dist/index.html)) { throw 'Faltan recursos de Nexus Chat' }
+          Compress-Archive -Path dist/* -DestinationPath native/windows/frontend.zip
+          dotnet publish native/windows/NexusChat.csproj -c Release -r win-x64 -o compiled
+          if ($LASTEXITCODE -ne 0) { throw 'Falló dotnet publish' }
+          New-Item -ItemType Directory -Path output | Out-Null
+          Copy-Item compiled/Nexus-Chat-26.139.1.exe output/Nexus-Chat-26.139.1.exe
+      - name: Sign with persistent private test certificate
+        shell: pwsh
+        env:
+          NEXUS_WINDOWS_PFX: ${{ secrets.NEXUS_WINDOWS_SIGNING_PFX }}
+          NEXUS_WINDOWS_PASSWORD: ${{ secrets.NEXUS_WINDOWS_SIGNING_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$env:NEXUS_WINDOWS_PFX -or !$env:NEXUS_WINDOWS_PASSWORD) { throw 'Falta configurar el certificado de Windows' }
+          $pfx = Join-Path $env:RUNNER_TEMP 'nexus-windows.pfx'
+          $cert = $null
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:NEXUS_WINDOWS_PFX))
+            $password = ConvertTo-SecureString $env:NEXUS_WINDOWS_PASSWORD -AsPlainText -Force
+            $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            if ($cert.Thumbprint -ne '43E146931B4473EAF869875D79883D8E3244D2AF') { throw 'La firma no coincide con el certificado de Nexus Chat' }
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+            if (!$signtool) { throw 'No se encontró SignTool' }
+            & $signtool.FullName sign /fd SHA256 /s My /sha1 $cert.Thumbprint /d 'Nexus Chat' output/Nexus-Chat-26.139.1.exe
+            if ($LASTEXITCODE -ne 0) { throw 'No se pudo firmar el EXE' }
+            Export-Certificate -Cert $cert -FilePath output/Nexus-Chat-Windows.cer | Out-Null
+            $signature = Get-AuthenticodeSignature output/Nexus-Chat-26.139.1.exe
+            if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -in @('HashMismatch','NotSigned')) { throw 'Firma no válida' }
+            Write-Host "Firma incorporada; estado de confianza Windows: $($signature.Status)"
+          } finally {
+            if ($cert) { Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue }
+            Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+          }
+      - name: Write checksums
+        shell: pwsh
+        run: |
+          $lines = Get-ChildItem output -File | Sort-Object Name | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
+          $lines | Set-Content output/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexus-windows-signed
+          path: output/
+          retention-days: 14
+  release:
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nexus-windows-signed
+          path: output
+      - name: Independently verify embedded signature and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osslsigncode
+          cd output
+          sha256sum -c SHA256SUMS.txt
+          openssl x509 -inform DER -in Nexus-Chat-Windows.cer -out "$RUNNER_TEMP/nexus-windows.pem"
+          openssl x509 -in "$RUNNER_TEMP/nexus-windows.pem" -noout -fingerprint -sha256 | grep -qi '95:79:4C:5D:DD:37:79:97:3E:21:4F:BA:1C:AE:1A:CE:93:9B:E7:00:AD:01:C1:06:CE:7C:87:A6:07:CF:CC:80'
+          osslsigncode verify -CAfile "$RUNNER_TEMP/nexus-windows.pem" -in Nexus-Chat-26.139.1.exe
+      - name: Publish verified Windows candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "windows-26.139.1-preview-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Nexus Chat Windows 26.139.1 · Preview' --notes 'EXE x64 firmado con certificado propio de prueba de Nexus Chat, no reconocido públicamente por Windows. La firma permite comprobar integridad con el certificado publicado; no instales el certificado en tu almacén de raíces de confianza. Requiere Microsoft Edge WebView2 Runtime. No se validaron todavía todas las funciones en un dispositivo físico. No modifica la versión web.' output/*.exe output/*.cer output/SHA256SUMS.txt
