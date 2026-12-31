@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 166" fill="none" stroke="#123c2e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+<rect x="7" y="7" width="77" height="152" rx="15" fill="#e6fed7"/>
+<g transform="rotate(17 125 100)">
+<rect x="86" y="49" width="78" height="107" rx="16" fill="#12cfaa"/><path d="M112 49v107m26-107v107M86 76h78m-78 26h78m-78 27h78"/>
+</g>
+<path d="M44 100V50c0-30 46-28 46-4m-46 68H23V88" />
+<g fill="#f2ffe5"><circle cx="31" cy="34" r="8"/><circle cx="59" cy="34" r="8"/><path d="M18 50q13-20 26 0v4H18zm28 0q13-20 26 0v4H46z"/><circle cx="45" cy="29" r="10"/><path d="M29 50q16-23 32 0v6H29z"/></g>
+<path d="M46 94q22-23 31 6t-22 42q-8-5-17 0Q12 131 17 104t29-10Z" fill="#beff58"/>
+<path d="M46 94Q42 70 22 73q0 15 24 21" fill="#20d778"/>
+<path d="M95 153q-28-18-9-39t42 1q14 15 0 31l4 13-14-6q-11 6-23 0Z" fill="white"/><path d="m99 119 22 11m-28 0 17 9"/>
+<g transform="rotate(-24 117 40)" fill="#21d46c"><rect x="88" y="42" width="10" height="25" rx="4"/><path d="M85 27h17l34-12q5-2 5 3v45q0 5-5 3l-34-14H85q-4 0-4-4V31q0-4 4-4Z"/><path d="M102 27v25"/></g>
+</svg>

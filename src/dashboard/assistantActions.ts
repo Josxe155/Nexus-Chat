@@ -15,7 +15,7 @@ export const actionDeclarations=[
  {name:'prepare_realtime_action',description:'Prepara creación, actualización o eliminación de datos operativos de Realtime Database, Las órdenes directas pueden ejecutarse; comprueba executed. dataJson es JSON; update modifica las claves indicadas. No modifica cuentas, perfiles, identidad, moderación ni seguridad.',parameters:{type:'OBJECT',properties:{execution:{type:'STRING',enum:['execute','prepare']},path:string,operation:{type:'STRING',enum:['create','update','delete']},dataJson:string},required:['path','operation']}},
  {name:'prepare_cleanup_schedule',description:'Prepara activar, pausar o reprogramar la limpieza mensual de Firebase. Cuando enabled=true usa una fecha futura nextDueAt en milisegundos. Conserva cuentas y perfiles; la ejecución periódica sigue necesitando el dashboard abierto.',parameters:{type:'OBJECT',properties:{execution:{type:'STRING',enum:['execute','prepare']},enabled:{type:'BOOLEAN'},nextDueAt:{type:'NUMBER'}},required:['enabled']}},
  {name:'prepare_manual_cleanup',description:'Prepara una limpieza de contenido conservando cuentas, perfiles y medios protegidos. Solo se ejecuta tras recibir CONFIRMAR como mensaje independiente del propietario para su última propuesta.',parameters:{type:'OBJECT',properties:{}}},
- {name:'navigate_dashboard',description:'Abre una pantalla del dashboard. No modifica datos.',parameters:{type:'OBJECT',properties:{page:{type:'STRING',enum:['resumen','reportes','avisos','mantenimiento','informes','modo-ia']}},required:['page']}},
+ {name:'navigate_dashboard',description:'Abre una pantalla del dashboard. No modifica datos.',parameters:{type:'OBJECT',properties:{page:{type:'STRING',enum:['resumen','reportes','mantenimiento','informes','modo-ia']}},required:['page']}},
 ];
 function materialize(value:any,realtime=false):any{
  if(value&&typeof value==='object'){
@@ -31,7 +31,7 @@ export function createAssistantActions(db:Firestore,rtdb:Database,user:User,onPl
  const authorized=async(signal:AbortSignal)=>{signal.throwIfAborted();if(!await verifyDashboardAccess(user,db))throw Error('Tu acceso de administración ya no está disponible.');signal.throwIfAborted();};
  const prepare=async(name:string,args:Record<string,unknown>,signal:AbortSignal)=>{
   await authorized(signal);
-  if(name==='navigate_dashboard'){const page=String(args.page);if(!['resumen','reportes','avisos','mantenimiento','informes','modo-ia'].includes(page))throw Error('Esa pantalla no existe.');location.hash=page;return {opened:page};}
+  if(name==='navigate_dashboard'){const page=String(args.page);if(!['resumen','reportes','mantenimiento','informes','modo-ia'].includes(page))throw Error('Esa pantalla no existe.');location.hash=page;return {opened:page};}
   if(name==='prepare_cleanup_schedule'){
    const path='publicConfig/cleanup',before=(await getDocFromServer(doc(db,path))).data()??null;
    if(cleanupLease(before,Date.now()).active)throw Error('Hay una limpieza en curso. Espera a que termine.');

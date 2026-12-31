@@ -35,6 +35,14 @@ for(const [from,to] of [
     "active.current=null;setReviewed(true);if(prompt)setPrompted(true);setSlow(result.timedOut);setBusy(false);"
   ],
   [
+    "La revisión está tardando. Puedes volver a intentar o continuar y activar los permisos cuando los necesites.",
+    "La revisión está tardando. Puedes continuar y activar los permisos cuando los necesites."
+  ],
+  [
+    "Sin respuesta todavía · puedes volver a intentarlo",
+    "Sin respuesta todavía"
+  ],
+  [
     "No permitido · puedes cambiarlo en los ajustes de Android",
     "No permitido"
   ],
@@ -44,7 +52,7 @@ for(const [from,to] of [
   ],
   [
     "  <div className=\"permission-buttons\">{reviewed&&!slow?<><button className=\"permission-primary\" onClick={close}>Continuar a Nexus Chat</button><button className=\"permission-secondary\" onClick={()=>void request()} disabled={busy}>{busy?'Revisando permisos…':'Volver a intentar'}</button></>:<><button className=\"permission-primary\" onClick={()=>void request()} disabled={busy}>{busy?'Revisando permisos…':reviewed?'Volver a intentar':'Revisar permisos'}</button><button className=\"permission-secondary\" onClick={close}>{busy?'Cerrar y continuar':reviewed?'Continuar a Nexus Chat':'Continuar sin revisar'}</button></>}</div>",
-    "  <div className=\"permission-buttons\"><button className=\"permission-primary\" onClick={()=>{if(prompted)close();else void request(true);}} disabled={busy}>{busy?'Revisando permisos…':'Continuar a Nexus Chat'}</button>{prompted||reviewed?<button className=\"permission-secondary\" onClick={()=>void request()} disabled={busy}>Volver a intentar</button>:null}<button className=\"permission-secondary\" onClick={close}>Continuar sin revisar</button></div>"
+    "  <div className=\"permission-buttons\"><button className=\"permission-primary\" onClick={()=>{if(prompted)close();else void request(true);}} disabled={busy}>{busy?'Revisando permisos…':'Continuar a Nexus Chat'}</button>{prompted&&reviewed?<button className=\"permission-secondary\" onClick={()=>void request()} disabled={busy}>Volver a intentar</button>:null}<button className=\"permission-secondary\" onClick={close}>Continuar sin revisar</button></div>"
   ]
 ]){
  if(!source.includes(from))throw Error('No coincide permiso de Android: '+from.slice(0,100));

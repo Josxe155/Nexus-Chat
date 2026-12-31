@@ -96,3 +96,15 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
   }
 }
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .status-reference-overlay.is-mobile .status-reference-compose.mode-picker .status-choice-options button span svg {color:white!important;stroke:white!important}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] :is(.status-reference-overlay.is-mobile,.camera-library) .status-gallery-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 14px 12px;color:var(--ui-muted)}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] :is(.status-reference-overlay.is-mobile,.camera-library) .status-gallery-actions button {border:1px solid var(--ui-line);border-radius:22px;padding:8px 12px;color:var(--ui-positive);background:transparent;font-size:13px}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] :is(.status-reference-overlay.is-mobile,.camera-library) .status-gallery-actions small {flex-basis:100%;font-size:12px;line-height:1.4}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .capture-dialog[data-status-preview] {
+  overflow-y:auto!important;max-height:94dvh!important;
+  & .camera-library {width:100%;min-width:0;margin-top:14px}
+  & .camera-thumbnails {display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity}
+  & .camera-thumbnails button {position:relative;flex:0 0 74px;width:74px!important;height:84px!important;padding:0!important;overflow:hidden;border-radius:9px!important;scroll-snap-align:start}
+  & .camera-thumbnails button :is(img,video:not([hidden])) {width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+  & .camera-thumbnails span {position:absolute;bottom:2px;left:3px;color:white;background:#0008;font-size:12px}
+}

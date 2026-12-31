@@ -38,6 +38,7 @@ final class NativeBridge {
     private String reviewPermissionKind;
     private static final int REVIEW_PERMISSION = 42;
     private volatile int registrationGeneration;
+    private String pendingPushUid="", pendingPushDevice="", pendingPushHash="";
     private static final class Pending {
         final String id; final JavaScriptReplyProxy reply;
         Pending(String id, JavaScriptReplyProxy reply) { this.id = id; this.reply = reply; }
@@ -111,12 +112,13 @@ final class NativeBridge {
                                 public void failure(String message) { error(id, reply, message); }
                             }); break;
                         case "notifications.register":
-                            String uid = req.optString("uid"), refresh = req.optString("sessionRefresh"), apiKey = req.optString("apiKey");
-                            if (!uid.matches("[a-zA-Z0-9_-]{1,128}") || !"granted".equals(noticeState()) || refresh.isEmpty() || apiKey.isEmpty()) {
+                            String uid = req.optString("uid"), refresh = req.optString("sessionRefresh"), apiKey = req.optString("apiKey"), device=req.optString("deviceId");
+                            if (!uid.matches("[a-zA-Z0-9_-]{1,128}") || !PushRotationPolicy.validDevice(device) || !"granted".equals(noticeState()) || refresh.isEmpty() || apiKey.isEmpty()) {
                                 error(id, reply, "Activa las notificaciones e inicia sesión."); break;
                             }
                             if (com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {error(id,reply,"Falta configurar Android.");break;}
                             final int generation = ++registrationGeneration;
+                            pendingPushUid="";pendingPushDevice="";pendingPushHash="";PushRotation.begin(activity,uid,device);
                             final JSONObject categories = req.optJSONObject("categories"), focus = req.optJSONObject("focus");
                             worker.execute(() -> {
                                 try {
@@ -131,17 +133,26 @@ final class NativeBridge {
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                                                 if (generation != registrationGeneration) return;
-                                                if (task.isSuccessful()) result(id,reply,task.getResult());
-                                                else error(id,reply,"No se pudo registrar este dispositivo.");
+                                                if (task.isSuccessful()&&PushRotationPolicy.validToken(task.getResult())) {
+                                                    pendingPushUid=uid;pendingPushDevice=device;pendingPushHash=PushRotationPolicy.fingerprint(task.getResult());
+                                                    result(id,reply,task.getResult());
+                                                } else error(id,reply,"No se pudo registrar este dispositivo.");
                                             });
                                         } catch (Exception ex) { error(id,reply,"No se pudo registrar este dispositivo."); }
                                     });
                                 } catch (Exception ex) {error(id,reply,"No se pudo proteger la sesión del dispositivo.");}
                             }); break;
                         case "notifications.confirm":
-                            NexusMessagingService.preferences(activity).edit().putBoolean("fcm.tokenDirty",false).apply(); result(id,reply,true);break;
+                            String confirmedUid=req.optString("uid"),confirmedDevice=req.optString("deviceId"),confirmedToken=req.optString("token");
+                            if(!pendingPushUid.equals(confirmedUid)||!pendingPushDevice.equals(confirmedDevice)||!PushRotationPolicy.matches(pendingPushHash,PushRotationPolicy.fingerprint(confirmedToken))
+                                ||!PushRotation.confirm(activity,confirmedUid,confirmedDevice,confirmedToken)){
+                                error(id,reply,"No se confirmó el registro de avisos.");break;
+                            }
+                            pendingPushUid="";pendingPushDevice="";pendingPushHash="";
+                            result(id,reply,true);break;
                         case "notifications.unregister":
                             registrationGeneration++;
+                            pendingPushUid="";pendingPushDevice="";pendingPushHash="";PushRotation.invalidate(activity);
                             NexusMessagingService.preferences(activity).edit().clear().apply();
                             worker.execute(() -> {
                                 NativeSession.clear(activity.getApplicationContext());

@@ -18,7 +18,7 @@ public final class NexusMessagingService extends FirebaseMessagingService {
         return from<to?current>=from&&current<to:from>to&&(current>=from||current<to);
     }
     @Override public void onNewToken(String token) {
-        preferences(this).edit().putBoolean("fcm.tokenDirty",true).apply();
+        PushRotation.changed(this,token);
     }
     @Override public void onMessageReceived(RemoteMessage message) {
         Map<String, String> data = message.getData();

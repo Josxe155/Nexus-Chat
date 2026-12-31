@@ -4,6 +4,22 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 if(process.env.NEXUS_PROVIDER_CLIENT!=='1')throw Error('Solo copias de compilación nativa.');
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../..'),features=path.join(root,'src/features');
+// Current Nexus Chat Web already contains the authenticated relay. Keep its
+// complete implementation, especially administrative chat/report operations.
+// Older native overlays are only for historic snapshots lacking these files.
+const currentCore=path.join(features,'relayCore.ts');
+const privateEndpoints=['api.groq.com','openrouter.ai/api','gen.pollinations.ai','config.groq','config.openrouter','pollinationsKey'];
+if(fs.existsSync(currentCore)&&fs.existsSync(path.join(features,'providerRelay.ts'))){
+ const core=fs.readFileSync(currentCore,'utf8');
+ for(const operation of ['assistant','transcribe','image','turn','geminiChat','geminiReport'])if(!core.includes("'"+operation+"'"))throw Error('La base web no incluye la operación '+operation);
+ for(const [file,operation] of [['staticServices.ts','assistant'],['VoiceTranscript.tsx','transcribe'],['aiImages.ts','image']]){
+  const source=fs.readFileSync(path.join(features,file),'utf8');
+  if(!source.includes('providerRelay')||!source.includes("'"+operation+"'"))throw Error('Falta proveedor integrado en '+file);
+  for(const blocked of privateEndpoints)if(source.includes(blocked))throw Error('Quedó un proveedor privado en '+file);
+ }
+ console.log('Se conserva el proveedor autenticado de la versión web actual.');
+ process.exit(0);
+}
 const replacements={
   "staticServices.ts": [
     [

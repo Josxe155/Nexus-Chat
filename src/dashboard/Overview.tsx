@@ -7,7 +7,7 @@ import MetricDetails,{isDelivered,type DetailKey} from './MetricDetails';
 type Metrics={
  users:number|null;visitors:number|null;active:number|null;messages:number|null;delivered:number|null;
  calls:number|null;activeCalls:number|null;files:number|null;bytes:number|null;chats:number|null;
- groups:number|null;channels:number|null;communities:number|null;statuses:number|null;notices:number|null;reports:number|null;
+ groups:number|null;channels:number|null;communities:number|null;statuses:number|null;reports:number|null;
  days:{label:string;count:number}[];types:Record<string,number>;
 };
 export type OverviewSnapshot={metrics:Metrics;updatedAt:number;asOf:number};
@@ -25,7 +25,7 @@ export function metricRows(data:Metrics):[string,number|null][]{
   ['Conversaciones y canales',data.chats],['Grupos',data.groups],['Canales',data.channels],['Comunidades',data.communities],
   ['Mensajes conservados',data.messages],['Mensajes con entrega confirmada',data.delivered],['Estados guardados',data.statuses],
   ['Llamadas registradas',data.calls],['Salas abiertas',data.activeCalls],['Archivos registrados',data.files],
-  ['Bytes registrados',data.bytes],['Avisos oficiales',data.notices],['Reportes de mensajes',data.reports],
+  ['Bytes registrados',data.bytes],['Reportes de mensajes',data.reports],
  ];
 }
 export function overviewCSV(data:Metrics,updatedAt:number){
@@ -46,14 +46,14 @@ export async function loadOverview(db:Firestore,rtdb:Database,signal:AbortSignal
  const count=async(name:string)=> (await getCountFromServer(collection(db,name))).data().count;
  const attempts=await Promise.allSettled([
   count('users'),count('dashboardVisits'),getCountFromServer(query(collection(db,'dashboardVisits'),where('lastVisitAt','>=',Timestamp.fromMillis(now-7*86400000)))).then(r=>r.data().count),
-  count('communities'),count('statuses'),count('officialNotices'),count('messageReports'),
+  count('communities'),count('statuses'),count('messageReports'),
   getDocs(collection(db,'chats')),get(ref(rtdb,'calls')),
  ]);
  checkAbort(signal);
  const value=<T,>(result:PromiseSettledResult<T>)=>result.status==='fulfilled'?result.value:null;
- const [users,visitors,active,communities,statuses,notices,reports,chats,calls]=attempts;
+ const [users,visitors,active,communities,statuses,reports,chats,calls]=attempts;
  const m:Metrics={users:value(users),visitors:value(visitors),active:value(active),communities:value(communities),statuses:value(statuses),
-  notices:value(notices),reports:value(reports),chats:null,groups:null,channels:null,messages:null,delivered:null,calls:null,activeCalls:null,
+  reports:value(reports),chats:null,groups:null,channels:null,messages:null,delivered:null,calls:null,activeCalls:null,
   files:null,bytes:null,days:[],types:{}};
 
  async function collectMessages(){
@@ -148,7 +148,7 @@ export default function Overview({db,rtdb,onData}:{db:Firestore;rtdb:Database;on
   ['messages',MessageCircle,'Mensajes conservados',data.messages],['delivered',CheckCheck,'Mensajes con entrega',data.delivered],
   ['calls',Phone,'Llamadas registradas',data.calls],['files',HardDrive,'Archivos registrados',data.files],
   ['groups',Layers,'Grupos',data.groups],['channels',Layers,'Canales',data.channels],['communities',Layers,'Comunidades',data.communities],
-  ['statuses',MessageCircle,'Estados guardados',data.statuses],['notices',MessageCircle,'Avisos oficiales',data.notices],['reports',Flag,'Reportes de mensajes',data.reports],
+  ['statuses',MessageCircle,'Estados guardados',data.statuses],['reports',Flag,'Reportes de mensajes',data.reports],
  ] as const:[];
  const opened=cards.find(card=>card[0]===detail);
  const day=data?.days.find(value=>value.label===selectedDay)||data?.days.at(-1);

@@ -29,13 +29,32 @@ Una interfaz adaptable a móvil, tablet y computadora.
 ![Diseño](https://img.shields.io/badge/DISE%C3%91O-RESPONSIVE-20C472?style=flat-square)
 ![Arquitectura](https://img.shields.io/badge/ARQUITECTURA-FIREBASE-FFCA28?style=flat-square)
 
-[Ver la web](https://nexus-chat-nc.web.app/) · [Instalación](#-inicio-rápido) · [Configuración](#-configuración) · [Documentación](#-documentación)
+[Ver la web](https://nexus-chat-nc.web.app/) · [Descargas](#descargas) · [Instalación](#-inicio-rápido) · [Configuración](#-configuración) · [Documentación](#-documentación)
 
 La [guía pública](https://nexus-chat-nc.web.app/guia.html) incluye búsqueda local y no carga anuncios. La portada incluye la metaetiqueta para verificar la propiedad del sitio. El archivo de vendedores autorizados se publica en [ads.txt](https://nexus-chat-nc.web.app/ads.txt).
 
 </div>
 
 ---
+
+## Descargas
+
+Elige tu dispositivo o [abre Nexus Chat en el navegador](https://nexus-chat-nc.web.app/) sin instalar nada.
+
+<!-- downloads:start -->
+
+| Dispositivo | Descarga | Versión | Novedades |
+| --- | --- | --- | --- |
+| **Android** | [Descargar APK (8,9 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/android-26.139.9-candidate-13/Nexus-Chat-26.139.9.apk) | 26.139.9 · Prueba | [Notas de Android](https://github.com/Josxe155/Nexus-Chat/releases/tag/android-26.139.9-candidate-13) |
+| **Windows** | [Descargar EXE (59,4 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/windows-26.139.4-preview-7/Nexus-Chat-26.139.4.exe) | 26.139.4 · Preview | [Notas de Windows](https://github.com/Josxe155/Nexus-Chat/releases/tag/windows-26.139.4-preview-7) |
+
+**Windows** · EXE firmado con certificado propio. Windows puede mostrar advertencias de confianza.
+
+<!-- downloads:end -->
+
+Las versiones de prueba pueden tener funciones pendientes. Consulta las notas antes de instalar.
+
+[Ver todas las versiones y actualizaciones en GitHub](https://github.com/Josxe155/Nexus-Chat/releases)
 
 ## ✨ El proyecto
 
@@ -157,13 +176,9 @@ En Nexus Messenger puedes marcar una foto o un video individual para **visualiza
 
 Si otra persona quiere conservar un mensaje temporal, Nexus envía una solicitud dentro del chat. La caducidad sigue corriendo hasta que el remitente apruebe. Si rechaza la solicitud o revoca lo que otra persona conservó, queda bloqueada una nueva solicitud para ese mensaje.
 
-## 📣 Nexus Chat Oficial
+## Panel privado
 
-En celulares, **Nexus Chat Oficial** aparece en la lista de conversaciones con una insignia propia. El chat es de solo lectura y muestra los últimos 50 avisos. Al abrirlo se guardan en la cuenta los avisos leídos.
-
-El panel privado [`/dashboard.html`](https://nexus-chat-nc.web.app/dashboard.html) permite publicar y retirar novedades, avisos del servicio y recomendaciones de seguridad. Firestore comprueba que quien publica o retira tenga autorización de administración. Los avisos llegan a Nexus Chat Oficial en celular, tablet y computadora y aparecen en tiempo real mientras la página está abierta.
-
-El **Dashboard · Nexus Chat** organiza el panel en Resumen, Reportes, Avisos, Mantenimiento, Informes y Nexus Assistant. Permite consultar recuentos de actividad y almacenamiento, revisar reportes de mensajes y descargar un informe en HTML o escucharlo en español. La lectura utiliza [audio remoto en español](docs/VOZ-GOOGLE-26.99.0.md), sin modelo local: el texto que se lee se envía al servicio de voz de Google y requiere conexión. Para redactarlo, Nexus AI recibe cifras agregadas, fechas y el estado del plan mensual. El informe también se puede preparar directamente a partir de esas cifras. Nexus Assistant utiliza Gemini y consulta los datos de Nexus desde una conversación privada del dashboard. Puede preparar creaciones, actualizaciones y eliminaciones en Firestore y Realtime Database, planificar limpiezas y ejecutar órdenes directas o propuestas confirmadas por texto. Las autorizaciones de administración y los registros de auditoría permanecen protegidos. El historial del asistente se guarda únicamente en este navegador. La clave se define en la configuración local de servicios que se usa al compilar Hosting. El repositorio mantiene la plantilla sin credenciales. La barra inferior de Nexus Assistant incluye lectura remota en español, sin depender de las voces instaladas del navegador. El bloqueo de aplicación se configura desde Privacidad y se aplica en ese navegador. El historial se consulta por páginas. La edición administrativa se aplica mediante comandos comprobados y conserva el registro del texto anterior. Las tarjetas abren listas paginadas y la gráfica permite consultar cada fecha en hora de Ecuador. Reportes separa mensajes de contactos, grupos y canales. Mantenimiento controla el aviso público y permite ejecutar una limpieza inmediata con confirmación sin mover la fecha del plan mensual.
+El [Dashboard · Nexus Chat](https://nexus-chat-nc.web.app/dashboard.html) organiza el panel en Resumen, Reportes, Mantenimiento, Informes y Nexus Assistant. Permite consultar recuentos de actividad y almacenamiento, revisar reportes de mensajes y descargar un informe en HTML o escucharlo en español. La lectura utiliza [audio remoto en español](docs/VOZ-GOOGLE-26.99.0.md), sin modelo local: el texto que se lee se envía al servicio de voz de Google y requiere conexión. Para redactarlo, Nexus AI recibe cifras agregadas, fechas y el estado del plan mensual. El informe también se puede preparar directamente a partir de esas cifras. Nexus Assistant utiliza Gemini y consulta los datos de Nexus desde una conversación privada del dashboard. Puede preparar creaciones, actualizaciones y eliminaciones en Firestore y Realtime Database, planificar limpiezas y ejecutar órdenes directas o propuestas confirmadas por texto. Las autorizaciones de administración y los registros de auditoría permanecen protegidos. El historial del asistente se guarda únicamente en este navegador. La clave se define en la configuración local de servicios que se usa al compilar Hosting. El repositorio mantiene la plantilla sin credenciales. La barra inferior de Nexus Assistant incluye lectura remota en español, sin depender de las voces instaladas del navegador. El bloqueo de aplicación se configura desde Privacidad y se aplica en ese navegador. El historial se consulta por páginas. La edición administrativa se aplica mediante comandos comprobados y conserva el registro del texto anterior. Las tarjetas abren listas paginadas y la gráfica permite consultar cada fecha en hora de Ecuador. Reportes separa mensajes de contactos, grupos y canales. Mantenimiento controla el aviso público y permite ejecutar una limpieza inmediata con confirmación sin mover la fecha del plan mensual.
 
 ## 🧩 Tecnología
 
@@ -263,6 +278,20 @@ La versión **26.119** incluye la portada y la guía pública en [sitemap.xml](h
 Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que su URL coincida con la canónica. Tras desplegar, verifica que el mapa devuelve XML antes de enviarlo a Google Search Console.
 
 ### Versión de la web
+
+La **26.146** ajusta el selector de destinatarios, el formulario de contacto y los enlaces de perfil desde Llamadas en el móvil. Los accesos de SMS y correo abren la aplicación disponible en el dispositivo. El usuario confirma el envío allí.
+
+La **26.145** renueva la lista móvil de Llamadas, el teclado, la búsqueda, los favoritos y la planificación. Las llamadas admiten hasta seis personas. Los enlaces duran 24 horas y permiten programar hasta 23 horas por adelantado. La aprobación manual de participantes todavía no está disponible.
+
+La **26.144** separa guardar un contacto de iniciar una conversación. El formulario guarda el contacto en tu cuenta sin crear un chat compartido. Las salas directas vacías no aparecen en la bandeja. Al recibir mensajes de alguien que no tienes guardado, puedes bloquearlo o añadirlo desde el chat.
+
+La **26.143** elimina el canal automático de avisos de la web y su sección de administración. La lista, la búsqueda y el contador de chats reflejan las conversaciones de cada cuenta desde el primer acceso.
+
+La **26.142** rehace la creación de comunidades en móvil. Permite elegir una foto de la galería o usar la cámara del dispositivo. La flecha se adapta al teclado. La pantalla omite los mensajes de carga y conserva los errores.
+
+La **26.141** actualiza Comunidades en la web móvil. El menú abre Eventos y Ajustes. La bienvenida lleva al formulario con foto opcional y descripción editable. El artículo de ayuda permite compartir la guía pública y probar tres ejemplos sin publicar datos del usuario.
+
+La **26.140** permite elegir varias fotos y videos del teléfono para mostrarlos como recientes al crear estados. La selección permanece en este navegador hasta siete días, con un máximo de 18 archivos y 40 MB. Se puede borrar desde el selector. Los chats permiten elegir y revisar hasta diez archivos antes de enviarlos. El navegador solicita la selección y no concede acceso automático a toda la galería.
 
 La **26.139** retira los dos accesos a historias de redes externas en Privacidad de estados. El perfil oculta los enlaces de esas redes sin borrar los registros locales. Se conservan los demás enlaces personales y el contenido de las conversaciones.
 
@@ -430,5 +459,3 @@ Se retiran los porcentajes globales anteriores: no tenían una medición reprodu
 Nexus usa `vAA.N.C`. `AA` son los dos últimos dígitos del año, `N` identifica la actualización general de ese año y `C` cuenta sus correcciones, hasta 5. Por ejemplo, `v27.100.5` es la quinta corrección de la actualización 100 de 2027. La comprobación y descarga se abren en **Acerca de la web**.
 
 La corrección **v26.101.4** permite eliminar el chat de avisos de Nexus de la lista personal desde sus opciones. La preferencia se sincroniza con la cuenta; los avisos originales y las listas de otros usuarios se conservan.
-
-La corrección **v26.101.5** añade «Eliminar chat» al menú dentro del chat oficial abierto; al confirmar vuelve a la lista. Cancelar o fallar el guardado conserva la pantalla.

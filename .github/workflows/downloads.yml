@@ -1,0 +1,38 @@
+name: Actualizar descargas de Nexus Chat
+on:
+  release:
+    types: [published, edited, deleted, unpublished]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Nexus Chat · APK instalada', 'Nexus Chat · EXE firmado de prueba']
+    types: [completed]
+    branches: [native-apps]
+  # También recoge archivos añadidos después de publicar o desde otro flujo.
+  schedule:
+    - cron: '17 6 * * *'
+permissions:
+  contents: write
+concurrency: nexus-readme-downloads
+jobs:
+  downloads:
+    if: github.repository == 'Josxe155/Nexus-Chat' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comprobar selección de versiones y etiquetas
+        run: python3 scripts/test-downloads.py
+      - name: Actualizar enlaces de Android y Windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api --paginate --slurp 'repos/Josxe155/Nexus-Chat/releases?per_page=100' | python3 scripts/update-downloads.py
+          if git diff --quiet -- README.md; then exit 0; fi
+          git diff --check
+          node scripts/check-docs.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Actualiza las descargas de Nexus Chat' -- README.md
+          git push origin HEAD:main

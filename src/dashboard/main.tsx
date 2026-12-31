@@ -6,7 +6,7 @@ import {cleanupLease,dashboardErrorMessage} from './cleanupState';
 import {clearAssistantHistories} from './assistantHistory';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {ArrowUpRight,Bell,CalendarClock,FileText,Flag,LayoutDashboard,LogOut,ShieldCheck,Sparkles,Wifi,WifiOff} from 'lucide-react';
+import {ArrowUpRight,CalendarClock,FileText,Flag,LayoutDashboard,LogOut,ShieldCheck,Sparkles,Wifi,WifiOff} from 'lucide-react';
 import {deleteField,getDoc,onSnapshot,runTransaction,type Firestore} from 'firebase/firestore';
 import type {Database} from 'firebase/database';
 import type {User} from 'firebase/auth';
@@ -14,7 +14,6 @@ import {version} from '../webVersion.json';
 import DashboardAI from './DashboardAI';
 import DashboardReport from './DashboardReport';
 import MessageReports from './MessageReports';
-import OfficialNotices from './OfficialNotices';
 import MaintenanceMode from './MaintenanceMode';
 import Overview,{type OverviewSnapshot} from './Overview';
 import {useDashboardSession,loginGoogle,loginPassword,logoutDashboard} from './session';
@@ -24,7 +23,6 @@ import './style.css';
 const navigation=[
  ['resumen','Resumen',LayoutDashboard],
  ['reportes','Reportes',Flag],
- ['avisos','Avisos oficiales',Bell],
  ['mantenimiento','Mantenimiento',CalendarClock],
  ['informes','Informes',FileText],
  ['modo-ia','Nexus Assistant',Sparkles],
@@ -148,7 +146,6 @@ function Workspace({user,db,rtdb,onLogout}:{user:User;db:Firestore;rtdb:Database
   <div className="dashboard-panels">
    <div hidden={page!=='resumen'}><Overview db={db} rtdb={rtdb} onData={setSnapshot}/></div>
    {page==='reportes'&&<MessageReports db={db}/>}
-   {page==='avisos'&&<OfficialNotices db={db}/>}
    {page==='modo-ia'&&<DashboardAI db={db} rtdb={rtdb} user={user} snapshot={snapshot}/>}
    {page==='informes'&&<DashboardReport snapshot={snapshot} plan={ready?{enabled:!!plan.enabled,dueAt:hasDate?plan.nextDueAt:undefined}:undefined}/>}
    {page==='mantenimiento'&&<div className="grid">

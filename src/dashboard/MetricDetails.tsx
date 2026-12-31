@@ -3,7 +3,7 @@ import {ChevronDown,X} from 'lucide-react';
 import {collection,doc,documentId,getDoc,getDocs,limit,orderBy,query,startAfter,Timestamp,where,type DocumentData,type Firestore,type Query,type QueryDocumentSnapshot} from 'firebase/firestore';
 import {get,ref,type Database} from 'firebase/database';
 
-export type DetailKey='users'|'active'|'messages'|'delivered'|'calls'|'files'|'groups'|'channels'|'communities'|'statuses'|'notices'|'reports';
+export type DetailKey='users'|'active'|'messages'|'delivered'|'calls'|'files'|'groups'|'channels'|'communities'|'statuses'|'reports';
 type Row={id:string;title:string;context?:string;at?:unknown;user?:string};
 const batchSize=30;
 const format=new Intl.DateTimeFormat('es-EC',{timeZone:'America/Guayaquil',dateStyle:'medium',timeStyle:'short'});
@@ -55,7 +55,7 @@ async function* detailRows(db:Firestore,rtdb:Database,metric:DetailKey,asOf:numb
   return;
  }
  const collections={users:'users',active:'dashboardVisits',files:'mediaFiles',groups:'chats',channels:'chats',
-  communities:'communities',statuses:'statuses',notices:'officialNotices',reports:'messageReports'};
+  communities:'communities',statuses:'statuses',reports:'messageReports'};
  const source=collection(db,collections[metric]);
  const rows=metric==='active'?query(source,where('lastVisitAt','>=',Timestamp.fromMillis(asOf-7*86400000)),orderBy('lastVisitAt','desc')):
   metric==='groups'||metric==='channels'?query(source,where('kind','==',metric==='groups'?'group':'channel')):
@@ -70,7 +70,6 @@ async function* detailRows(db:Firestore,rtdb:Database,metric:DetailKey,asOf:numb
    case 'channels':
    case 'communities': yield {id,title:label(data.title,data.name,data.nombre)||(metric==='groups'?'Grupo':metric==='channels'?'Canal':'Comunidad'),at:data.createdAt};break;
    case 'statuses': yield {id,title:'Estado de '+(label(data.type)||'Nexus'),at:data.createdAt,user:data.userId||data.uid||data.owner||data.senderId};break;
-   case 'notices': yield {id,title:label(data.title)||'Aviso oficial',context:label(data.category),at:data.publishedAt};break;
    case 'reports': yield {id,title:'Mensaje reportado',context:label(data.type),at:data.at,user:data.targetId};break;
   }
  }

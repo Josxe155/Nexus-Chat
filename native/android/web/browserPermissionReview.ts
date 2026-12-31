@@ -54,6 +54,11 @@ export async function requestAndroidPermissions(update:(key:string,state:Reviewe
   if(signal.aborted)return {timedOut:false,cancelled:true};
   const state=value==='granted'||value==='denied'||value==='unavailable'?value:'waiting';
   if(state==='waiting')waiting=true;
+  // Explicit Continue + Android's grant is an opt-in. A passive review never
+  // activates notifications, and a previous in-app opt-out is not overwritten.
+  if(permission==='notifications'&&state==='granted'){
+   try{if(localStorage.getItem('nexus-local-notices')===null){localStorage.setItem('nexus-local-notices','true');window.dispatchEvent(new Event('nexus:push-state'));window.dispatchEvent(new Event('nexus:push-preferences'));}}catch{}
+  }
   update(permission,state);
  }
  return {timedOut:waiting,cancelled:false};

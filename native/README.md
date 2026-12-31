@@ -1,17 +1,22 @@
 # Nexus Chat · aplicaciones instalables (vista previa)
 
-Estas aplicaciones empaquetan los recursos de la interfaz React de Nexus Chat dentro de los ejecutables. **No abren la página web de Firebase ni lanzan Chrome o Edge como acceso directo.** Android usa el WebView del sistema; Windows usa el componente WebView2 del sistema en una ventana propia. Los servicios de Firebase siguen en la nube: los mensajes no funcionan sin conexión.
+Android y Windows empaquetan los recursos de Nexus Chat Web en sus propios binarios: no son accesos directos al sitio. Android usa WebView del sistema y Windows WebView2. Los servicios de Firebase siguen en la nube y requieren conexión.
 
-Esta versión conserva el código de chat y su diseño, sin modificar el sitio público ni las reglas de Firebase. La autenticación con Google de la web no está disponible en esta compilación integrada porque Google impide OAuth en WebViews. Para producción se necesita registrar el cliente OAuth correspondiente a cada plataforma y configurar la autenticación nativa/externa con retorno seguro. El correo/contraseña y el invitado conservan su implementación, pero deben probarse con cuentas de prueba antes de una distribución estable. Tampoco se han validado las llamadas, notificaciones push, descargas, integraciones de Google ni todos los permisos. No contiene WhatsApp Business.
+## Base y versiones
 
-El APK de prueba tiene un identificador separado y una firma temporal de compilación; no reemplaza la APK previa y no debe usarse para actualizaciones de producción. El .exe no tiene certificado Authenticode. Reutilizan el motor del sistema, sin Chromium/Electron adicional, para reducir consumo en equipos desde 4 GB; no hay aún pruebas físicas de memoria. Windows 10/11 x64 necesita WebView2 Runtime; Android 6+ necesita System WebView actualizado.
+- Web incorporada: **26.146**, commit `106cd7c8df4be5472bc11c85e602a8a2e93474b4`.
+- Android: **26.146.1**, paquete `com.nexuschat.mobile`, firma persistente para instalar actualizaciones sin borrar datos.
+- Windows: **26.146.1 Preview**, x64, firma Authenticode con certificado propio. Windows puede mostrar advertencias de confianza.
+
+El archivo `web-base.json` fija la base; `verify-web-base.mjs` comprueba que la versión compilada coincide antes de publicar cada instalador. Los cambios nativos se aplican solo a una copia de compilación. No se modifica Firebase Hosting ni se publican reglas de seguridad desde estos flujos.
+
+## Funciones y límites
+
+- Android solicita micrófono, cámara, notificaciones y ubicación de manera secuencial. En la revisión inicial, «Volver a intentar» aparece después de una acción explícita; volver a revisar no repite los diálogos del sistema. El permiso de notificaciones concedido al continuar activa los avisos cuando no existe una desactivación previa explícita. La galería respeta el acceso concedido por tipo de archivo; muestra hasta 50 archivos por categoría con acceso limitado y pagina los autorizados completos.
+- FCM registra el dispositivo de la sesión autorizada y permite avisos y recibos en segundo plano. El emisor de Apps Script ejecuta una consulta cada minuto, con deduplicación y límites de cuota; los avisos no incluyen contenido privado del mensaje. El cliente renueva el registro privado si el SDK cambia su token. Las notificaciones pueden demorarse por políticas de Android/red, y no se reciben tras forzar la detención de la aplicación hasta reabrirla.
+- Google en Android utiliza Credential Manager; Windows abre el navegador predeterminado y recibe el resultado con callback local. Las claves de los servicios externos se gestionan fuera de los binarios mediante el intermediario autenticado; no se guardan credenciales privadas de proveedores en la web incorporada.
+- Windows conserva su interfaz de escritorio al cambiar el ancho de la ventana. Android utiliza el diseño móvil y respeta las barras del sistema. Ambos evitan instalar Chromium/Electron adicional. Objetivo de memoria: dispositivos con 4 GB o más; el uso real de memoria, las notificaciones, la autenticación, las llamadas y los archivos aún requieren verificación física. No incluye WhatsApp Business ni integraciones de publicación en redes externas.
 
 ## Compilación
-1. En la raíz: `npm ci`, `VITE_NEXUS_NATIVE=1 npm run build:hosting`.
-2. Android: JDK 17, SDK 35 y Gradle 8.10.2. Configura la clave de prueba en `NEXUS_PREVIEW_KEYSTORE` y `NEXUS_PREVIEW_PASSWORD`, luego `gradle -p native/android assembleRelease`.
-3. Windows: comprime el contenido de `dist/` a `native/windows/frontend.zip`, luego `dotnet publish native/windows/NexusChat.csproj -c Release -r win-x64 -o output` usando SDK .NET 10.
-4. La compilación y publicación de prueba se automatiza únicamente en la rama `native-apps`, sin desplegar Firebase. Los recursos quedan integrados en los binarios y no se descargan al abrir la aplicación.
 
-## Trabajo Android 26.139.1
-
-La rama contiene únicamente adaptaciones adicionales para la APK. `apply-native-web.mjs` transforma una copia desechable de los archivos base durante la compilación CI: no modifica ni publica la web. Android incluye la interfaz local, selector de galería con miniaturas de fotos/videos autorizados (acceso parcial de Android 14+), capacidad de selección en estados y adjuntos, y canales de notificaciones del sistema. La integración de Google usa Credential Manager, no una ventana OAuth dentro del WebView. FCM registra el token en un documento privado de la propia cuenta; no hay todavía emisor confiable que despache automáticamente notificaciones con la aplicación cerrada. Se requiere verificación con un teléfono real, incluyendo las subfunciones de llamadas, Google Drive, contactos, descargas y demás permisos. La clave permanente está en los secretos del repositorio, nunca en los archivos o en el APK.
+Los flujos `native-preview.yml` y `native-windows.yml` contienen los pasos reproducibles de preparación, pruebas, empaquetado, firma y publicación. Solo se publican los candidatos cuando superan las comprobaciones. No se requieren planes de pago. Android usa JDK 17, SDK 35 y Gradle 8.10.2; Windows requiere .NET 10, WebView2 Runtime y certificado administrado mediante los secretos del repositorio. Nunca copies claves de firma, secretos OAuth ni credenciales privadas a estos archivos.

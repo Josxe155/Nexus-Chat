@@ -92,7 +92,7 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
  useEffect(()=>{setExporting(false);setHistoryAction(null);},[phone,page]);
  useEffect(()=>{if(!photoFile){setPreview('');return;}const url=URL.createObjectURL(photoFile);setPreview(url);return()=>URL.revokeObjectURL(url);},[photoFile]);
  useEffect(()=>{const listener=()=>setPush(pushEnabled(user.uid));window.addEventListener('nexus:push-state',listener);return()=>window.removeEventListener('nexus:push-state',listener);},[user.uid]);
- const perform=async(action:()=>Promise<any>,message='Cambios guardados.')=>{if(actionLock.current)return false;actionLock.current=true;setBusy(true);setError('');setNotice('');try{await action();if(message)setNotice(message);return true;}catch(error){setError(error instanceof Error?error.message:'No se pudo guardar. Inténtalo de nuevo.');return false;}finally{actionLock.current=false;setBusy(false);}};
+ const perform=async(action:()=>Promise<any>,message=phone?'':'Cambios guardados.')=>{if(actionLock.current)return false;actionLock.current=true;setBusy(true);setError('');setNotice('');try{await action();if(message)setNotice(message);return true;}catch(error){setError(error instanceof Error?error.message:'No se pudo guardar. Inténtalo de nuevo.');return false;}finally{actionLock.current=false;setBusy(false);}};
  const go=(next:string)=>{
   if(phone){
    positions.current.length=stack.length;

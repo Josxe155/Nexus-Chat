@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 type Call={id:string;op:string;permission?:string};
 const calls:Call[]=[];
+const optionsStorage=new Map<string,string>();
+Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:(key:string)=>optionsStorage.get(key)??null,setItem:(key:string,value:string)=>optionsStorage.set(key,value)}});
 let requestLog:string[]=[];
 const native={
  onmessage:null as null|((event:{data:string})=>void),
@@ -100,4 +102,17 @@ test('request failure does not block other permissions, and retry is read-only',
  assert.deepEqual(await result,{timedOut:true,cancelled:false});assert.equal(updated.microphone,'waiting');assert.equal(updated.location,'granted');
  const retry=await start();for(const call of calls)native.reply(call,call.permission==='camera'?'denied':'granted');
  await retry.result;assert.equal(retry.updates.camera,'denied');assert(requestLog.every(op=>op==='permissions.status'));
+});
+
+
+test('explicit notification grant activates push only when never opted out; passive review and denial do not',async()=>{
+ const key='nexus-local-notices';optionsStorage.clear();
+ const passive=await start();for(const call of calls)native.reply(call,'granted');await passive.result;assert.equal(optionsStorage.has(key),false);
+ async function prompt(state:string){calls.length=0;requestLog=[];const result=requestAndroidPermissions(()=>{},new AbortController().signal);
+ for(const kind of browserPermissionIds){await tick();const call=calls.find(c=>c.permission===kind)!;assert(call);native.reply(call,kind==='notifications'?state:'granted');}
+ await result;
+ }
+ await prompt('denied');assert.equal(optionsStorage.has(key),false);
+ await prompt('granted');assert.equal(optionsStorage.get(key),'true');
+ optionsStorage.set(key,'false');await prompt('granted');assert.equal(optionsStorage.get(key),'false');
 });

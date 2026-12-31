@@ -31,8 +31,8 @@ editStatus('StatusComposer.tsx',[
     "{!displayed.length&&"
   ],
   [
-    "Los archivos que elijas aparecerán aquí como recientes.</small></div>}</>",
-    "Los archivos que elijas aparecerán aquí como recientes.</small></div>}</>}</>"
+    "Puedes elegir varios archivos para verlos aquí como recientes.</small></div>}</>",
+    "Puedes elegir varios archivos para verlos aquí como recientes.</small></div>}</>}</>"
   ],
   [
     "className=\"status-file-choice\" onClick={()=>picker.current?.click()}",

@@ -1,61 +1,154 @@
-import {useEffect,useRef,useState} from 'react';
-import {Delete,Phone,Video} from 'lucide-react';
-import type {Chat} from '../types';
-import {auth} from '../firebase';
-import {PhoneReferencePage} from './PhoneReference';
-import {resolveRegisteredContact} from './contactResolution';
-import {normalizeContactNumber,type ResolvedContact} from './contactDraft';
-import {ensureDirectContactChat} from './directContactChat';
-import {useRealtime} from './RealtimeProvider';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Delete, Phone, Video } from 'lucide-react';
+import { auth } from '../firebase';
+import { normalizeContactNumber, type ResolvedContact } from './contactDraft';
+import { resolveRegisteredContact } from './contactResolution';
+import type { Mode } from './callDirectoryModel';
 
-const letters=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','','+',''];
-export default function PhoneDialer({uid,chats,back}:{uid:string;chats:Chat[];back:()=>void}){
- const [digits,setDigits]=useState(''),[target,setTarget]=useState<ResolvedContact>(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const live=useRef(true),pending=useRef(false),rt=useRealtime();
- useEffect(()=>{live.current=true;return()=>{live.current=false}},[]);
- function edit(value:string){
-  if(pending.current)return;
-  setDigits(value.replace(/[^0-9]/g,'').slice(0,15));setError('');setTarget(undefined);
- }
- async function call(mode:'audio'|'video'){
-  if(pending.current)return;
-  pending.current=true;setBusy(true);setError('');
-  const active=()=>live.current&&auth.currentUser?.uid===uid;
-  try{
-   if(!target?.uid){
-    let phone='';
-    try{phone=normalizeContactNumber('OTHER','+'+digits)}
-    catch{setError('Revisa el número de Nexus e incluye el código de país.');return}
-    const result=await resolveRegisteredContact({phone});
-    if(!active())return;
-    if(!result.found||!result.uid){setError('No se encontró ese número en Nexus.');return}
-    if(result.uid===uid){setError('Este es tu propio número.');return}
-    setTarget(result);return;
-   }
-   if(!rt||!active()){setError('El servicio de llamadas no está disponible.');return}
-   const person=target.uid;
-   let chat=chats.find(c=>(!c.kind||c.kind==='direct')&&c.participants.includes(person)&&c.participants.includes(uid));
-   if(!chat){
-    chat={id:encodeURIComponent(JSON.stringify([uid,person].sort())),kind:'direct',participants:[uid,person],createdAt:Date.now(),unreadCount:{}};
-    await ensureDirectContactChat(uid,chat);
-   }
-   if(active()){await rt.start(chat,mode);if(active())back()}
-  }catch{if(active())setError(target?'No se pudo iniciar la llamada.':'No se pudo consultar el número. Revisa la conexión.')}
-  finally{pending.current=false;if(live.current)setBusy(false)}
- }
- return <PhoneReferencePage title="Teclado" className="nx-dialer" onBack={back}>
-  <form onSubmit={e=>{e.preventDefault();void call('audio')}}>
-   <label>Número de Nexus con código de país
-    <input type="tel" inputMode="tel" placeholder="+" value={digits?'+'+digits:''} disabled={busy} onChange={e=>edit(e.target.value)}/>
-   </label>
-   <div aria-live="polite">{error||(busy?'Un momento…':target?.nombre||target?.username)}</div>
-   <div className="nx-keys">
-    {Array.from('123456789*0#').map((digit,i)=><button key={digit} type="button" disabled={busy||digit==='*'||digit==='#'} onClick={()=>edit(digits+digit)}>{digit}<small>{letters[i]}</small></button>)}
-    <button type="button" aria-label="Videollamada" disabled={!target||busy} onClick={()=>void call('video')}><Video/></button>
-    <button type="submit" disabled={!digits||busy} aria-label={target?'Llamar':'Comprobar número'}><Phone/></button>
-    <button type="button" aria-label="Borrar dígito" disabled={!digits||busy} onClick={()=>edit(digits.slice(0,-1))}><Delete/></button>
-   </div>
-   <small>{target?'Confirma la llamada de voz o vídeo.':'Primero comprobarás el número. Solo llamadas de Nexus.'}</small>
-  </form>
- </PhoneReferencePage>
+const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+const legends = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', '', '+', ''];
+
+export default function PhoneDialer({
+  uid,
+  back,
+  onCall,
+}: {
+  uid: string;
+  back: () => void;
+  onCall: (id: string, mode: Mode) => Promise<void>;
+}) {
+  const [digits, setDigits] = useState(''),
+    [found, setFound] = useState<ResolvedContact>(),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false);
+  const hold = useRef<number | undefined>(undefined),
+    long = useRef(false),
+    active = useRef(true),
+    lock = useRef(false);
+  function stop() {
+    clearTimeout(hold.current);
+  }
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+      stop();
+    };
+  }, []);
+  function edit(text: string) {
+    if (lock.current) return;
+    setDigits(text.replace(/[^+*#0-9]/g, '').slice(0, 16));
+    setFound(undefined);
+    setError('');
+  }
+  function press(key: string) {
+    long.current = false;
+    stop();
+    if (key === '0' || key === 'delete')
+      hold.current = window.setTimeout(() => {
+        long.current = true;
+        edit(key === 'delete' ? '' : digits || '+');
+      }, 480);
+  }
+  async function submit(mode: Mode) {
+    if (lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      if (auth.currentUser?.uid !== uid) throw Error('Vuelve a iniciar sesión.');
+      if (found?.uid) {
+        await onCall(found.uid, mode);
+        return;
+      }
+      if (!/^\+?\d{7,15}$/.test(digits)) throw Error('Escribe un número de Nexus con código de país.');
+      const phone = normalizeContactNumber('OTHER', '+' + digits.replace(/^\+/, ''));
+      const value = await resolveRegisteredContact({ phone });
+      if (!active.current || auth.currentUser?.uid !== uid) return;
+      if (!value.found || !value.uid) throw Error('No se encontró este número en Nexus.');
+      if (value.uid === uid) throw Error('Este es tu propio número.');
+      setFound(value);
+    } catch (e) {
+      if (active.current) setError(e instanceof Error ? e.message : 'No se pudo buscar el número.');
+    } finally {
+      lock.current = false;
+      if (active.current) setBusy(false);
+    }
+  }
+  return (
+    <div className="cd-pad">
+      <button className="cd-icon" aria-label="Volver" disabled={busy} onClick={back}>
+        <ArrowLeft />
+      </button>
+      <div className="cd-number">
+        {found && <strong>{found.nombre || found.username || 'Contacto de Nexus'}</strong>}
+        <input
+          aria-label="Número de Nexus"
+          inputMode="none"
+          type="tel"
+          autoFocus
+          autoComplete="off"
+          disabled={busy}
+          value={digits}
+          onChange={(e) => edit(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void submit('audio');
+          }}
+        />
+        {error && <p role="alert">{error}</p>}
+      </div>
+      <div className="cd-keys">
+        {keys.map((key, i) => (
+          <button
+            disabled={busy}
+            key={key}
+            aria-label={key}
+            onPointerDown={() => press(key)}
+            onPointerCancel={stop}
+            onPointerLeave={stop}
+            onPointerUp={stop}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={() => {
+              if (!long.current) edit(digits + key);
+              long.current = false;
+            }}
+          >
+            {key}
+            <small>{legends[i]}</small>
+          </button>
+        ))}
+        {found ? (
+          <button aria-label="Videollamar" disabled={busy} onClick={() => void submit('video')}>
+            <Video />
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          aria-label={found ? 'Llamar' : 'Buscar número'}
+          className="cd-dial"
+          disabled={busy}
+          onClick={() => void submit('audio')}
+        >
+          <Phone fill="currentColor" />
+        </button>
+        {digits && (
+          <button
+            aria-label="Borrar dígito"
+            disabled={busy}
+            onPointerDown={() => press('delete')}
+            onPointerCancel={stop}
+            onPointerUp={stop}
+            onPointerLeave={stop}
+            onClick={() => {
+              if (!long.current) edit(digits.slice(0, -1));
+              long.current = false;
+            }}
+          >
+            <Delete />
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }

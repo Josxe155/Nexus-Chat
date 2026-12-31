@@ -30,12 +30,13 @@ export async function syncNativePush(uid:string,force=false):Promise<boolean>{
   try{
    if(!nativeNoticeGranted()&&!await refreshNativeNotice())throw Error('Permite las notificaciones en los ajustes de Android.');
    if(auth.currentUser?.uid!==uid||!enabled())return false;
-   const token=await nativeRequest<string>('notifications.register',{uid,...policy,sessionRefresh,apiKey});
+   const registrationDevice=deviceId();
+   const token=await nativeRequest<string>('notifications.register',{uid,deviceId:registrationDevice,...policy,sessionRefresh,apiKey});
    if(auth.currentUser?.uid!==uid||!enabled()){await nativeRequest('notifications.unregister').catch(()=>{});return false;}
    if(!token||token.length<30)throw Error('Registro de dispositivo no disponible.');
-   await Promise.race([setDoc(doc(db,'users',uid,'private','native-push-'+deviceId()),{kind:'native-push',platform:'android',schema:2,enabled:true,token,categories:policy.categories,updatedAt:serverTimestamp()}),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('No se confirmó el registro. Revisa tu conexión.')),18000))]);
+   await Promise.race([setDoc(doc(db,'users',uid,'private','native-push-'+registrationDevice),{kind:'native-push',platform:'android',schema:2,enabled:true,token,categories:policy.categories,updatedAt:serverTimestamp()}),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('No se confirmó el registro. Revisa tu conexión.')),18000))]);
    if(auth.currentUser?.uid!==uid||!enabled()){await nativeRequest('notifications.unregister').catch(()=>{});return false;}
-   await nativeRequest('notifications.confirm').catch(()=>{});
+   await nativeRequest('notifications.confirm',{uid,deviceId:registrationDevice,token});
    registeredUid=uid;registeredToken=token;registeredPolicy=policyKey;registeredAt=Date.now();update('ready');return true;
   }catch(error){if(enabled()&&auth.currentUser?.uid===uid)update('error');throw error;}
  })();

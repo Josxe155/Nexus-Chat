@@ -21,3 +21,31 @@
 .nx-status-overlay{display:flex;flex-direction:column;overflow:hidden}
 .nx-status-overlay .nx-status-gallery{flex:1;min-height:0}
 .nx-status-overlay .nx-status-scroll{flex:1;max-height:none;min-height:0}
+
+/* The Android inline camera is a quick action, not a square tile in the photo grid.
+   Keep it compact and give the authorized gallery the remaining height of the sheet. */
+.status-reference-compose.mode-picker>.status-camera-tile{aspect-ratio:auto!important;box-sizing:border-box;flex:0 0 auto;align-self:stretch;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;height:42px;max-height:42px;margin:0 8px 4px;padding:4px 10px}
+.status-reference-compose.mode-picker>.status-camera-tile svg{width:24px;height:24px;flex:none}
+.status-reference-compose.mode-picker:has(>.nx-status-gallery){height:min(94dvh,100%);min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.status-reference-compose.mode-picker>.nx-status-gallery{flex:1 1 auto;min-height:170px;overflow:hidden}
+.status-reference-compose.mode-picker>.nx-status-gallery>.nx-status-scroll{flex:1 1 auto;min-height:64px;max-height:none}
+.nx-status-gallery .nx-native-gallery-heading>small{min-width:0;overflow-wrap:anywhere}
+.nx-status-gallery .nx-native-gallery-heading>button{flex:none;white-space:nowrap}
+@media(max-height:460px){
+ .status-reference-compose.mode-picker:has(>.nx-status-gallery)>header{min-height:44px;padding:6px 12px}
+ .status-reference-compose.mode-picker:has(>.nx-status-gallery)>.status-choice-options{padding:4px 8px!important;gap:6px!important}
+ .status-reference-compose.mode-picker:has(>.nx-status-gallery)>.status-choice-options>button{gap:3px;flex-basis:58px}
+ .status-reference-compose.mode-picker:has(>.nx-status-gallery)>.status-choice-options>button>span{height:30px!important;width:45px!important}
+ .status-reference-compose.mode-picker:has(>.nx-status-gallery)>.status-choice-options>button>span>svg{width:20px;height:20px}
+ .status-reference-compose.mode-picker>.nx-status-gallery{min-height:156px;padding:4px 8px;gap:4px}
+ .status-reference-compose.mode-picker>.nx-status-gallery .nx-native-gallery-heading{margin-bottom:4px}
+}
+/* Override the mobile web reference's fixed option icon dimensions only in short native sheets. */
+@media(max-height:460px){
+ html:root[data-nexus-web=messenger] .status-reference-overlay.is-mobile .status-reference-compose.mode-picker:has(>.nx-status-gallery)>header{min-height:44px!important;padding:6px 12px!important}
+ html:root[data-nexus-web=messenger][data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .status-reference-overlay.is-mobile .status-reference-compose.mode-picker:has(>.nx-status-gallery)>.status-choice-options>button>span{height:30px!important;width:45px!important}
+ .status-reference-compose.mode-picker>.nx-status-gallery{min-height:132px}
+ .status-reference-compose.mode-picker>.nx-status-gallery .nx-status-tabs>button,.status-reference-compose.mode-picker>.nx-status-gallery .nx-native-gallery-heading>button{height:34px!important;min-height:34px!important;padding:4px 8px}
+ .status-reference-compose.mode-picker>.nx-status-gallery>.nx-status-scroll{min-height:48px}
+}
+@media(min-width:600px) and (max-height:460px){.nx-status-scroll .nx-native-gallery-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}

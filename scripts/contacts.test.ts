@@ -13,19 +13,19 @@ test('E.164 normaliza México, prefijos internacionales, Ecuador e Italia sin pe
  assert.equal(normalizeContactNumber('IT','06 6988 3229'),'+390669883229');
 });
 test('datos inválidos se detienen localmente antes de cualquier consulta',async()=>{
- for(const number of ['abc','+52 55 1234 5678 ext 9','12','+12345678901234567']){let calls=0;await assert.rejects(submitContactDraft({...draft,number},{assertActive(){},resolve:async()=>{calls++;return {found:false}},save:async()=>{},open:async()=>{}}));assert.equal(calls,0);}
+ for(const number of ['abc','+52 55 1234 5678 ext 9','12','+12345678901234567']){let calls=0;await assert.rejects(submitContactDraft({...draft,number},{assertActive(){},resolve:async()=>{calls++;return {found:false}},save:async()=>{}}));assert.equal(calls,0);}
  assert.throws(()=>prepareContactDraft({...draft,first:' '}));assert.throws(()=>prepareContactDraft({...draft,number:'',username:'ab'}));
  assert.equal(prepareContactDraft({...draft,number:'',username:'@Carlos_1'}).username,'carlos_1');
 });
 test('un número no registrado no escribe ni abre chat y usa el aviso solicitado',async()=>{
- const calls:string[]=[];await assert.rejects(submitContactDraft(draft,{assertActive(){},resolve:async input=>{calls.push('resolve');assert.deepEqual(input,{phone:'+525512345678',username:''});return {found:false}},save:async()=>{calls.push('save')},open:async()=>{calls.push('open')}}),/^UnregisteredContactError: Este número no está registrado en Nexus Chat$/);assert.deepEqual(calls,['resolve']);
+ const calls:string[]=[];await assert.rejects(submitContactDraft(draft,{assertActive(){},resolve:async input=>{calls.push('resolve');assert.deepEqual(input,{phone:'+525512345678',username:''});return {found:false}},save:async()=>{calls.push('save')}}),/^UnregisteredContactError: Este número no está registrado en Nexus Chat$/);assert.deepEqual(calls,['resolve']);
 });
-test('el alias elegido prevalece sobre el nombre registrado y se guarda antes de abrir',async()=>{
- const calls:string[]=[];await submitContactDraft(draft,{assertActive(){},resolve:async()=>{calls.push('resolve');return {found:true,uid:'target',nombre:'Carlos real'}},save:async(person,input)=>{calls.push('save');assert.equal(input.first+' '+input.last,'Carlos Tío');assert.equal(person.nombre,'Carlos real')},open:async uid=>{calls.push('open');assert.equal(uid,'target')}});assert.deepEqual(calls,['resolve','save','open']);
+test('el alias elegido prevalece sobre el nombre registrado y se guarda sin abrir un chat',async()=>{
+ const calls:string[]=[];const actions:Parameters<typeof submitContactDraft>[1]&{open:(uid:string)=>Promise<void>}={assertActive(){},resolve:async()=>{calls.push('resolve');return {found:true,uid:'target',nombre:'Carlos real'}},save:async(person,input)=>{calls.push('save');assert.equal(input.first+' '+input.last,'Carlos Tío');assert.equal(person.nombre,'Carlos real')},open:async uid=>{calls.push('open');assert.equal(uid,'target')}};await submitContactDraft(draft,actions);assert.deepEqual(calls,['resolve','save']);
 });
-test('un fallo al guardar o un cambio de sesión impide abrir el chat',async()=>{
- let opened=false;await assert.rejects(submitContactDraft(draft,{assertActive(){},resolve:async()=>({found:true,uid:'target'}),save:async()=>{throw Error('sin conexión')},open:async()=>{opened=true}}));assert.equal(opened,false);
- let active=true,saved=false;await assert.rejects(submitContactDraft(draft,{assertActive(){if(!active)throw Error('sesión')},resolve:async()=>{active=false;return {found:true,uid:'target'}},save:async()=>{saved=true},open:async()=>{opened=true}}));assert.equal(saved,false);assert.equal(opened,false);
+test('se informa del fallo al guardar y un cambio de sesión impide escribir',async()=>{
+ await assert.rejects(submitContactDraft(draft,{assertActive(){},resolve:async()=>({found:true,uid:'target'}),save:async()=>{throw Error('sin conexión')}}));
+ let active=true,saved=false;await assert.rejects(submitContactDraft(draft,{assertActive(){if(!active)throw Error('sesión')},resolve:async()=>{active=false;return {found:true,uid:'target'}},save:async()=>{saved=true}}));assert.equal(saved,false);
 });
 const bundle=build({entryPoints:['src/features/contactResolution.ts','src/features/contacts.ts','src/features/directContactChat.ts'],bundle:true,write:false,outdir:'fixture',format:'cjs',platform:'browser',plugins:[{name:'mock-db',setup(builder){builder.onResolve({filter:/^(firebase\/firestore|\.\.\/firebase|\.\/privacy|react)$/},args=>({path:args.path,namespace:'fixture'}));builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='firebase/firestore'?'export const {doc,getDoc,runTransaction,getDocs,collection,query,where,writeBatch}=globalThis.__db; export function setDoc(...args){return globalThis.__db.setDoc(...args)}; export function onSnapshot(){}':args.path==='../firebase'?'export const auth=globalThis.__auth; export const db={};':args.path==='react'?'export function useEffect(){};export function useState(){};':'export const normalizePrivacy=p=>({contactIds:[],blockedIds:[],...p});export function restrictStatus(){throw Error("No se esperaban estados activos en esta prueba")};export const statusAudience=p=>p.contactIds.filter(uid=>!p.blockedIds.includes(uid));',loader:'js'}));}}]});
 async function fixture(file:string,records:Record<string,any>={}){
@@ -76,3 +76,28 @@ test('países: búsqueda sin tildes, ISO, prefijos compartidos y banderas',()=>{
 });
 test('los nombres privados malformados no llegan a los menús como objetos',async()=>{const {api}=await fixture('contacts');for(const raw of [null,[],false,'broken'])assert.equal(Object.keys(api.normalizeContactNames(raw)).length,0);const names=api.normalizeContactNames({peer:{first:'Alias',last:'Personal',secret:'discard'},broken:null,wrong:{first:{nested:true},last:[]}});assert.equal(names.peer.first,'Alias');assert.equal(names.peer.last,'Personal');assert.equal(names.peer.secret,undefined);assert.equal(names.broken,undefined);assert.equal(names.wrong,undefined);});
 test('los números de contactos toleran registros incompletos y normalizan el formato visible',async()=>{const {api}=await fixture('contacts'),numbers=api.normalizeContactNumbers({one:null,two:{uid:'peer',phone:'+593 (99) 123-4567'},three:{uid:'other',phone:'not a number'},four:{uid:'bad/id',phone:'+593991234567'}});assert.equal(numbers.peer,'+593991234567');assert.equal(numbers.other,undefined);assert.equal(Object.keys(numbers).length,1);});
+
+
+import {belongsInInbox,unknownSender} from '../src/features/directInbox.ts';
+const direct={participants:['alice','bob']};
+const received={senderId:'alice'};
+test('un contacto guardado o una sala directa vacía no aparece al destinatario',()=>{
+ assert.equal(belongsInInbox(direct,false),false);
+ assert.equal(belongsInInbox({...direct,kind:'direct'},false),false);
+ assert.equal(belongsInInbox(direct,true),true);
+ assert.equal(belongsInInbox({...direct,lastMessage:{...received,id:'m',type:'text',content:'hola',timestamp:1}},false),true);
+ assert.equal(belongsInInbox({participants:['bob']},false),true);
+ for(const kind of ['group','channel'] as const)assert.equal(belongsInInbox({...direct,kind},false),true);
+});
+test('solo el receptor de un mensaje directo de alguien no guardado ve las acciones',()=>{
+ const bob={uid:'bob'};
+ assert.equal(unknownSender(direct,bob,[]),undefined);
+ assert.equal(unknownSender(direct,bob,[{senderId:'bob'}]),undefined);
+ assert.equal(unknownSender(direct,bob,[received]),'alice');
+ assert.equal(unknownSender(direct,bob,[received,{senderId:'bob'}]),'alice');
+ assert.equal(unknownSender(direct,{uid:'alice'},[received]),undefined);
+ assert.equal(unknownSender(direct,{...bob,privacy:{contactIds:['alice']}},[received]),undefined);
+ assert.equal(unknownSender(direct,{...bob,privacy:{blockedIds:['alice']}},[received]),undefined);
+ for(const kind of ['group','channel'] as const)assert.equal(unknownSender({...direct,kind},bob,[received]),undefined);
+ assert.equal(unknownSender({participants:['bob']},bob,[{senderId:'bob'}]),undefined);
+});

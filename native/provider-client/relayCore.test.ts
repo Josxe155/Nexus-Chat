@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRelayClient,validRelayUrl,encodeAudio,decodeRelayImage} from './relayCore';
+import {createRelayClient,validRelayUrl,encodeAudio,decodeRelayImage} from '../../src/features/relayCore';
 const url='https://script.google.com/macros/s/demo-deployment/exec';
 const user={uid:'test-user',getIdToken:async()=> 'fixture-token'};
 test('relay endpoint strictly fixed to Google Apps Script deployment',()=>{

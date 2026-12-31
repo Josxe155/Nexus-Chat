@@ -82,6 +82,65 @@ public final class ReceiptWorker extends Worker{
             WorkManager.getInstance(context.getApplicationContext()).enqueueUniqueWork(name,ExistingWorkPolicy.KEEP,work.build());
         }catch(Exception ignored){diagnostic(context,event.uid,"queue_unavailable");}
     }
+    /** The FCM service may renew an already-confirmed device while WebView is closed. */
+    static void enqueueRotation(Context context){
+        SharedPreferences prefs=PushRotation.prefs(context);
+        String uid=prefs.getString("uid",""),device=prefs.getString(PushRotation.DEVICE,""),epoch=prefs.getString(PushRotation.EPOCH,"");
+        if(!PushRotation.allowed(context,uid,device,epoch))return;
+        NativeSession.Session session=NativeSession.load(context);
+        if(session==null||!uid.equals(session.uid))return;
+        try{
+            // No FCM token or Firebase credential is persisted in WorkManager's input data.
+            Data input=new Data.Builder().putString("op","rotate").putString("uid",uid).putString("generation",session.generation)
+                .putString("deviceId",device).putString("epoch",epoch).build();
+            OneTimeWorkRequest work=new OneTimeWorkRequest.Builder(ReceiptWorker.class).setInputData(input).addTag(TAG)
+                .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,10,TimeUnit.SECONDS).build();
+            String unique="push-rotation-"+hash(uid+"\n"+session.generation+"\n"+device+"\n"+epoch);
+            WorkManager.getInstance(context.getApplicationContext()).enqueueUniqueWork(unique,ExistingWorkPolicy.REPLACE,work);
+        }catch(Exception ignored){}
+    }
+    private boolean rotationAllowed(Context c,NativeSession.Session snapshot,String device,String epoch){
+        return !isStopped()&&allowed(c,snapshot)&&PushRotation.allowed(c,snapshot.uid,device,epoch);
+    }
+    private Result rotationRetry(Context c,NativeSession.Session session,String device,String epoch){
+        return rotationAllowed(c,session,device,epoch)&&getRunAttemptCount()<MAX_ATTEMPTS-1?Result.retry():Result.success();
+    }
+    private Result rotatePushRegistration(){
+        Context c=getApplicationContext();String uid=getInputData().getString("uid"),device=getInputData().getString("deviceId"),
+            epoch=getInputData().getString("epoch"),generation=getInputData().getString("generation");
+        NativeSession.Session session=NativeSession.load(c);
+        if(session==null||!session.uid.equals(uid)||!session.generation.equals(generation)||!rotationAllowed(c,session,device,epoch))return Result.success();
+        try{
+            String stamp=PushRotation.prefs(c).getString(PushRotation.FINGERPRINT,"");
+            if(stamp.isEmpty())return Result.success();
+            String fcmToken=com.google.android.gms.tasks.Tasks.await(com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken(),15,TimeUnit.SECONDS);
+            if(!PushRotationPolicy.currentToken(stamp,fcmToken)||!rotationAllowed(c,session,device,epoch)||!PushRotation.unchanged(c,uid,device,epoch,stamp))return rotationRetry(c,session,device,epoch);
+            String bearer=token(c,session);
+            Uri.Builder uri=new Uri.Builder().scheme("https").authority("firestore.googleapis.com").appendPath("v1")
+                .appendPath("projects").appendPath(PROJECT).appendPath("databases").appendPath("(default)").appendPath("documents")
+                .appendPath("users").appendPath(uid).appendPath("private").appendPath("native-push-"+device);
+            for(String field:new String[]{"kind","platform","schema","enabled"})uri.appendQueryParameter("mask.fieldPaths",field);
+            Response document=request(uri.build().toString(),"GET",bearer,null,null);
+            if(!document.success())return document.transientFailure()?rotationRetry(c,session,device,epoch):Result.success();
+            String name=PREFIX+"/users/"+uid+"/private/native-push-"+device,time=document.json.optString("updateTime");
+            JSONObject values=fields(document.json);
+            if(!name.equals(document.json.optString("name"))||time.isEmpty()||time.length()>80||!"native-push".equals(str(values,"kind"))
+                ||!"android".equals(str(values,"platform"))||!Long.valueOf(2).equals(number(values,"schema"))||!field(values,"enabled").optBoolean("booleanValue",false))return Result.success();
+            if(!rotationAllowed(c,session,device,epoch)||!PushRotation.unchanged(c,uid,device,epoch,stamp))return rotationRetry(c,session,device,epoch);
+            // Only token + server timestamp. Existing-document precondition prevents resurrection after unregister.
+            JSONObject update=new JSONObject().put("name",name).put("fields",new JSONObject().put("token",new JSONObject().put("stringValue",fcmToken)));
+            JSONObject write=new JSONObject().put("update",update).put("updateMask",new JSONObject().put("fieldPaths",new JSONArray().put("token")))
+                .put("updateTransforms",new JSONArray().put(new JSONObject().put("fieldPath","updatedAt").put("setToServerValue","REQUEST_TIME")))
+                .put("currentDocument",new JSONObject().put("updateTime",time));
+            JSONObject body=new JSONObject().put("writes",new JSONArray().put(write));
+            if(!rotationAllowed(c,session,device,epoch)||!PushRotation.unchanged(c,uid,device,epoch,stamp))return rotationRetry(c,session,device,epoch);
+            Response saved=request("https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/(default)/documents:commit","POST",bearer,"application/json",body.toString());
+            if(!saved.success())return saved.transientFailure()?rotationRetry(c,session,device,epoch):Result.success();
+            return PushRotation.completed(c,uid,device,epoch,stamp)?Result.success():rotationRetry(c,session,device,epoch);
+        }catch(Rejected denied){return Result.success();}
+         catch(Exception failure){return rotationRetry(c,session,device,epoch);}
+    }
     private static String hash(String input)throws Exception{
         byte[] digest=MessageDigest.getInstance("SHA-256").digest(input.getBytes(StandardCharsets.UTF_8));
         StringBuilder value=new StringBuilder(64);for(byte b:digest)value.append(String.format(Locale.ROOT,"%02x",b&255));return value.toString();
@@ -169,6 +228,7 @@ public final class ReceiptWorker extends Worker{
         diagnostic(context,session.uid,"retry");return Result.retry();
     }
     @NonNull @Override public Result doWork(){
+        if("rotate".equals(getInputData().getString("op")))return rotatePushRegistration();
         Context context=getApplicationContext();
         String uid=getInputData().getString("uid"),generation=getInputData().getString("generation"),
             chat=getInputData().getString("chatId"),message=getInputData().getString("messageId"),sender=getInputData().getString("senderId");

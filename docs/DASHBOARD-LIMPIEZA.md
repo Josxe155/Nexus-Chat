@@ -16,7 +16,7 @@ Se reprodujo con un plan sintético en estado `error` y bloqueo futuro. La lectu
 - Se preservan cuentas, perfiles, contactos, grupos y comunidades. Los mensajes conservados y sus archivos quedan fuera del borrado. La paginación avanza aunque un lote entero contenga conservados, evitando un bucle. Se retiran referencias de fijados a mensajes eliminados y se mantienen las de mensajes retenidos.
 - Las reglas de Firestore exigen una ejecución con bloqueo vigente también para el borrado programado y excluyen los mensajes conservados. No se amplían permisos administrativos ni se modifican reglas de Realtime Database.
 - Si falla una retirada de multimedia en Realtime Database, su ficha no se elimina de Firestore. Las dos bases no comparten una transacción; puede haber avance parcial y se permite retomar. La conservación de perfiles se comprueba antes de procesar multimedia.
-- Mantenimiento y Avisos oficiales retiran sus mensajes de resultado/error a los tres segundos. Liberar historial local funciona también sin Cache Storage. La planificación del Assistant elimina campos residuales de ejecuciones anteriores al actualizar un plan.
+- Mantenimiento retira sus mensajes de resultado/error a los tres segundos. Liberar historial local funciona también sin Cache Storage. La planificación del Assistant elimina campos residuales de ejecuciones anteriores al actualizar un plan.
 
 ## Validación
 
