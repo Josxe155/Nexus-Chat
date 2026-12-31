@@ -1,0 +1,128 @@
+package com.nexuschat.nativepreview;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.*;
+import android.view.View;
+import android.widget.Toast;
+import androidx.webkit.WebViewAssetLoader;
+import java.util.ArrayList;
+
+public final class MainActivity extends Activity {
+    private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
+    private static final String START = "https://" + HOST + "/index.html";
+    private static final int FILE = 10, MEDIA = 11;
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private PermissionRequest mediaRequest;
+
+    private static boolean local(Uri uri) {
+        return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 443);
+    }
+    private void external(Uri uri) {
+        if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme()) && !"mailto".equals(uri.getScheme()) && !"tel".equals(uri.getScheme())) return;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+        catch (ActivityNotFoundException ignored) { Toast.makeText(this, "No hay aplicación para abrir el enlace.", Toast.LENGTH_SHORT).show(); }
+    }
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        setContentView(web);
+        web.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = insets.getInsets(android.view.WindowInsets.Type.ime());
+                view.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            } else {
+                view.setPadding(0, 0, 0, 0);
+            }
+            return insets;
+        });
+        web.setBackgroundColor(0xff10141d);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
+        if (android.os.Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(true);
+        WebView.setWebContentsDebuggingEnabled(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (!local(url)) return null;
+                WebResourceResponse res = loader.shouldInterceptRequest(url);
+                if (res != null) return res;
+                return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (local(request.getUrl())) return false;
+                if (request.isForMainFrame()) external(request.getUrl());
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                try { startActivityForResult(params.createIntent(), FILE); }
+                catch (ActivityNotFoundException e) { fileCallback.onReceiveValue(null); fileCallback = null; return false; }
+                return true;
+            }
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (!local(request.getOrigin()) || mediaRequest != null) { request.deny(); return; }
+                    ArrayList<String> permissions = new ArrayList<>();
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) permissions.add(Manifest.permission.RECORD_AUDIO);
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) permissions.add(Manifest.permission.CAMERA);
+                    }
+                    if (permissions.isEmpty() || permissions.size() != request.getResources().length) { request.deny(); return; }
+                    mediaRequest = request;
+                    ArrayList<String> missing = new ArrayList<>();
+                    for (String permission : permissions) if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) missing.add(permission);
+                    if (missing.isEmpty()) { request.grant(request.getResources()); mediaRequest = null; }
+                    else requestPermissions(missing.toArray(new String[0]), MEDIA);
+                });
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
+        });
+        if (state == null || web.restoreState(state) == null) web.loadUrl(START);
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE && fileCallback != null) {
+            fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            fileCallback = null;
+        }
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != MEDIA || mediaRequest == null) return;
+        boolean granted = results.length > 0;
+        for (int result : results) granted &= result == PackageManager.PERMISSION_GRANTED;
+        if (granted) mediaRequest.grant(mediaRequest.getResources()); else mediaRequest.deny();
+        mediaRequest = null;
+    }
+    @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
+    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @Override protected void onDestroy() {
+        if (fileCallback != null) fileCallback.onReceiveValue(null);
+        if (mediaRequest != null) mediaRequest.deny();
+        web.destroy();
+        super.onDestroy();
+    }
+}

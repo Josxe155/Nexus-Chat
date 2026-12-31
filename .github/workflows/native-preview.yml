@@ -1,0 +1,109 @@
+name: Nexus Chat · compilación instalada
+on:
+  push:
+    branches: [native-apps]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build:hosting
+        env:
+          VITE_NEXUS_NATIVE: '1'
+      - run: test -s dist/index.html && test -s dist/release.json && grep -R -q 'El acceso con Google requiere configuración nativa' dist/assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend
+          path: dist
+          retention-days: 7
+  android:
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build signed preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          export NEXUS_PREVIEW_KEYSTORE="$RUNNER_TEMP/nexus-preview.p12"
+          export NEXUS_PREVIEW_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$NEXUS_PREVIEW_PASSWORD"
+          keytool -genkeypair -storetype PKCS12 -keystore "$NEXUS_PREVIEW_KEYSTORE" -storepass "$NEXUS_PREVIEW_PASSWORD" -keypass "$NEXUS_PREVIEW_PASSWORD" -alias nexus-preview -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Nexus Chat Preview"
+          gradle -p native/android --no-daemon assembleRelease
+          mkdir -p output
+          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.139-preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose output/Nexus-Chat-26.139-preview.apk
+          unzip -t output/Nexus-Chat-26.139-preview.apk
+          unzip -p output/Nexus-Chat-26.139-preview.apk assets/index.html | grep -q 'Nexus Chat'
+          unzip -Z1 output/Nexus-Chat-26.139-preview.apk | grep -q '^assets/assets/app-.*\.js$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-preview
+          path: output/*.apk
+          retention-days: 14
+  windows:
+    needs: frontend
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: dist
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build Windows portable application
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/* -DestinationPath native/windows/frontend.zip
+          dotnet publish native/windows/NexusChat.csproj -c Release -r win-x64 -o output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $file = Get-Item output/Nexus-Chat-26.139-preview.exe
+          if ($file.Length -lt 1000000) { throw "Executable unexpectedly small" }
+          Get-FileHash $file -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-preview
+          path: output/Nexus-Chat-26.139-preview.exe
+          retention-days: 14
+  publish:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '*-preview'
+          path: output
+          merge-multiple: true
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd output
+          sha256sum *.apk *.exe > SHA256SUMS.txt
+          gh release create "native-preview-26.139-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat 26.139 · prueba instalada" --notes "Interfaz empaquetada localmente; no es un acceso directo. Versión de prueba: Google OAuth nativo, notificaciones, llamadas y pruebas físicas pendientes. APK firmada con clave temporal; EXE sin Authenticode. Requiere internet y WebView actualizado." ./*.apk ./*.exe SHA256SUMS.txt
