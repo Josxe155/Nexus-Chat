@@ -28,11 +28,9 @@ export default function PhoneContactForm({user,onClose,contact}:{user:UserProfil
   event.preventDefault();if(lock.current||googleSync.connecting)return;lock.current=true;setBusy(true);setError('');setInvite(false);
   try{
    await googleSync.reserve();
-   if(!open)throw Error('Abre Contactos desde la página principal para iniciar una conversación.');
    await submitContactDraft({first,last,username,country,number},{assertActive,
     resolve:async input=>{const token=await auth.currentUser?.getIdToken();assertActive();if(!token)throw Error('Vuelve a iniciar sesión.');const response=await apiFetch('/api/contacts/resolve',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(input)});const result=await response.json();if(!response.ok)throw Error(result.error||'No se pudo comprobar el contacto.');return result;},
     save:async (person,input)=>{const updated=await saveContact(user,{uid:person.uid,nombre:person.nombre,username:person.username} as UserProfile,{first:input.first,last:input.last},input.phone);assertActive();window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));try{await googleSync.sync({uid:person.uid!,first:input.first,last:input.last,username:person.username,phone:input.phone});}catch(cause){throw Error('El contacto se guardó en Nexus. Falta sincronizarlo con Google: '+(cause instanceof Error?cause.message:'Vuelve a intentarlo.'));}assertActive();},
-    open:uid=>open(uid),
    });if(mounted.current)onClose();
   }catch(cause){if(mounted.current){setError(cause instanceof Error?cause.message:'No se pudo guardar el contacto.');setInvite(cause instanceof UnregisteredContactError);}}
   finally{googleSync.release();lock.current=false;if(mounted.current)setBusy(false);}

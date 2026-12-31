@@ -21,9 +21,9 @@ export function prepareContactDraft(draft:ContactDraft):PreparedContact{
 }
 export type ResolvedContact={found:boolean;uid?:string;username?:string;nombre?:string;foto?:string;bio?:string};
 export class UnregisteredContactError extends Error{constructor(phone:boolean){super(phone?'Este número no está registrado en Nexus Chat':'Este nombre de usuario no está registrado en Nexus Chat');this.name='UnregisteredContactError';}}
-export async function submitContactDraft(draft:ContactDraft,actions:{assertActive:()=>void;resolve:(input:{phone:string;username:string})=>Promise<ResolvedContact>;save:(contact:ResolvedContact,input:PreparedContact)=>Promise<void>;open:(uid:string)=>Promise<void>}){
+export async function submitContactDraft(draft:ContactDraft,actions:{assertActive:()=>void;resolve:(input:{phone:string;username:string})=>Promise<ResolvedContact>;save:(contact:ResolvedContact,input:PreparedContact)=>Promise<void>}){
  const input=prepareContactDraft(draft);actions.assertActive();const contact=await actions.resolve({phone:input.phone,username:input.username});actions.assertActive();
  if(!contact.found)throw new UnregisteredContactError(!!input.phone);
  if(typeof contact.uid!=='string'||!contact.uid||contact.uid.includes('/')||contact.uid.length>128)throw Error('No se pudo comprobar el contacto.');
- await actions.save(contact,input);actions.assertActive();await actions.open(contact.uid);actions.assertActive();return input;
+ await actions.save(contact,input);actions.assertActive();return input;
 }

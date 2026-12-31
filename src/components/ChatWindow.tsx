@@ -1,3 +1,7 @@
+import {Ban as BlockSenderIcon,UserPlus as SaveSenderIcon} from 'lucide-react';
+import SenderEditor from '../features/ContactEditor';
+import {unknownSender} from '../features/directInbox';
+import '../features/unknown-sender.css';
 import {InboxOverflow} from '../features/InboxOverflow';
 import ActionMenu from '../features/ActionMenu';
 import {mayEditMessage,deletionLabel} from '../features/messagePolicy';
@@ -270,6 +274,8 @@ export default function ChatWindow({
     finally{clipboardRead.current=false;}
   };
   const groupAvatar=useMediaURLs(activeChat.photoURL?[{id:activeChat.id,fileUrl:activeChat.photoURL,force:true,fileSize:1}]:[],currentUser.uid);
+  const [addingSender,setAddingSender]=useState(false);
+  const senderToSave=unknownSender(activeChat,currentUser,messages);
   const otherUser = (activeChat.kind==='group'||activeChat.kind==='channel') ? {nombre:activeChat.title||'Espacio Nexus',uid:activeChat.id,online:false,foto:groupAvatar[activeChat.id]||activeChat.photoURL||'',bio:activeChat.description||'',username:'',estado:'',lastSeen:0,typing:false,privacy:undefined} : activeChat.participants.length===1?{...currentUser,nombre:currentUser.nombre+' (Tú)'}:users.find(u => u.uid === activeChat.participants.find(p => p !== currentUser.uid));
 
   useEffect(()=>{const element=messageAreaRef.current;if(!element)return;if(previousHeight.current){element.scrollTop+=element.scrollHeight-previousHeight.current;previousHeight.current=0;}else if(nearBottom||lastScrollCount.current===0)messagesEndRef.current?.scrollIntoView({behavior:lastScrollCount.current?'smooth':'instant'});lastScrollCount.current=messages.length;},[messages.length]);
@@ -795,6 +801,16 @@ export default function ChatWindow({
       {/* ----------------- INPUT FOOTER ----------------- */}
       {backgroundMenu&&desktopWeb&&<DesktopBackgroundMenu at={backgroundMenu} onClose={()=>setBackgroundMenu(null)} onSelect={()=>{setSelectedIds([]);setSelectingMessages(true);setBackgroundMenu(null);setShowAttachMenu(false);setShowEmojiPicker(false);}} onExit={()=>{setBackgroundMenu(null);onBack();}}/>}
       {desktopWeb&&(selectingMessages||selectedIds.length>0)&&<DesktopSelectionBar messages={selected} onClose={()=>{setSelectingMessages(false);setSelectedIds([]);}} onCopy={()=>copyText(selected)} onKeep={()=>void star(selected).catch(e=>setUploadError(e.message))} onDelete={()=>setDeleting(selected)} onForward={()=>setForwarding(selected)} onDownload={()=>{void Promise.all(selected.filter(m=>m.fileUrl&&!isOneTimeMedia(m)).map(m=>downloadMedia(m.fileUrl!,m.fileName||'archivo',m.fileSize))).catch(e=>setUploadError(e.message));}}/>}
+      {addingSender&&otherUser?.uid&&<SenderEditor user={currentUser} users={users} person={users.find(person=>person.uid===otherUser.uid)} onClose={()=>setAddingSender(false)}/>}
+      {senderToSave&&senderToSave===otherUser?.uid&&canSend&&!recordMode&&!selectingMessages&&!selectedIds.length&&!showEmojiPicker&&!isSearchingMessages&&(
+        <section className="unknown-sender" aria-label="Contacto desconocido">
+          <p>Este contacto no está en tu lista de contactos.</p>
+          <div>
+            <button type="button" onClick={()=>setSafety({mode:'block',chatId:activeChat.id})}><BlockSenderIcon size={18}/>Bloquear</button>
+            <button type="button" onClick={()=>setAddingSender(true)}><SaveSenderIcon size={19}/>Añadir contacto</button>
+          </div>
+        </section>
+      )}
       {canSend&&!(desktopWeb&&(selectingMessages||selectedIds.length>0))?<footer data-recording={recordMode==='audio'} data-expressions={showEmojiPicker} data-phone-expressions={phoneExpressions} className={`chat-composer px-3 sm:px-4 py-2.5 shrink-0 select-none z-10 flex flex-col relative ${theme === 'dark' ? 'bg-[#232732]' : 'bg-[#f0f2f5]'}`}>{!desktopWeb&&<MobileVoiceDiscardHost/>}{recordMode==='audio'?<Recorder mode="audio" onClose={()=>setRecordMode(null)} onSend={sendMedia}/>:<>
         {!phoneExpressions&&expressionPanel}
 

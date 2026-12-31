@@ -1,0 +1,32 @@
+html:root[data-nexus-surface=workspace] .unknown-sender {
+  flex: none;
+  align-self: center;
+  width: min(420px, calc(100% - 24px));
+  padding: 12px 10px 4px;
+  margin: 6px auto;
+  border-radius: 16px;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  box-shadow: 0 1px 4px #0002;
+  text-align: center;
+  & p { margin: 0 0 4px; font-size: 14px; line-height: 1.4; text-wrap: balance }
+  & div { display: flex; align-items: center; justify-content: space-evenly }
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--ui-positive);
+    background: transparent;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    padding: 4px 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  & button:first-child {color: #c63343}
+  & button:active {background: var(--ui-soft)}
+  & svg {flex: none}
+}
+html.dark:root[data-nexus-surface=workspace] .unknown-sender button:first-child { color: #ff7785 }

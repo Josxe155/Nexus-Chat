@@ -279,6 +279,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.144** separa guardar un contacto de iniciar una conversación. El formulario guarda el contacto en tu cuenta sin crear un chat compartido. Las salas directas vacías no aparecen en la bandeja. Al recibir mensajes de alguien que no tienes guardado, puedes bloquearlo o añadirlo desde el chat.
+
 La **26.143** elimina el canal automático de avisos de la web y su sección de administración. La lista, la búsqueda y el contador de chats reflejan las conversaciones de cada cuenta desde el primer acceso.
 
 La **26.142** rehace la creación de comunidades en móvil. Permite elegir una foto de la galería o usar la cámara del dispositivo. La flecha se adapta al teclado. La pantalla omite los mensajes de carga y conserva los errores.
