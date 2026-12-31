@@ -18,7 +18,7 @@ const native={
 Object.defineProperty(globalThis,'window',{configurable:true,value:Object.assign(new EventTarget(),{NexusNative:native})});
 Object.defineProperty(globalThis,'document',{configurable:true,value:Object.assign(new EventTarget(),{hidden:false})});
 // Same entry point the Android PermissionReview UI imports after apply-native-web copies it.
-const {reviewBrowserPermissions,browserPermissionIds}=await import('../web/browserPermissionReview.ts');
+const {reviewBrowserPermissions,browserPermissionIds,requestAndroidPermissions}=await import('../web/browserPermissionReview.ts');
 const tick=()=>new Promise<void>(resolve=>setImmediate(resolve));
 await tick();
 const start=async(ms=1000)=>{
@@ -70,4 +70,34 @@ test('already aborted review never calls native bridge',async()=>{
  requestLog=[];const controller=new AbortController();controller.abort();
  const result=await reviewBrowserPermissions(()=>assert.fail('aborted result'),controller.signal);
  await tick();assert.deepEqual(result,{timedOut:false,cancelled:true});assert.equal(requestLog.length,0);
+});
+
+test('Continue requests OS permissions sequentially, preserving denial while continuing the remaining permissions',async()=>{
+ calls.length=0;requestLog=[];const updated:Record<string,string>={};
+ const controller=new AbortController();
+ const result=requestAndroidPermissions((key,state)=>{updated[key]=state;},controller.signal);
+ await tick();assert.equal(calls.length,1);assert.equal(calls[0].permission,'microphone');
+ native.reply(calls[0],'denied');await tick();assert.equal(calls.length,2);assert.equal(calls[1].permission,'camera');assert.equal(updated.microphone,'denied');
+ native.reply(calls[1],'granted');await tick();assert.equal(calls.length,3);assert.equal(calls[2].permission,'notifications');
+ native.reply(calls[2],'denied');await tick();assert.equal(calls.length,4);assert.equal(calls[3].permission,'location');
+ native.reply(calls[3],'granted');
+ assert.deepEqual(await result,{timedOut:false,cancelled:false});
+ assert.deepEqual(updated,{microphone:'denied',camera:'granted',notifications:'denied',location:'granted'});
+ assert(requestLog.every(op=>op==='permissions.request'));
+});
+test('Cancel during a system prompt never starts next permission; late answer does not revive flow',async()=>{
+ calls.length=0;requestLog=[];const controller=new AbortController();const updates:Record<string,string>={};
+ const result=requestAndroidPermissions((key,state)=>{updates[key]=state;},controller.signal);
+ await tick();assert.equal(calls.length,1);controller.abort();
+ assert.deepEqual(await result,{timedOut:false,cancelled:true});native.reply(calls[0],'granted');await tick();
+ assert.equal(calls.length,1);assert.deepEqual(updates,{});
+});
+test('request failure does not block other permissions, and retry is read-only',async()=>{
+ calls.length=0;requestLog=[];const updated:Record<string,string>={};
+ const result=requestAndroidPermissions((key,state)=>{updated[key]=state;},new AbortController().signal);
+ await tick();native.reply(calls[0],null,'failed');await tick();
+ native.reply(calls[1],'denied');await tick();native.reply(calls[2],'unavailable');await tick();native.reply(calls[3],'granted');
+ assert.deepEqual(await result,{timedOut:true,cancelled:false});assert.equal(updated.microphone,'waiting');assert.equal(updated.location,'granted');
+ const retry=await start();for(const call of calls)native.reply(call,call.permission==='camera'?'denied':'granted');
+ await retry.result;assert.equal(retry.updates.camera,'denied');assert(requestLog.every(op=>op==='permissions.status'));
 });

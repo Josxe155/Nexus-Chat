@@ -37,3 +37,24 @@ export function reviewBrowserPermissions(update:(key:string,state:ReviewedPermis
   }
  });
 }
+
+// The Continue button calls this separate path. Android's bridge records an
+// attempt before any OS prompt, so repeat reviews only report an actual denial.
+// Do not request media capture or a location fix just to ask for permission.
+export async function requestAndroidPermissions(update:(key:string,state:ReviewedPermissionState)=>void,signal:AbortSignal){
+ let waiting=false;
+ for(const permission of browserPermissionIds){
+  if(signal.aborted)return {timedOut:false,cancelled:true};
+  let abort:()=>void=()=>{};
+  const cancelled=new Promise<undefined>(resolve=>{abort=()=>resolve(undefined);signal.addEventListener('abort',abort,{once:true});});
+  let value:unknown;
+  try{value=await Promise.race([nativeRequest<unknown>('permissions.request',{permission}),cancelled]);}
+  catch{value='waiting';}
+  finally{signal.removeEventListener('abort',abort);}
+  if(signal.aborted)return {timedOut:false,cancelled:true};
+  const state=value==='granted'||value==='denied'||value==='unavailable'?value:'waiting';
+  if(state==='waiting')waiting=true;
+  update(permission,state);
+ }
+ return {timedOut:waiting,cancelled:false};
+}

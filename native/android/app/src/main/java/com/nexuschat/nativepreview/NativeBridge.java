@@ -33,7 +33,9 @@ final class NativeBridge {
     private long statusDate, statusRow;
     private int statusCount;
     private volatile long statusEpoch;
-    private Pending galleryPermission, noticePermission;
+    private Pending galleryPermission, noticePermission, reviewPermission;
+    private String reviewPermissionKind;
+    private static final int REVIEW_PERMISSION = 42;
     private volatile int registrationGeneration;
     private static final class Pending {
         final String id; final JavaScriptReplyProxy reply;
@@ -149,12 +151,8 @@ final class NativeBridge {
                             android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
                             result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
                         case "permissions.status": result(id, reply, reviewedPermissionState(req.optString("permission"))); break;
-                        case "permissions.settings":
-                            try {
-                                activity.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.getPackageName(), null)));
-                                result(id, reply, true);
-                            } catch (Exception failure) { error(id, reply, "No se pudieron abrir los ajustes de Android."); }
-                            break;
+                        case "permissions.request":
+                            requestReviewedPermission(req.optString("permission"), id, reply); break;
                         case "notifications.status": result(id, reply, noticeState()); break;
                         case "notifications.request":
                             if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -206,6 +204,37 @@ final class NativeBridge {
             }
         } catch (RuntimeException unavailable) { return "waiting"; }
     }
+    // Invoked only by the explicit Continue action in the Android permission introduction.
+    // Record each review attempt before showing the OS dialog so retries/resume cannot re-prompt.
+    private void requestReviewedPermission(String permission, String id, JavaScriptReplyProxy reply) {
+        String state = reviewedPermissionState(permission);
+        String[] requested;
+        switch(permission) {
+            case "microphone": requested=new String[]{Manifest.permission.RECORD_AUDIO};break;
+            case "camera": requested=new String[]{Manifest.permission.CAMERA};break;
+            case "location": requested=new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION};break;
+            case "notifications":
+                if(Build.VERSION.SDK_INT<33){result(id,reply,state);return;}
+                requested=new String[]{Manifest.permission.POST_NOTIFICATIONS};break;
+            default: result(id,reply,state);return;
+        }
+        android.content.SharedPreferences prefs=activity.getSharedPreferences("native_permission_intro",Context.MODE_PRIVATE);
+        String key="attempted."+permission;
+        if (!"denied".equals(state)) {
+            if("granted".equals(state))prefs.edit().putBoolean(key,true).apply();
+            result(id,reply,state);return;
+        }
+        if(prefs.getBoolean(key,false)){result(id,reply,state);return;}
+        // A previous denial from the feature's own permission prompt is also respected.
+        for(String item:requested) if(activity.shouldShowRequestPermissionRationale(item)){
+            prefs.edit().putBoolean(key,true).apply();result(id,reply,state);return;
+        }
+        if(reviewPermission!=null||galleryPermission!=null||noticePermission!=null){result(id,reply,"waiting");return;}
+        if(!prefs.edit().putBoolean(key,true).commit()){result(id,reply,"waiting");return;}
+        reviewPermission=new Pending(id,reply);reviewPermissionKind=permission;
+        try{activity.requestPermissions(requested,REVIEW_PERMISSION);}
+        catch(RuntimeException failure){reviewPermission=null;reviewPermissionKind=null;result(id,reply,"waiting");}
+    }
     private String[] galleryPermissions() {
         if (Build.VERSION.SDK_INT >= 34) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED};
         if (Build.VERSION.SDK_INT >= 33) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO};
@@ -225,6 +254,11 @@ final class NativeBridge {
         return manager.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)) ? "granted" : "denied";
     }
     boolean permissionResult(int code) {
+        if(code==REVIEW_PERMISSION){
+            Pending pending=reviewPermission;String kind=reviewPermissionKind;reviewPermission=null;reviewPermissionKind=null;
+            if(pending!=null&&kind!=null)result(pending.id,pending.reply,reviewedPermissionState(kind));
+            return true;
+        }
         if (code == GALLERY_PERMISSION) {
             entries.clear(); statusEpoch++; statusEntries.clear();
             Pending pending = galleryPermission; galleryPermission = null;
