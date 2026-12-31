@@ -1,4 +1,5 @@
 import {auth,db} from '../firebase';
+import {onAuthStateChanged} from 'firebase/auth';
 import {doc,setDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
 import {nativeAvailable,nativeRequest,nativeNoticeGranted} from './nativeBridge';
 const DEVICE_KEY='nexus-native-push-device';
@@ -22,3 +23,6 @@ export async function unregisterNativePush(){
  await nativeRequest('notifications.unregister').catch(()=>{});
  if(uid)await deleteDoc(doc(db,'users',uid,'private','native-push-'+deviceId())).catch(()=>{});
 }
+
+
+onAuthStateChanged(auth,user=>{if(!user&&nativeAvailable()){registeredUid='';registeredToken='';void nativeRequest('notifications.unregister').catch(()=>{});}});

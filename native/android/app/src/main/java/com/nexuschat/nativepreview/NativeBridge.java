@@ -23,6 +23,8 @@ final class NativeBridge {
     static final int GALLERY_PERMISSION = 40, NOTICE_PERMISSION = 41;
     private static final int PAGE = 48, MAX_FILE = 20 * 1024 * 1024;
     private final MainActivity activity;
+    private final NativeAuthorization authorization;
+    private final NativeFiles files;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private Pending galleryPermission, noticePermission;
@@ -34,7 +36,7 @@ final class NativeBridge {
         final Uri uri; final String type; final long size; final long row;
         Entry(Uri uri, String type, long size, long row) { this.uri = uri; this.type = type; this.size = size; this.row = row; }
     }
-    NativeBridge(MainActivity activity) { this.activity = activity; }
+    NativeBridge(MainActivity activity) { this.activity = activity; this.authorization = new NativeAuthorization(activity); this.files = new NativeFiles(activity); }
     void attach(android.webkit.WebView web) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
         WebViewCompat.addWebMessageListener(web, "NexusNative", Collections.singleton("https://appassets.androidplatform.net"),
@@ -56,8 +58,30 @@ final class NativeBridge {
                             if (galleryPermission != null) { error(id, reply, "Ya hay una solicitud de fotos abierta."); break; }
                             galleryPermission = new Pending(id, reply);
                             activity.requestPermissions(galleryPermissions(), GALLERY_PERMISSION); break;
+                        case "share.text":
+                            String text = req.optString("text");
+                            if (text.length() > 30000) { error(id, reply, "El texto es demasiado largo."); break; }
+                            Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+                            activity.startActivity(Intent.createChooser(share, "Compartir con…"));
+                            result(id, reply, true); break;
+                        case "file.begin":
+                            files.begin(req.optString("mode"),req.optString("name","Nexus-Chat"),req.optString("type","application/octet-stream"),req.optLong("size",0),new NativeGoogle.Callback(){
+                                public void success(String key) { result(id,reply,key); }
+                                public void failure(String message) { error(id,reply,message); }
+                            }); break;
+                        case "file.append":
+                            worker.execute(()->{if(files.append(req.optString("key"),req.optString("chunk")))result(id,reply,true);else error(id,reply,"No se pudo escribir el archivo.");}); break;
+                        case "file.finish":
+                            worker.execute(()->{if(files.finish(req.optString("key")))result(id,reply,true);else error(id,reply,"No se pudo finalizar el archivo.");}); break;
+                        case "file.abort":
+                            worker.execute(()->{files.abort(req.optString("key"));result(id,reply,true);}); break;
                         case "auth.google":
                             NativeGoogle.signIn(activity, new NativeGoogle.Callback() {
+                                public void success(String token) { result(id, reply, token); }
+                                public void failure(String message) { error(id, reply, message); }
+                            }); break;
+                        case "google.authorize":
+                            authorization.request(req.optString("kind"), req.optString("email"), new NativeGoogle.Callback() {
                                 public void success(String token) { result(id, reply, token); }
                                 public void failure(String message) { error(id, reply, message); }
                             }); break;
@@ -207,5 +231,6 @@ final class NativeBridge {
             return new WebResourceResponse(entry.type, null, 200, "OK", headers, raw);
         } catch (Exception inaccessible) { return null; }
     }
-    void destroy() { entries.clear(); worker.shutdownNow(); }
+    boolean activityResult(int code, int result, Intent data) { return authorization.activityResult(code, result, data) || files.activityResult(code, result, data); }
+    void destroy() { entries.clear(); files.destroy(); worker.shutdownNow(); }
 }

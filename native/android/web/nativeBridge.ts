@@ -9,7 +9,7 @@ export function nativeRequest<T>(op:string,data:Record<string,unknown>={}):Promi
  if(connected!==target){connected=target;target.onmessage=event=>{try{const response=JSON.parse(String(event.data)) as Reply;const item=pending.get(response.id);if(!item)return;pending.delete(response.id);clearTimeout(item.timer);if(response.error)item.reject(Error(response.error));else item.resolve(response.data);}catch{}};}
  const id=Date.now().toString(36)+'-'+(++sequence).toString(36);
  return new Promise<T>((resolve,reject)=>{
-  const timer=setTimeout(()=>{pending.delete(id);reject(Error('La operación tardó demasiado. Inténtalo de nuevo.'));},op.endsWith('.request')||op==='auth.google'?120000:20000);
+  const timer=setTimeout(()=>{pending.delete(id);reject(Error('La operación tardó demasiado. Inténtalo de nuevo.'));},op.endsWith('.request')||['auth.google','google.authorize','file.begin'].includes(op)?180000:30000);
   pending.set(id,{resolve,reject,timer});
   try{target.postMessage(JSON.stringify({id,op,...data}));}catch{clearTimeout(timer);pending.delete(id);reject(Error('No se pudo comunicar con Android.'));}
  });

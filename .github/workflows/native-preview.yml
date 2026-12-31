@@ -84,8 +84,68 @@ jobs:
           name: nexus-android
           path: output/
           retention-days: 14
-  release:
+  smoke:
     needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - id: kvm
+        name: Check emulator acceleration
+        run: |
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'No se pudo ejecutar emulador acelerado; la prueba física queda pendiente.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.kvm.outputs.available == 'true'
+        with:
+          name: nexus-android
+          path: output
+      - uses: actions/setup-java@v4
+        if: steps.kvm.outputs.available == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        if: steps.kvm.outputs.available == 'true'
+        with:
+          packages: 'platform-tools emulator system-images;android-35;google_apis;x86_64'
+      - name: Install and launch with 4 GB RAM
+        if: steps.kvm.outputs.available == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo no | avdmanager create avd -n nexus-smoke -k 'system-images;android-35;google_apis;x86_64' --force
+          emulator -avd nexus-smoke -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 180 adb wait-for-device
+          for attempt in $(seq 1 90); do
+            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
+            sleep 2
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          adb shell input keyevent 82
+          adb install output/Nexus-Chat-26.139.1.apk
+          adb logcat -c
+          adb shell am start -W -n com.nexuschat.mobile/com.nexuschat.nativepreview.MainActivity
+          for attempt in $(seq 1 12); do
+            sleep 3
+            adb shell uiautomator dump /sdcard/nexus-ui.xml >/dev/null || true
+            adb pull /sdcard/nexus-ui.xml "$RUNNER_TEMP/nexus-ui.xml" >/dev/null || true
+            if grep -q 'Continuar con Google' "$RUNNER_TEMP/nexus-ui.xml" 2>/dev/null; then
+              echo 'Pantalla de acceso de la interfaz local visible.'
+              break
+            fi
+          done
+          grep -q 'Continuar con Google' "$RUNNER_TEMP/nexus-ui.xml"
+          adb shell dumpsys meminfo com.nexuschat.mobile | head -45 || true
+          if adb logcat -d -s AndroidRuntime:E | grep -q 'Process: com.nexuschat.mobile'; then
+            echo 'Fallo de ejecución detectado'; exit 1
+          fi
+  release:
+    needs: [android, smoke]
     if: needs.android.outputs.firebase_configured == 'true'
     runs-on: ubuntu-latest
     permissions:

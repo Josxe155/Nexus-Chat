@@ -64,4 +64,41 @@ for(const [file,from,to] of [
  if(!original.includes(from))throw Error('No coincide reautenticación: '+file);
  fs.writeFileSync(full,"import {nativeGoogleReauthenticate} from './nativeGoogle';\n"+original.replace(from,to));
 }
+edit('src/features/driveBackup.ts', [
+ ["import {onAuthStateChanged}","import {nativeRequest} from './nativeBridge';\nimport {onAuthStateChanged}"],
+ ["export function prepareDriveConnection(){return loadIdentity().then(()=>undefined);}","export function prepareDriveConnection(){return Promise.resolve();}"],
+ ["if(token?.uid===uid&&token.expires>Date.now()+60000)return;const google=await loadIdentity();", "if(token?.uid===uid&&token.expires>Date.now()+60000)return;const google=await loadIdentity();"]
+]); 
+{
+ const full=path.join(root,'src/features/driveBackup.ts');
+ let source=fs.readFileSync(full,'utf8');
+ const begin=source.indexOf('export async function connectDrive(uid:string)'),end=source.indexOf('async function request(uid:string,url:string',begin);
+ if(begin<0||end<0)throw Error('No coincide el acceso nativo de Drive.');
+ source=source.slice(0,begin)+`export async function connectDrive(uid:string){current(uid);if(token?.uid===uid&&token.expires>Date.now()+60000)return;const user=auth.currentUser,email=user?.email;if(!email||!user?.emailVerified)throw Error('Verifica tu correo antes de conectar Drive.');const value=await nativeRequest<string>('google.authorize',{kind:'drive',email});const profileResponse=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+value},redirect:'error'});const profile=await profileResponse.json();current(uid);if(!profileResponse.ok||profile.email_verified!==true||typeof profile.email!=='string'||profile.email.toLowerCase()!==email.toLowerCase())throw Error('Elige la cuenta de Google asociada a tu sesión de Nexus.');token={uid,value,expires:Date.now()+50*60000};}\n`+source.slice(end);
+ fs.writeFileSync(full,source);
+}
+
+edit('src/features/googleContacts.ts', [
+ ["import {withSecondFactor}","import {nativeRequest} from './nativeBridge';\nimport {withSecondFactor}"],
+ ["void withSecondFactor(auth, reauthenticateWithPopup(user,provider)).then(async result=>{","void nativeRequest<string>('google.authorize',{kind:'contacts',email:user.email!}).then(async nativeToken=>{"],
+ ["if(epoch!==capturedEpoch||result.user.uid!==uid)","if(epoch!==capturedEpoch||auth.currentUser?.uid!==uid)"],
+ ["const value=GoogleAuthProvider.credentialFromResult(result)?.accessToken;","const value=nativeToken;"]
+]);
+const main=path.join(root,'src/main.tsx');fs.writeFileSync(main,"import './features/nativePlatform';\n"+fs.readFileSync(main,'utf8'));
+edit('src/features/mediaTransfer.ts', [
+ ["export async function downloadMedia(url:string,name:string,size=0){","import {nativeAvailable} from './nativeBridge';\nimport {nativeWrite} from './nativePlatform';\nexport async function downloadMedia(url:string,name:string,size=0){if(nativeAvailable()){const privateFile=isPrivateMedia(url);const response=privateFile?await apiFetch(url,{headers:await headers()}):await fetch(safeDownloadURL(url));if(!response.ok||!response.body)throw Error('No se pudo descargar el archivo.');const received=await nativeWrite(name,response.headers.get('Content-Type')?.split(';')[0]||'application/octet-stream',size||Number(response.headers.get('Content-Length'))||0,response.body);if(privateFile)trackTransfer(auth.currentUser?.uid||'','received',received);return;}"]
+]);
+// Shared URLs use the public site, never the Android virtual asset hostname.
+for(const [file,from,to] of [
+ ['src/features/contactCode.ts',"location.origin", "'https://nexus-chat-nc.web.app'"],
+ ['src/features/contactCode.ts',"url.origin === location.origin", "url.origin === 'https://nexus-chat-nc.web.app'"],
+ ['src/features/channelModel.ts',"location.origin","'https://nexus-chat-nc.web.app'"],
+ ['src/features/GroupSettings.tsx',"location.origin","'https://nexus-chat-nc.web.app'"],
+ ['src/components/MobileSidebar.tsx',"location.origin","'https://nexus-chat-nc.web.app'"],
+ ['src/features/RealtimeProvider.tsx',"${location.origin}","${'https://nexus-chat-nc.web.app'}"],
+ ['src/components/PasswordRecovery.tsx',"location.origin","'https://nexus-chat-nc.web.app'"],
+ ['src/features/ShareQR.tsx',"new URL(url,location.origin)","new URL(url,'https://nexus-chat-nc.web.app')"],
+ ['src/features/ShareQR.tsx',"parsed.origin!==location.origin","parsed.origin!=='https://nexus-chat-nc.web.app'"],
+ ['src/features/PhoneContactForm.tsx',"location.origin","'https://nexus-chat-nc.web.app'"]
+])edit(file,[[from,to]]);
 console.log('Adaptaciones de Android aplicadas únicamente a la copia de compilación.');

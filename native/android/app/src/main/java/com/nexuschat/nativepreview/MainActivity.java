@@ -15,12 +15,14 @@ import java.util.ArrayList;
 
 public final class MainActivity extends Activity {
     private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
-    private static final String START = "https://" + HOST + "/index.html";
-    private static final int FILE = 10, MEDIA = 11;
+    private static final String START = "https://" + HOST + "/";
+    private static final int FILE = 10, MEDIA = 11, LOCATION = 12;
     private WebView web;
     private NativeBridge bridge;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest mediaRequest;
+    private android.webkit.GeolocationPermissions.Callback locationCallback;
+    private String locationOrigin;
 
     static boolean local(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 443);
@@ -68,13 +70,21 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (!local(url)) return null;
-                WebResourceResponse res = url.getPath() != null && url.getPath().startsWith("/native-media/") ? bridge.media(url) : loader.shouldInterceptRequest(url);
+                String path = url.getPath();
+                Uri asset = "/".equals(path) || (path != null && path.matches("/@[A-Za-z0-9_.-]{1,64}")) ? Uri.parse("https://" + HOST + "/index.html") : url;
+                WebResourceResponse res = path != null && path.startsWith("/native-media/") ? bridge.media(url) : loader.shouldInterceptRequest(asset);
                 if (res != null) return res;
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (local(request.getUrl())) return false;
-                if (request.isForMainFrame()) external(request.getUrl());
+                if (request.isForMainFrame()) {
+                    Uri target=request.getUrl();
+                    if ("https".equals(target.getScheme()) && "nexus-chat-nc.web.app".equals(target.getHost()) &&
+                            ("/".equals(target.getPath()) || (target.getPath()!=null && target.getPath().matches("/@[A-Za-z0-9_.-]{1,64}")))) {
+                        view.loadUrl("https://" + HOST + target.getEncodedPath() + (target.getEncodedQuery()==null ? "" : "?"+target.getEncodedQuery()));
+                    } else external(target);
+                }
                 return true;
             }
         });
@@ -102,6 +112,14 @@ public final class MainActivity extends Activity {
                     else requestPermissions(missing.toArray(new String[0]), MEDIA);
                 });
             }
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
+                if (!local(Uri.parse(origin)) || locationCallback != null) { callback.invoke(origin, false, false); return; }
+                if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false); return;
+                }
+                locationOrigin = origin; locationCallback = callback;
+                requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION);
+            }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
         });
         if (state == null || web.restoreState(state) == null) web.loadUrl(startFor(getIntent()));
@@ -116,6 +134,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (bridge.activityResult(requestCode, resultCode, data)) return;
         if (requestCode == FILE && fileCallback != null) {
             fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
             fileCallback = null;
@@ -124,6 +143,11 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
         if (bridge.permissionResult(code)) return;
+        if (code == LOCATION && locationCallback != null) {
+            boolean granted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+            locationCallback.invoke(locationOrigin, granted, false); locationCallback = null; locationOrigin = null;
+            return;
+        }
         if (code != MEDIA || mediaRequest == null) return;
         boolean granted = results.length > 0;
         for (int result : results) granted &= result == PackageManager.PERMISSION_GRANTED;
