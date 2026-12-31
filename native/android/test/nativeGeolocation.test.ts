@@ -1,0 +1,25 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+type Message={id:string;op:string;permission?:string;key?:string;high?:boolean;timeout?:number;maximumAge?:number};
+const messages:Message[]=[];
+let permission='granted',request='granted',locationReply:any={latitude:0,longitude:0,accuracy:20,timestamp:1},delay=false;
+const delayed:Array<()=>void>=[];
+const bridge={onmessage:null as ((event:{data:string})=>void)|null,postMessage(raw:string){
+ const message=JSON.parse(raw) as Message;messages.push(message);
+ const data=message.op==='permissions.status'?permission:message.op==='permissions.request'?request:message.op==='location.current'?locationReply:true;
+ const respond=()=>bridge.onmessage?.({data:JSON.stringify({id:message.id,data})});
+ if(delay&&message.op==='location.current')delayed.push(respond);else queueMicrotask(respond);
+}};
+const win=new EventTarget() as EventTarget&{NexusNative:typeof bridge};win.NexusNative=bridge;
+Object.defineProperty(globalThis,'window',{configurable:true,value:win});
+Object.defineProperty(globalThis,'document',{configurable:true,value:Object.assign(new EventTarget(),{hidden:false})});
+const {nativeGeolocation,nativeCountryGeolocation}=await import('../web/nativeGeolocation');
+const get=(geo:Geolocation=nativeGeolocation,options:PositionOptions={})=>new Promise<GeolocationPosition>((resolve,reject)=>geo.getCurrentPosition(resolve,reject,options));
+const flush=()=>new Promise(r=>setTimeout(r,0));
+const reset=()=>{messages.length=0;permission='granted';request='granted';locationReply={latitude:0,longitude:0,accuracy:20,timestamp:1};delay=false;delayed.length=0;Object.assign(document,{hidden:false});};
+await flush();
+test('current requests the real bridge and accepts synthetic coordinates only when granted',async()=>{reset();let p=await get(nativeGeolocation,{enableHighAccuracy:true,timeout:15000});assert.equal(p.coords.latitude,0);assert.equal(p.coords.accuracy,20);assert.deepEqual(messages.map(x=>x.op),['permissions.status','location.current']);assert.equal(messages[1].high,true);});
+test('explicit denied permission prompts once and never fetches when denied',async()=>{reset();permission='denied';request='denied';await assert.rejects(get(),(e:any)=>e.code===1);assert.deepEqual(messages.map(x=>x.op),['permissions.status','permissions.request']);});
+test('country suggestion never prompts again and uses the bridge, which enforces native permission',async()=>{reset();locationReply={code:1,message:'No permitido'};await assert.rejects(get(nativeCountryGeolocation),(e:any)=>e.code===1);assert.deepEqual(messages.map(x=>x.op),['location.current']);});
+test('untrusted or invalid data cannot become a location',async()=>{reset();locationReply={latitude:180,longitude:0,accuracy:20};await assert.rejects(get(),(e:any)=>e.code===2);});
+test('clearing a watch cancels native request and suppresses late callbacks',async()=>{reset();delay=true;let calls=0;const watcher=nativeGeolocation.watchPosition(()=>{calls++},()=>{calls++});await flush();assert(messages.some(x=>x.op==='location.current'));nativeGeolocation.clearWatch(watcher);await flush();assert(messages.some(x=>x.op==='location.cancel'));delayed[0]?.();await flush();assert.equal(calls,0);});
+test('hidden document does not start any location operation',async()=>{reset();Object.assign(document,{hidden:true});await assert.rejects(get(),(e:any)=>e.code===2);assert.equal(messages.length,0);});

@@ -35,6 +35,9 @@ public final class MainActivity extends Activity {
     private void markAsked(String kind) {
         getSharedPreferences("native_permission_intro",MODE_PRIVATE).edit().putBoolean("attempted."+kind,true).apply();
     }
+    private void clearFailedAttempt(String kind) {
+        getSharedPreferences("native_permission_intro",MODE_PRIVATE).edit().remove("attempted."+kind).apply();
+    }
     static boolean local(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 443);
     }
@@ -72,6 +75,7 @@ public final class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setGeolocationEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setAllowFileAccessFromFileURLs(false);
@@ -117,38 +121,39 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
-                    if (!local(request.getOrigin()) || webPermissionPending() || bridge.permissionPending()) { request.deny(); return; }
+                    if (!local(request.getOrigin())) { request.deny(); return; }
                     ArrayList<String> permissions = new ArrayList<>();
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) permissions.add(Manifest.permission.RECORD_AUDIO);
                         if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) permissions.add(Manifest.permission.CAMERA);
                     }
                     if (permissions.isEmpty() || permissions.size() != request.getResources().length) { request.deny(); return; }
-                    mediaRequest = request;
                     ArrayList<String> missing = new ArrayList<>();
                     for (String permission : permissions) if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) missing.add(permission);
-                    if (missing.isEmpty()) { request.grant(request.getResources()); mediaRequest = null; }
-                    else {
-                        for(String permission:missing) if(!mayAsk(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone",permission)) {
-                            request.deny(); mediaRequest=null; return;
-                        }
-                        for(String permission:missing) markAsked(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone");
-                        try { requestPermissions(missing.toArray(new String[0]), MEDIA); }
-                        catch(RuntimeException failed) { request.deny(); mediaRequest=null; }
+                    // An unrelated permission dialog must not block already-authorized camera/audio.
+                    if (missing.isEmpty()) { request.grant(request.getResources()); return; }
+                    if (webPermissionPending() || bridge.permissionPending()) { request.deny(); return; }
+                    mediaRequest = request;
+                    for(String permission:missing) if(!mayAsk(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone",permission)) {
+                        request.deny(); mediaRequest=null; return;
                     }
+                    for(String permission:missing) markAsked(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone");
+                    try { requestPermissions(missing.toArray(new String[0]), MEDIA); }
+                    catch(RuntimeException failed) { for(String permission:missing)clearFailedAttempt(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone"); request.deny(); mediaRequest=null; }
                 });
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
-                if (!local(Uri.parse(origin)) || webPermissionPending() || bridge.permissionPending()) { callback.invoke(origin, false, false); return; }
+                if (!local(Uri.parse(origin))) { callback.invoke(origin, false, false); return; }
                 if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false); return;
                 }
+                if(webPermissionPending() || bridge.permissionPending()) { callback.invoke(origin,false,false); return; }
                 if(!mayAsk("location",Manifest.permission.ACCESS_COARSE_LOCATION) || !mayAsk("location",Manifest.permission.ACCESS_FINE_LOCATION)) {
                     callback.invoke(origin,false,false); return;
                 }
                 locationOrigin = origin; locationCallback = callback; markAsked("location");
                 try { requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION); }
-                catch(RuntimeException failed) { callback.invoke(origin,false,false); locationCallback=null; locationOrigin=null; }
+                catch(RuntimeException failed) { clearFailedAttempt("location"); callback.invoke(origin,false,false); locationCallback=null; locationOrigin=null; }
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
         });
@@ -198,7 +203,7 @@ public final class MainActivity extends Activity {
         });
     }
     @Override protected void onResume() { super.onResume(); visible=true; dispatchPermissionStatusChanged(); }
-    @Override protected void onPause() { visible=false; super.onPause(); }
+    @Override protected void onPause() { visible=false; if(bridge!=null)bridge.pauseLocation(); super.onPause(); }
     @Override protected void onDestroy() {
         visible=false;
         if (fileCallback != null) fileCallback.onReceiveValue(null);

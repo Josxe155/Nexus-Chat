@@ -25,6 +25,7 @@ final class NativeBridge {
     private final MainActivity activity;
     private final NativeAuthorization authorization;
     private final NativeFiles files;
+    private final NativeLocation location;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private final Map<String, Entry> statusEntries = new ConcurrentHashMap<>();
@@ -47,7 +48,7 @@ final class NativeBridge {
         final Uri uri; final String type; final long size; final long row;
         Entry(Uri uri, String type, long size, long row) { this.uri = uri; this.type = type; this.size = size; this.row = row; }
     }
-    NativeBridge(MainActivity activity) { this.activity = activity; this.authorization = new NativeAuthorization(activity); this.files = new NativeFiles(activity); }
+    NativeBridge(MainActivity activity) { this.activity = activity; this.authorization = new NativeAuthorization(activity); this.files = new NativeFiles(activity); this.location = new NativeLocation(activity); }
     void attach(android.webkit.WebView web) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
         WebViewCompat.addWebMessageListener(web, "NexusNative", Collections.singleton("https://appassets.androidplatform.net"),
@@ -167,6 +168,10 @@ final class NativeBridge {
                         case "notifications.diagnostics":
                             android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
                             result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
+                        case "location.current":
+                            location.current(req.optString("key"),req.optBoolean("high"),req.optInt("timeout",15000),req.optInt("maximumAge",0),value->result(id,reply,value)); break;
+                        case "location.cancel":
+                            location.cancel(req.optString("key")); result(id,reply,true); break;
                         case "permissions.status": result(id, reply, reviewedPermissionState(req.optString("permission"))); break;
                         case "permissions.request":
                             requestReviewedPermission(req.optString("permission"), id, reply); break;
@@ -252,7 +257,7 @@ final class NativeBridge {
         if(!prefs.edit().putBoolean(key,true).commit()){result(id,reply,"waiting");return;}
         reviewPermission=new Pending(id,reply);reviewPermissionKind=permission;
         try{activity.requestPermissions(requested,REVIEW_PERMISSION);}
-        catch(RuntimeException failure){reviewPermission=null;reviewPermissionKind=null;result(id,reply,"waiting");}
+        catch(RuntimeException failure){reviewPermission=null;reviewPermissionKind=null;prefs.edit().remove(key).apply();result(id,reply,"waiting");}
     }
     private String[] galleryPermissions() {
         if (Build.VERSION.SDK_INT >= 34) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED};
@@ -403,5 +408,6 @@ final class NativeBridge {
         } catch (Exception inaccessible) { return null; }
     }
     boolean activityResult(int code, int result, Intent data) { return authorization.activityResult(code, result, data) || files.activityResult(code, result, data); }
-    void destroy() { entries.clear(); statusEntries.clear(); files.destroy(); worker.shutdownNow(); }
+    void pauseLocation() { location.cancelAll(); }
+    void destroy() { location.cancelAll(); entries.clear(); statusEntries.clear(); files.destroy(); worker.shutdownNow(); }
 }

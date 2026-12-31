@@ -181,3 +181,44 @@ edit("src/components/AuthScreen.tsx",[["Nexus Chat para web","Nexus Chat"],["Env
 edit("src/features/push.ts",[["export function deviceLabel(){const ua=","export function deviceLabel(){if(nativeAvailable())return 'Nexus Chat · Android';const ua="],["localStorage.setItem('nexus-local-notices','true');window.dispatchEvent(new Event('nexus:push-state'));return;}if(!pushSupported())","localStorage.setItem('nexus-local-notices','true');window.dispatchEvent(new Event('nexus:push-state'));const uid=auth.currentUser?.uid;if(uid)await syncNativePush(uid,true);return;}if(!pushSupported())"],["if(nativeAvailable()){void nativeRequest('notifications.clear').catch(()=>{});await unregisterNativePush();}localStorage.removeItem","if(nativeAvailable()){localStorage.setItem('nexus-local-notices','false');void nativeRequest('notifications.clear').catch(()=>{});await unregisterNativePush();window.dispatchEvent(new Event('nexus:push-state'));return;}localStorage.removeItem"],["prepare();window.addEventListener('online',prepare);window.addEventListener('nexus:push-state',prepare);return()=>{active=false;window.removeEventListener('online',prepare);window.removeEventListener('nexus:push-state',prepare);","prepare();const retry=setInterval(prepare,60000);window.addEventListener('online',prepare);window.addEventListener('nexus:push-state',prepare);return()=>{active=false;clearInterval(retry);window.removeEventListener('online',prepare);window.removeEventListener('nexus:push-state',prepare);"]]);
 edit("src/features/SettingsCenter.tsx",[["import {accountAPI,enablePush,disablePush,pushEnabled,pushSupported} from './push';","import {accountAPI,enablePush,disablePush,pushEnabled,pushSupported} from './push';\nimport NativePushStatus from './NativePushStatus';"],["<p>Activa los avisos del sistema. Los avisos de esta versión se generan durante la sesión; el envío remoto requiere activar Firebase Cloud Messaging.</p>","<p>Recibe avisos aunque Nexus Chat esté en segundo plano.</p><NativePushStatus uid={user.uid}/>"],["<p>Activa los avisos del sistema. El envío remoto con la app cerrada requiere Firebase Cloud Messaging.</p>","<p>Recibe avisos aunque Nexus Chat esté en segundo plano.</p><NativePushStatus uid={user.uid}/>"]]);
 fs.writeFileSync(path.join(root,'src/features/MobileFullscreenSetting.tsx'),"export default function MobileFullscreenSetting(){return null;}\nexport function MobileFullscreenExit(){return null;}\n");
+// Android capture: photos must not depend on microphone access. Videos explicitly acquire audio.
+const nativeDeviceSettings=path.join(root,'src/features/DeviceSettings.tsx');
+fs.writeFileSync(nativeDeviceSettings,"import {captureAndroidMedia} from './nativeMediaCapture';\n"+fs.readFileSync(nativeDeviceSettings,'utf8').replaceAll('navigator.mediaDevices.getUserMedia(','captureAndroidMedia(navigator.mediaDevices,'));
+edit('src/features/recordingCamera.ts',[
+ ["import {captureOtherCamera","import {captureAndroidMedia} from './nativeMediaCapture';\nimport {captureOtherCamera"],
+ ["this.devices.getUserMedia(constraints)","captureAndroidMedia(this.devices,constraints)"],
+ ["this.devices.getUserMedia(constraints)","captureAndroidMedia(this.devices,constraints)"],
+ [" recordingStream(){",` async ensureAudio(audio:MediaStreamConstraints['audio']){
+  const source=this.source;
+  if(this.closed||!source||!this.active)throw Error('camera-missing');
+  if(source.getAudioTracks().some(track=>track.readyState==='live'))return true;
+  const microphone=await captureAndroidMedia(this.devices,{audio:audio||true,video:false});
+  if(this.closed||this.source!==source||!this.active){stop(microphone);return false;}
+  const tracks=microphone.getAudioTracks().filter(track=>track.readyState==='live');
+  if(!tracks.length){stop(microphone);throw Error('microphone-missing');}
+  microphone.getTracks().filter(track=>!tracks.includes(track)).forEach(track=>track.stop());
+  tracks.forEach(track=>source.addTrack(track));return true;
+ }
+ recordingStream(){`]
+]);
+edit('src/features/useRecordingCamera.tsx',[
+ ["preview:RefObject<HTMLVideoElement|null>){","preview:RefObject<HTMLVideoElement|null>,stillPreview=false){"],
+ ["camera.open(captureConstraints(true),requested.current)","camera.open({...captureConstraints(true),...(stillPreview?{audio:false}:{})},requested.current)"],
+ ["'No se pudo abrir la cámara. Permite usar la cámara y el micrófono y abre Nexus en su dirección publicada.'","'No se pudo abrir la cámara. Comprueba los permisos de Android y que otra aplicación no la esté utilizando.'"],
+ [" const flip=async()=>{",` const ensureAudio=async()=>{
+  if(lock.current||!controller.current)return false;lock.current=true;setBusy(true);setError('');
+  try{return await controller.current.ensureAudio(captureConstraints(false).audio)&&mounted.current;}
+  catch{if(mounted.current)setError('No se pudo iniciar el micrófono de esta grabación. Revisa el permiso y que no esté en uso.');return false;}
+  finally{lock.current=false;if(mounted.current)setBusy(false);}
+ };
+ const flip=async()=>{`],
+ ["return {open,flip,release,busy","return {open,ensureAudio,flip,release,busy"]
+]);
+edit('src/features/CameraCapture.tsx',[
+ ["const camera=useRecordingCamera(preview);","const camera=useRecordingCamera(preview,true);"],
+ [" const record=()=>{"," const record=async()=>{"],
+ ["try{const media=camera.stream();","try{if(!await camera.ensureAudio()||!mounted.current)return;const media=camera.stream();"]
+]);
+edit('src/features/Recorder.tsx',[
+ ["if(!await camera.open())return;if(!mounted.current)return;const media=camera.stream();","if(!await camera.open())return;if(!await camera.ensureAudio()){camera.release();return;}if(!mounted.current)return;const media=camera.stream();"]
+]);
