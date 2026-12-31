@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.nexuschat.app",
+      "sha256_cert_fingerprints": ["7D:89:90:6A:01:8E:95:DB:02:B4:DD:37:04:21:4D:45:82:A0:BD:2C:7D:C7:46:F2:E6:13:2D:D3:B8:17:D3:21"]
+    }
+  }
+]

@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Nexus Chat</string>
+    <string name="launch_url" translatable="false">https://nexus-chat-nc.web.app/</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://nexus-chat-nc.web.app\"}}]</string>
+    <color name="nexus_background">#10141D</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nexus_background</item>
+        <item name="android:statusBarColor">@color/nexus_background</item>
+        <item name="android:navigationBarColor">@color/nexus_background</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
