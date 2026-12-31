@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {X,Camera,ScanFace,Video,Square,Send,RotateCcw} from 'lucide-react';
 import {useRecordingCamera,RecordingCameraSwitch} from './useRecordingCamera';
-export default function CameraCapture({onClose,onSend,onVideo,statusPreview=false}:{statusPreview?:boolean;onVideo?:()=>void;onClose:()=>void;onSend:(file:File,type:'image'|'video')=>Promise<void>}){
+export default function CameraCapture({onClose,onSend,onVideo,statusPreview=false,gallery}:{gallery?:React.ReactNode;statusPreview?:boolean;onVideo?:()=>void;onClose:()=>void;onSend:(file:File,type:'image'|'video')=>Promise<void>}){
  const [state,setState]=useState<'idle'|'live'|'recording'|'review'|'sending'>('idle'),[error,setError]=useState(''),[seconds,setSeconds]=useState(0),[captured,setCaptured]=useState<{blob:Blob;url:string;type:'image'|'video'}>(),[ready,setReady]=useState(false);
  const preview=useRef<HTMLVideoElement>(null),recorder=useRef<MediaRecorder|undefined>(undefined),chunks=useRef<Blob[]>([]),url=useRef(''),mounted=useRef(true),sending=useRef(false);
  const camera=useRecordingCamera(preview);
@@ -28,6 +28,7 @@ export default function CameraCapture({onClose,onSend,onVideo,statusPreview=fals
   <video ref={preview} hidden={state==='idle'||!!captured} autoPlay muted playsInline onCanPlay={()=>setReady(true)}/>
   {captured&&(captured.type==='image'?<img src={captured.url} alt="Vista previa de la foto"/>:<video src={captured.url} controls playsInline/>)}
   {state==='recording'&&<p role="status">Grabando · {seconds} / 60 s</p>}{(error||camera.error)&&<p role="alert">{error||camera.error}</p>}
+  {(state==='idle'||state==='live')&&!camera.busy&&gallery}
   <div className="feature-actions">
    {['idle','live','recording'].includes(state)&&<RecordingCameraSwitch facing={camera.facing} busy={camera.busy} onClick={()=>void camera.flip()}/>}
    {state==='live'&&<><button type="button" disabled={!ready||camera.busy} onClick={()=>{const video=preview.current;if(!video?.videoWidth)return;const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d')!.drawImage(video,0,0);canvas.toBlob(blob=>{if(blob)review(blob,'image');},'image/jpeg',0.9);}}><Camera/>Tomar foto</button><button type="button" disabled={!ready||camera.busy} onClick={record}><Video/>Grabar video</button></>}
