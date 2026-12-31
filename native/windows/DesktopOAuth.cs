@@ -42,33 +42,51 @@ internal static class DesktopOAuth
             ["access_type"] = "online"
         });
         using var browser = Process.Start(new ProcessStartInfo(authorize) { UseShellExecute = true });
-        string code;
         while (true)
         {
             ct.ThrowIfCancellationRequested();
             using var connection = await listener.AcceptTcpClientAsync(ct);
             using var requestDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
             requestDeadline.CancelAfter(TimeSpan.FromSeconds(6));
+            bool callbackAccepted = false;
             try
             {
                 using var stream = connection.GetStream();
                 var request = await ReadRequestAsync(stream, requestDeadline.Token);
                 if (!TryReadCallback(request, redirect, state, out string? receivedCode, out bool denied))
                 {
-                    await WritePageAsync(stream, false, false, requestDeadline.Token);
+                    await WritePageAsync(stream, OAuthCallbackPage.Outcome.Invalid, requestDeadline.Token);
                     continue;
                 }
-                try { await WritePageAsync(stream, !denied, true, requestDeadline.Token); }
-                catch (IOException) { /* A closed browser doesn't invalidate a verified callback. */ }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
-                if (denied) throw new OAuthException("Acceso cancelado. Puedes intentarlo nuevamente.");
-                code = receivedCode!;
-                break;
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
-            catch (IOException) { }
-        }
+                callbackAccepted = true;
+                if (denied)
+                {
+                    await TryWriteOutcomeAsync(stream, OAuthCallbackPage.Outcome.Cancelled, ct);
+                    throw new OAuthException("Acceso cancelado. Puedes intentarlo nuevamente.");
+                }
 
+                // A valid callback alone does not prove Google accepted the code.
+                // Keep the response open until the exchange and claim checks finish.
+                string idToken;
+                try
+                {
+                    idToken = await ExchangeCodeAsync(receivedCode!, verifier, nonce, redirect, ct);
+                }
+                catch
+                {
+                    await TryWriteOutcomeAsync(stream, OAuthCallbackPage.Outcome.Failed, ct);
+                    throw;
+                }
+                await TryWriteOutcomeAsync(stream, OAuthCallbackPage.Outcome.Received, ct);
+                return idToken;
+            }
+            catch (OperationCanceledException) when (!callbackAccepted && !ct.IsCancellationRequested) { }
+            catch (IOException) when (!callbackAccepted) { }
+        }
+    }
+
+    private static async Task<string> ExchangeCodeAsync(string code, string verifier, string nonce, string redirect, CancellationToken ct)
+    {
         using var handler = new HttpClientHandler { AllowAutoRedirect = false };
         using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(25) };
         using var body = new FormUrlEncodedContent(new Dictionary<string, string> {
@@ -129,17 +147,21 @@ internal static class DesktopOAuth
         catch (Exception e) when (e is ArgumentException or UriFormatException) { return false; }
     }
 
-    private static async Task WritePageAsync(NetworkStream stream, bool success, bool valid, CancellationToken ct)
+    private static async Task TryWriteOutcomeAsync(NetworkStream stream, OAuthCallbackPage.Outcome outcome, CancellationToken ct)
     {
-        string message = !valid ? "Esta solicitud no es válida." : success ? "Ya puedes volver a Nexus Chat para continuar." :
-            "No se autorizó el acceso. Puedes volver a Nexus Chat e intentarlo de nuevo.";
-        string html = "<!doctype html><html lang='es'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
-            "<title>Nexus Chat</title><body style='font-family:system-ui;max-width:36em;margin:5em auto;padding:1em;text-align:center'>" +
-            "<h1>Nexus Chat</h1><p>" + message + "</p></body></html>";
-        byte[] bytes = Encoding.UTF8.GetBytes(html);
-        string headers = "HTTP/1.1 " + (valid ? "200 OK" : "400 Bad Request") + "\r\nContent-Type: text/html; charset=utf-8\r\n" +
-            "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'\r\n" +
-            "X-Content-Type-Options: nosniff\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
+        using var writeDeadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        writeDeadline.CancelAfter(TimeSpan.FromSeconds(5));
+        try { await WritePageAsync(stream, outcome, writeDeadline.Token); }
+        catch (IOException) { /* Closing the browser does not invalidate an exchanged token. */ }
+        catch (OperationCanceledException) { }
+    }
+
+    private static async Task WritePageAsync(NetworkStream stream, OAuthCallbackPage.Outcome outcome, CancellationToken ct)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(OAuthCallbackPage.Render(outcome));
+        string headers = "HTTP/1.1 " + OAuthCallbackPage.HttpStatus(outcome) + "\r\nContent-Type: text/html; charset=utf-8\r\n" +
+            "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n" +
+            "X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nContent-Length: " + bytes.Length + "\r\nConnection: close\r\n\r\n";
         await stream.WriteAsync(Encoding.ASCII.GetBytes(headers).AsMemory(), ct);
         await stream.WriteAsync(bytes.AsMemory(), ct);
     }

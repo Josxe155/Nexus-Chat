@@ -31,6 +31,7 @@ jobs:
         env:
           VITE_NEXUS_NATIVE: '1'
       - run: node native/windows/test-desktop-css.mjs
+      - run: node native/windows/test-oauth-callback.mjs
       - name: Embed and compile Windows application
         shell: pwsh
         run: |
@@ -40,7 +41,7 @@ jobs:
           dotnet publish native/windows/NexusChat.csproj -c Release -r win-x64 -o compiled
           if ($LASTEXITCODE -ne 0) { throw 'Falló dotnet publish' }
           New-Item -ItemType Directory -Path output | Out-Null
-          Copy-Item compiled/Nexus-Chat-26.139.1.exe output/Nexus-Chat-26.139.1.exe
+          Copy-Item compiled/Nexus-Chat-26.139.2.exe output/Nexus-Chat-26.139.2.exe
       - name: Sign with persistent private test certificate
         shell: pwsh
         env:
@@ -58,10 +59,10 @@ jobs:
             if ($cert.Thumbprint -ne '43E146931B4473EAF869875D79883D8E3244D2AF') { throw 'La firma no coincide con el certificado de Nexus Chat' }
             $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
             if (!$signtool) { throw 'No se encontró SignTool' }
-            & $signtool.FullName sign /fd SHA256 /s My /sha1 $cert.Thumbprint /d 'Nexus Chat' output/Nexus-Chat-26.139.1.exe
+            & $signtool.FullName sign /fd SHA256 /s My /sha1 $cert.Thumbprint /d 'Nexus Chat' output/Nexus-Chat-26.139.2.exe
             if ($LASTEXITCODE -ne 0) { throw 'No se pudo firmar el EXE' }
             Export-Certificate -Cert $cert -FilePath output/Nexus-Chat-Windows.cer | Out-Null
-            $signature = Get-AuthenticodeSignature output/Nexus-Chat-26.139.1.exe
+            $signature = Get-AuthenticodeSignature output/Nexus-Chat-26.139.2.exe
             if ($signature.SignerCertificate.Thumbprint -ne $cert.Thumbprint -or $signature.Status -in @('HashMismatch','NotSigned')) { throw 'Firma no válida' }
             Write-Host "Firma incorporada; estado de confianza Windows: $($signature.Status)"
           } finally {
@@ -99,9 +100,9 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           openssl x509 -inform DER -in Nexus-Chat-Windows.cer -out "$RUNNER_TEMP/nexus-windows.pem"
           openssl x509 -in "$RUNNER_TEMP/nexus-windows.pem" -noout -fingerprint -sha256 | grep -qi '95:79:4C:5D:DD:37:79:97:3E:21:4F:BA:1C:AE:1A:CE:93:9B:E7:00:AD:01:C1:06:CE:7C:87:A6:07:CF:CC:80'
-          osslsigncode verify -CAfile "$RUNNER_TEMP/nexus-windows.pem" -in Nexus-Chat-26.139.1.exe
+          osslsigncode verify -CAfile "$RUNNER_TEMP/nexus-windows.pem" -in Nexus-Chat-26.139.2.exe
       - name: Publish verified Windows candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "windows-26.139.1-preview-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Nexus Chat Windows 26.139.1 · Preview' --notes 'EXE x64 firmado con certificado propio de prueba de Nexus Chat, no reconocido públicamente por Windows. La firma permite comprobar integridad con el certificado publicado; no instales el certificado en tu almacén de raíces de confianza. Requiere Microsoft Edge WebView2 Runtime. No se validaron todavía todas las funciones en un dispositivo físico. No modifica la versión web.' output/*.exe output/*.cer output/SHA256SUMS.txt
+          gh release create "windows-26.139.2-preview-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'Nexus Chat Windows 26.139.2 · Preview' --notes 'EXE x64 con pantalla personalizada de retorno desde Google, firmado con certificado propio de Nexus Chat, no reconocido públicamente por Windows. La firma permite comprobar integridad con el certificado publicado; no instales el certificado en tu almacén de raíces de confianza. Requiere Microsoft Edge WebView2 Runtime. No se validaron todavía todas las funciones en un dispositivo físico. No modifica la versión web.' output/*.exe output/*.cer output/SHA256SUMS.txt
