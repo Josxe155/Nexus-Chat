@@ -1,3 +1,4 @@
+import {InboxOverflow} from '../features/InboxOverflow';
 import ActionMenu from '../features/ActionMenu';
 import {mayEditMessage,deletionLabel} from '../features/messagePolicy';
 import {isChatRestricted} from '../features/chatRestrictions';
@@ -221,6 +222,8 @@ export default function ChatWindow({
   const sendingRef = useRef(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const chatMenuButton=useRef<HTMLButtonElement>(null);
+  const [extraActions,setExtraActions]=useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);const [headerMenuAt,setHeaderMenuAt]=useState({x:0,y:0});const jumpTarget=useRef<string|undefined>(undefined);
   useEffect(()=>{if(!showAttachMenu&&!showChatMenu)return;const close=(event:PointerEvent)=>{if((event.target as HTMLElement).closest('.attachment-panel,[role="menu"],.inbox-submenu-portal,[aria-label="Opciones del chat"],[title="Adjuntar archivo"]'))return;setShowAttachMenu(false);setShowChatMenu(false);};const timer=setTimeout(()=>document.addEventListener('pointerdown',close,true),0);return()=>{clearTimeout(timer);document.removeEventListener('pointerdown',close,true);};},[showAttachMenu,showChatMenu]);
   const [openMessageId, setOpenMessageId] = useState<string | null>(null);
@@ -242,6 +245,7 @@ export default function ChatWindow({
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messageAreaRef = useRef<HTMLDivElement | null>(null);
 
+  useMobileBack(showChatMenu&&extraActions,()=>setExtraActions(false),110);
   useMobileBack(showChatMenu||showAttachMenu||showEmojiPicker||isSearchingMessages||selectingMessages||selectedIds.length>0,()=>{setShowChatMenu(false);setShowAttachMenu(false);setShowEmojiPicker(false);setIsSearchingMessages(false);setSelectingMessages(false);setSelectedIds([]);},35);
   const contactBlocked=activeChat.kind!=='group'&&activeChat.kind!=='channel'&&activeChat.participants.some(uid=>uid!==currentUser.uid&&currentUser.privacy?.blockedIds?.includes(uid));
   const blockHistory=useContactBlockHistory(currentUser.uid,activeChat.id);
@@ -530,14 +534,46 @@ export default function ChatWindow({
           </button>
 
           <button 
-            onClick={event => {const rect=event.currentTarget.getBoundingClientRect();setHeaderMenuAt({x:rect.right-250,y:rect.bottom+5});setShowChatMenu(!showChatMenu);}}
+            ref={chatMenuButton} aria-haspopup="menu" aria-expanded={showChatMenu}
+            onClick={event => {setExtraActions(false);const rect=event.currentTarget.getBoundingClientRect();setHeaderMenuAt({x:rect.right-250,y:rect.bottom+5});setShowChatMenu(!showChatMenu);}}
             className="p-2 rounded-full cursor-pointer hover:bg-black/10 dark:hover:bg-white/10 active:scale-95 transition-all"
             title="Opciones del chat" aria-label="Opciones del chat"
           >
-            <MoreVertical className="w-4.5 h-4.5" />
+            {phoneExpressions?<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+              {[5,12,19].map(y=><circle key={y} cx="12" cy={y} r="1.85"/>)}
+            </svg>:<MoreVertical className="w-4.5 h-4.5" />}
           </button>
 
-          {showChatMenu && (
+          {showChatMenu && phoneExpressions && activeChat.kind!=='channel' && chatMenuButton.current ?
+            <InboxOverflow key={extraActions?'more':'chat'} anchor={chatMenuButton.current} uid={currentUser.uid}
+              label={extraActions?'Más acciones':'Opciones del chat'} close={()=>setShowChatMenu(false)}
+              entries={extraActions?[
+                {label:'Volver',action:()=>{setExtraActions(false);setShowChatMenu(true)}},
+                {label:'Seleccionar mensajes',action:()=>{setSelectingMessages(true);setSelectedIds([])}},
+                {label:isChatRestricted(currentUser.uid,activeChat.id)?'Dejar de restringir chat':'Restringir chat',action:()=>conversationAction('restrict')},
+                {label:'Exportar chat',action:()=>conversationAction('export')},
+                {label:'Vaciar chat',action:()=>conversationAction('clear')},
+                ...(activeChat.kind==='group'?[{label:'Salir del grupo',action:()=>openGroup('leave')}]:
+                  otherUser?.uid!==currentUser.uid?[{label:currentUser.privacy?.blockedIds?.includes(otherUser?.uid||'')?'Desbloquear':'Bloquear',action:()=>conversationAction('block')}]:[]),
+                {label:activeChat.kind==='group'?'Reportar grupo':'Reportar contacto',action:()=>conversationAction('report')},
+                ...(activeChat.kind!=='group'?[{label:'Eliminar chat',action:()=>conversationAction('delete')}]:[]),
+                {label:'Cerrar chat',action:onBack}
+              ]:[
+                {label:activeChat.kind==='group'?'Info. del grupo':'Info. del contacto',action:()=>{setContactView('info');setShowContact(true)}},
+                ...(activeChat.kind==='group'&&(activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanAdd)?
+                  [{label:'Añadir miembro',action:()=>openGroup('members')}]:[]),
+                {label:'Buscar',action:()=>setIsSearchingMessages(true)},
+                (personal.conversations[activeChat.id]?.mutedUntil||0)>Date.now()?
+                  {label:'Activar notificaciones',action:()=>changeConversation(currentUser.uid,activeChat.id,{mutedUntil:0}).catch(error=>setUploadError(error.message))}:
+                  {label:'Silenciar notificaciones',action:()=>setConversationTool('mute')},
+                ...(activeChat.kind!=='group'||activeChat.admins?.includes(currentUser.uid)||activeChat.membersCanEdit?
+                  [{label:'Mensajes temporales',action:()=>setConversationTool('temporary')}]:[]),
+                {label:'Estilo del chat',action:()=>setShowAppearance(true)},
+                {label:personal.conversations[activeChat.id]?.favorite?'Quitar de Favoritos':'Añadir a Favoritos',action:()=>conversationAction('favorite')},
+                {label:'Añadir a lista',action:()=>setConversationTool('lists')},
+                {label:'Más',next:true,action:()=>{setExtraActions(true);setShowChatMenu(true)}}
+              ]}/>
+          : showChatMenu && (
             <>
               
               <FloatingMenu at={headerMenuAt} onClose={()=>setShowChatMenu(false)} label="Opciones del chat">

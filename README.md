@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.137** separa las opciones de Chats, de los chats seleccionados y de la conversación abierta en el celular. Al cerrar el menú de selección se conservan los chats marcados. «Seleccionar todos» respeta el filtro actual. Dentro de una conversación, «Más» agrupa las acciones adicionales. «Crear acceso directo» permite copiar el enlace del chat para guardarlo como favorito en el navegador.
+
 La **26.136** renueva Estados en Novedades para celular. Incluye tarjetas, actualizaciones ocultas, filtros de archivos recientes, pausa en el visor y elección de público por publicación. «Mejores amigos» se guarda en este navegador y sirve para completar «Solo compartir con…». La difusión automática a otras aplicaciones y el reenvío de estados siguen sin estar disponibles.
 
 El público de un estado publicado puede reducirse al cambiar la privacidad, pero agregar un contacto o desbloquearlo no le da acceso a publicaciones anteriores. Se mantiene el límite de 500 destinatarios por estado. Referencias funcionales de [WhatsApp Messenger](https://blog.whatsapp.com/new-ways-to-enjoy-whatsapp-status) y [Meta](https://about.fb.com/news/2023/02/new-whatsapp-status-features/).
