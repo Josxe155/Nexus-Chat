@@ -29,3 +29,12 @@ test('El calendario conserva fechas UTC y codifica los campos por separado',()=>
  assert.equal(outlook.searchParams.get('enddt'),'1970-01-01T01:00:00.000Z');
  for(const end of [0,-10,NaN])assert.throws(()=>calendarURL('google',{...event,end}));
 });
+
+test('el perfil omite las dos redes retiradas y conserva los demás enlaces HTTPS',()=>{
+ for(const host of ['facebook.com','M.Facebook.com','fb.me','fb.com','www.instagram.com','Instagram.com.','instagr.am','ig.me']){
+  assert.equal(safeProfileLink('https://'+host+'/persona'),'');
+ }
+ for(const host of ['example.org','notinstagram.com','facebook.com.example.org']){
+  assert.equal(safeProfileLink('https://'+host+'/perfil'),'https://'+host+'/perfil');
+ }
+});

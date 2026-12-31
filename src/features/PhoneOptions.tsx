@@ -5,7 +5,7 @@ import {ArrowRight,Check,ChevronRight,Copy,FileKey2,Globe,KeyRound,Languages,Lin
 import {PhoneReferencePage} from './PhoneReference';
 import {SettingsDialog} from './MobileSettingsControls';
 import {copyText} from './copyText';
-import {calendarURL,strictPatch,safeProfileLink} from './phoneTools';
+import {calendarURL,strictPatch,safeProfileLink,hiddenProfileLink} from './phoneTools';
 import type {PrivacyOptions} from './privacy';
 
 export const offers={
@@ -60,12 +60,15 @@ function LocalLinks({uid}:{uid:string}){
  const [links,setLinks]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem(key)||'[]').filter((s:unknown)=>typeof s==='string'&&safeProfileLink(s)===s).slice(0,5)}catch{return []}});
  const [draft,setDraft]=useState(''),[notice,setNotice]=useState('');
  function save(next:string[]){
-  try{localStorage.setItem(key,JSON.stringify(next));setLinks(next);setDraft('');setNotice('')}
+  try{
+   const stored=JSON.parse(localStorage.getItem(key)||'[]');
+   const hidden=stored.filter((value:unknown)=>typeof value==='string'&&hiddenProfileLink(value));
+   localStorage.setItem(key,JSON.stringify([...next,...hidden]));setLinks(next);setDraft('');setNotice('')}
   catch{setNotice('No se pudo guardar en este navegador.')}
  }
  return <section>
  {links.map((s,i)=><div className="nt-row" key={s}><a href={s} rel="noopener noreferrer" target="_blank">{s}</a><button aria-label={'Copiar enlace '+(i+1)} onClick={()=>void copyText(s).then(()=>setNotice('Enlace copiado.'),()=>setNotice('No se pudo copiar.'))}><Copy/></button><button aria-label={'Quitar enlace '+(i+1)} onClick={()=>save(links.filter(x=>x!==s))}><Trash2/></button></div>)}
- {links.length<5&&<form onSubmit={e=>{e.preventDefault();const next=safeProfileLink(draft);if(!next||links.includes(next))setNotice('Escribe un enlace HTTPS nuevo y válido.');else save([...links,next])}}><input aria-label="Dirección del enlace" placeholder="https://" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={512}/><button className="nt-primary"><Plus/>Añadir enlace</button></form>}
+ {links.length<5&&<form onSubmit={e=>{e.preventDefault();const next=safeProfileLink(draft);if(hiddenProfileLink(draft))setNotice('Este sitio no está disponible para enlaces de perfil.');else if(!next||links.includes(next))setNotice('Escribe un enlace HTTPS nuevo y válido.');else save([...links,next])}}><input aria-label="Dirección del enlace" placeholder="https://" value={draft} onChange={e=>setDraft(e.target.value)} maxLength={512}/><button className="nt-primary"><Plus/>Añadir enlace</button></form>}
  {notice&&<p role="status">{notice}</p>}</section>
 }
 export function StrictPrivacy({privacy,apply}:{privacy:PrivacyOptions;apply:(value:Partial<PrivacyOptions>)=>Promise<boolean>}){

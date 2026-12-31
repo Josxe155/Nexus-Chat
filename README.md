@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.139** retira los dos accesos a historias de redes externas en Privacidad de estados. El perfil oculta los enlaces de esas redes sin borrar los registros locales. Se conservan los demás enlaces personales y el contenido de las conversaciones.
+
 La **26.138** deja únicamente el menú de tres puntos a la derecha de Nexus Chat. Actualiza Nuevo grupo, Nueva comunidad, Difusiones, Dispositivos vinculados, Destacado, Marcar todos como leídos, Privacidad de estados y Eventos. El contador de difusión mide mensajes encolados localmente y se guarda por cuenta en este navegador. En Eventos se puede elegir una conversación para crear una invitación y consultar llamadas programadas o sin respuesta.
 
 Cada navegador que abre esta versión con una sesión iniciada registra su navegador, sistema y actividad en un documento privado de la cuenta. El sistema y el navegador se estiman a partir de su identificación web. El alias se sincroniza y la actividad se actualiza con la página visible, aproximadamente cada cinco minutos. Las pestañas de una misma sesión comparten el registro si disponen de almacenamiento local. Borrar los datos del navegador puede dejar registros anteriores.

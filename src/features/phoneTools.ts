@@ -32,9 +32,16 @@ export function strictPatch(current:PrivacyOptions){
  if(!current.silenceUnknown)next.silenceUnknown=true;
  return next;
 }
+// Oculta los perfiles externos retirados sin modificar los enlaces enviados en chats.
+export function hiddenProfileLink(text:string){
+ try{
+  const host=new URL(text.trim()).hostname.replace(/\.+$/,'');
+  return /(^|\.)(facebook\.com|fb\.com|fb\.me|instagram\.com|instagr\.am|ig\.me)$/.test(host);
+ }catch{return false}
+}
 export function safeProfileLink(text:string){
  try{
   const url=new URL(text.trim());
-  return url.protocol==='https:'&&!url.username&&!url.password&&url.href.length<=512?url.href:'';
+  return url.protocol==='https:'&&!url.username&&!url.password&&url.href.length<=512&&!hiddenProfileLink(url.href)?url.href:'';
  }catch{return ''}
 }

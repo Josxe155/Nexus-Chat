@@ -106,8 +106,7 @@ export function StatusAudience({uid,contacts,privacy,saving,onSave,draft}:Props)
     {available.length>500&&<p>Cada estado admite hasta 500 destinatarios. Usa «Solo compartir con…» para elegirlos.</p>}
     {!draft&&<section className="status-sharing">
       <h3>Compartir</h3>
-      {['Permitir compartir','Historia de Facebook','Historia de Instagram'].map(label=>
-        <button key={label} type="button" disabled><span>{label}<small>No disponible</small></span><i/></button>)}
+      <button type="button" disabled><span>Permitir compartir<small>No disponible</small></span><i/></button>
     </section>}
     {error&&!list&&<p role="alert">{error}</p>}
     {list&&createPortal(<section className="status-people" role="dialog" aria-modal="true" aria-label="Elegir contactos">
