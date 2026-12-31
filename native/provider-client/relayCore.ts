@@ -1,5 +1,5 @@
 // Credential-free client transport. Provider secrets never enter an installed build.
-export type RelayOperation='assistant'|'transcribe'|'image'|'geminiReport';
+export type RelayOperation='assistant'|'transcribe'|'image'|'geminiReport'|'turn';
 type RelayUser={uid:string;getIdToken:()=>Promise<string>};
 type RelayOptions={url:string;currentUser:()=>RelayUser|null;fetcher?:typeof fetch};
 const MAX_MEDIA_BYTES=20*1024**2;
@@ -13,10 +13,11 @@ export function validRelayUrl(value:unknown):value is string {
 function relayError(code:unknown){
  switch(String(code).toLowerCase()){
   case 'unauthenticated':case 'invalid_token':case 'auth_required':return 'Inicia sesión para continuar.';
-  case 'rate_limit':case 'rate_limited':case 'quota_exceeded':case '429':return 'Hay muchas solicitudes. Inténtalo dentro de un momento.';
+  case 'rate_limit':case 'rate_limited':case 'quota_exceeded':case 'quota':case '429':return 'Hay muchas solicitudes. Inténtalo dentro de un momento.';
   case 'payment_required':case 'insufficient_balance':case '402':return 'El servicio no tiene saldo disponible.';
   case 'too_large':case 'payload_too_large':return 'El archivo supera el tamaño permitido.';
-  case 'invalid_argument':case 'invalid_payload':return 'La solicitud no es válida.';
+  case 'invalid_argument':case 'invalid_payload':case 'bad_request':return 'La solicitud no es válida.';
+  case 'forbidden':return 'No tienes acceso a esta función.';
   default:return neutral;
  }
 }

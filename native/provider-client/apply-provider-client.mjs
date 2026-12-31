@@ -21,6 +21,12 @@ const replacements={
       "export async function assistant(",
       "export async function staticRequest(",
       "export async function assistant(messages:any[],signal?:AbortSignal|null,options?:{maxTokens:number;requireComplete:boolean}){\n if(!Array.isArray(messages)||!messages.length||messages.length>20||messages.some(m=>!m||!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>8000)||messages.reduce((n,m)=>n+m.content.length,0)>24000)throw Error('La consulta es demasiado larga.');\n const value=await providerRelay<{text?:unknown}>('assistant',{messages:messages.map(({role,content})=>({role,content})),maxTokens:options?.maxTokens??1000,requireComplete:options?.requireComplete??false},signal,30000);\n if(typeof value.text!=='string'||!value.text.trim())throw Error(neutral);\n return {text:value.text.slice(0,20000)};\n }"
+    ],
+    [
+      "between",
+      " if(path==='/api/turn')",
+      " if(path==='/api/activity')",
+      " if(path==='/api/turn'){const value=await providerRelay<{iceServers?:unknown}>('turn',{},options.signal,15000);const servers=value.iceServers;if(!Array.isArray(servers)||!servers.length)throw Error('Conexión no disponible.');return result({iceServers:servers});}"
     ]
   ],
   "VoiceTranscript.tsx": [
@@ -41,7 +47,7 @@ const replacements={
       "between",
       "import services from '../public-services.json';",
       "function database(uid:string)",
-      "import {providerRelay,providerRelayReady,decodeRelayImage} from './providerRelay';\n export const imageCreationReady=providerRelayReady;\n export async function createAIImage(prompt:string,signal:AbortSignal){\n  if(!providerRelayReady())throw Error('La creación de imágenes todavía no está disponible.');\n  if(signal.aborted)throw new DOMException('Detenido','AbortError');\n  const value=await providerRelay<{mimeType?:unknown;base64?:unknown}>('image',{prompt:prompt.trim().slice(0,1800)},signal,120000);\n  if(signal.aborted)throw new DOMException('Detenido','AbortError');\n  return decodeRelayImage(value);\n }"
+      "import {providerRelay,providerRelayReady,decodeRelayImage} from './providerRelay';\n export const imageCreationReady=providerRelayReady;\n export async function createAIImage(prompt:string,signal:AbortSignal){\n  if(!providerRelayReady())throw Error('La creación de imágenes todavía no está disponible.');\n  if(signal.aborted)throw new DOMException('Detenido','AbortError');\n  const value=await providerRelay<{mimeType?:unknown;base64?:unknown}>('image',{prompt:prompt.trim().slice(0,600)},signal,120000);\n  if(signal.aborted)throw new DOMException('Detenido','AbortError');\n  return decodeRelayImage(value);\n }"
     ]
   ]
 };

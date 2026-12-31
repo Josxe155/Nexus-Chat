@@ -1,13 +1,14 @@
 /** Nexus Chat provider relay. Independent from FCM; no owner token, no secrets in source. */
 const PROJECT_ = 'nexus-chat-56d9d';
-const MAX_BODY_ = 4 * 1024 * 1024 + 32768;
-const MAX_AUDIO_ = 3 * 1024 * 1024;
+const MAX_AUDIO_ = 20 * 1024 * 1024;
+const MAX_BODY_ = Math.ceil(MAX_AUDIO_/3)*4 + 32768;
 const MAX_IMAGE_ = 2 * 1024 * 1024;
 const QUOTA_ = Object.freeze({
   auth: [600, 30, 0, 0],
   assistant: [120, 15, 12, 3],
   transcribe: [40, 6, 5, 1],
   image: [12, 1, 2, 1],
+  turn: [120, 15, 20, 4],
   geminiReport: [10, 2, 5, 1],
   groqChat: [100, 10, 10, 2],
   groqAudio: [40, 6, 5, 1],
@@ -49,7 +50,7 @@ function doPost(e) {
       !/^(application\/json|text\/plain)(?:;|$)/i.test(post.type||'')) fail_('BAD_REQUEST');
     let input;try {input=JSON.parse(post.contents);} catch (_) {fail_('BAD_REQUEST');}
     exact_(input,['op','idToken','payload']);
-    if(!['assistant','transcribe','image','geminiReport'].includes(input.op)) fail_('BAD_REQUEST');
+    if(!['assistant','transcribe','image','geminiReport','turn'].includes(input.op)) fail_('BAD_REQUEST');
     const payload=validatePayload_(input.op,input.payload);
     // Cheap validation and global auth quota before remote call; nothing is logged.
     const claims=precheckToken_(input.idToken);
@@ -63,6 +64,7 @@ function doPost(e) {
       case 'assistant': data=assistant_(payload,user.uid);break;
       case 'transcribe': data=transcribe_(payload,user.uid);break;
       case 'image': data=image_(payload);break;
+      case 'turn': data=turn_();break;
       case 'geminiReport': data=geminiReport_(payload,user,input.idToken);break;
     }
     return envelope_({ok:true,data:data});
@@ -72,6 +74,7 @@ function doPost(e) {
   }
 }
 function validatePayload_(op,p) {
+  if(op==='turn'){exact_(p,[]);return {};}
   if(op==='assistant') {
     exact_(p,['messages'],['maxTokens','requireComplete']);
     if(!Array.isArray(p.messages)||p.messages.length<1||p.messages.length>20)fail_('BAD_REQUEST');
@@ -262,6 +265,14 @@ function image_(p) {
     mime==='image/webp'&&at(0,'RIFF')&&at(8,'WEBP');
   if(!valid)fail_('PROVIDER');
   return {mimeType:mime,base64:Utilities.base64Encode(bytes)};
+}
+/** TURN credentials are delivered only to a verified Nexus user, never embedded in the build. */
+function turn_() {
+  if(!enabled_('METERED_TURN_ENABLED'))fail_('UNAVAILABLE');
+  const username=prop_('METERED_TURN_USERNAME'),credential=prop_('METERED_TURN_PASSWORD');
+  if(!/^[A-Za-z0-9_.:@+-]{1,256}$/.test(username)||!credential||credential.length>256||/[\r\n]/.test(credential))fail_('UNAVAILABLE');
+  const urls=['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'];
+  return {iceServers:[{urls:'stun:stun.relay.metered.ca:80'},...urls.map(url=>({urls:url,username:username,credential:credential}))]};
 }
 function verifyOwner_(user,idToken) {
   if(user.uid!==prop_('GEMINI_OWNER_UID'))fail_('FORBIDDEN');
