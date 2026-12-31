@@ -45,10 +45,10 @@ Elige tu dispositivo o [abre Nexus Chat en el navegador](https://nexus-chat-nc.w
 
 | Dispositivo | Descarga | Versión | Novedades |
 | --- | --- | --- | --- |
-| **Android** | [Descargar APK (8,7 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/android-26.139.3-candidate-7/Nexus-Chat-26.139.3.apk) | 26.139.3 · Prueba | [Notas de Android](https://github.com/Josxe155/Nexus-Chat/releases/tag/android-26.139.3-candidate-7) |
-| **Windows** | [Descargar EXE (59,4 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/native-preview-26.139-2/Nexus-Chat-26.139-preview.exe) | 26.139 · Prueba | [Notas de Windows](https://github.com/Josxe155/Nexus-Chat/releases/tag/native-preview-26.139-2) |
+| **Android** | [Descargar APK (8,9 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/android-26.139.7-candidate-11/Nexus-Chat-26.139.7.apk) | 26.139.7 · Prueba | [Notas de Android](https://github.com/Josxe155/Nexus-Chat/releases/tag/android-26.139.7-candidate-11) |
+| **Windows** | [Descargar EXE (59,4 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/windows-26.139.2-preview-5/Nexus-Chat-26.139.2.exe) | 26.139.2 · Preview | [Notas de Windows](https://github.com/Josxe155/Nexus-Chat/releases/tag/windows-26.139.2-preview-5) |
 
-**Windows** · El EXE de prueba 26.139 carece de firma digital Authenticode.
+**Windows** · EXE firmado con certificado propio. Windows puede mostrar advertencias de confianza.
 
 <!-- downloads:end -->
 
