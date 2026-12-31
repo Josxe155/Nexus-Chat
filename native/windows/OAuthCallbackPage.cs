@@ -65,7 +65,7 @@ internal static class OAuthCallbackPage
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<title>{{heading}} | Nexus Chat</title>
+<title>{{{heading}}} | Nexus Chat</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#10141d;color:#f2f5fc}
 *{box-sizing:border-box}
@@ -85,14 +85,14 @@ h1{font-size:clamp(1.6rem,5vw,2rem);line-height:1.2;letter-spacing:-.025em;margi
 </style>
 </head>
 <body>
-<main class="{{tone}}" aria-labelledby="heading">
-{{Logo.Value}}
+<main class="{{{tone}}}" aria-labelledby="heading">
+{{{Logo.Value}}}
 <p class="brand">Nexus Chat</p>
-<div class="status" aria-hidden="true">{{mark}}</div>
-<p class="label">{{label}}</p>
-<h1 id="heading">{{heading}}</h1>
-<p class="detail">{{detail}}</p>
-<p class="instruction">{{instruction}}</p>
+<div class="status" aria-hidden="true">{{{mark}}}</div>
+<p class="label">{{{label}}}</p>
+<h1 id="heading">{{{heading}}}</h1>
+<p class="detail">{{{detail}}}</p>
+<p class="instruction">{{{instruction}}}</p>
 <p class="note">Nexus Chat · Acceso desde la aplicación de escritorio</p>
 </main>
 </body>
