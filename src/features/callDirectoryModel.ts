@@ -84,3 +84,31 @@ export function phoneHistory(records: CallRecord[], chats: Chat[], users: UserPr
     return { ...bundle, calls };
   });
 }
+
+export function recentRecipients(
+  chats: Chat[],
+  uid: string,
+  people: UserProfile[],
+  frequent: UserProfile[],
+  now = Date.now(),
+) {
+  const eligible = new Set(people.map((p) => p.uid));
+  for (const p of frequent) eligible.delete(p.uid);
+  const byTarget = new Map<string, number>();
+  for (const c of chats) {
+    const last = c.lastMessage;
+    if (!last || !c.participants.includes(uid) || (last.expiresAt && last.expiresAt <= now)) continue;
+    let key: string;
+    if (c.kind === 'group' && c.id) key = 'g:' + c.id;
+    else if ((!c.kind || c.kind === 'direct') && c.participants.length === 2) {
+      const other = c.participants.find((id) => id !== uid);
+      if (!other || !eligible.has(other)) continue;
+      key = 'p:' + other;
+    } else continue;
+    byTarget.set(key, Math.max(last.timestamp, byTarget.get(key) ?? 0));
+  }
+  return [...byTarget]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([key]) => key);
+}

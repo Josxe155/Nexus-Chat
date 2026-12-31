@@ -6,6 +6,7 @@ import {
   selectablePeople,
   temporaryRoom,
   frequentIds,
+  recentRecipients,
   phoneHistory,
   validatePlan,
   callLink,
@@ -63,4 +64,19 @@ test('planning respects local time and invite expiry, and only opens local call 
   assert.equal(callLink(origin + '/?call=ab-1&extra=0', origin), origin + '/?call=ab-1');
   assert.equal(callLink('https://example.net/?call=id', origin), '');
   assert.equal(callLink(origin + '/?call=a/b', origin), '');
+});
+
+test('link picker lists recent chats once, skipping frequent, unavailable and expired targets', () => {
+  const people = ['one', 'two', 'three'].map((uid) => ({ uid })) as UserProfile[];
+  const chat = (id: string, timestamp: number, expiresAt?: number, kind = 'direct') =>
+    ({ id, kind, participants: ['me', id], lastMessage: { timestamp, expiresAt } }) as Chat;
+  const chats = [
+    chat('two', 1),
+    chat('one', 7),
+    chat('two', 6),
+    chat('three', 5, 100),
+    chat('missing', 9),
+    chat('team', 4, 200, 'group'),
+  ];
+  assert.deepEqual(recentRecipients(chats, 'me', people, [people[0]], 100), ['p:two', 'g:team']);
 });

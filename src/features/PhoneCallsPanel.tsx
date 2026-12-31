@@ -49,6 +49,7 @@ import {
   phoneHistory,
   callMatch,
   frequentIds,
+  recentRecipients,
   selectablePeople,
   maxGuests,
   temporaryRoom,
@@ -158,6 +159,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
     [when, setWhen] = useState(''),
     [mode, setMode] = useState<Mode>('video'),
     [planChat, setPlanChat] = useState('');
+  const [finding, setFinding] = useState(false);
   const [recipient, setRecipient] = useState(''),
     [copied, setCopied] = useState(false);
   const lock = useRef(false),
@@ -250,6 +252,11 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
     if (report) return setReport(undefined);
     if (extra) return setExtra(undefined);
     if (page === 'home') return setSearch(null);
+    if (page === 'send' && finding) {
+      setFinding(false);
+      setQuery('');
+      return;
+    }
     if (page === 'groups' && group) {
       setGroup();
       return;
@@ -430,7 +437,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
 
   function shortcut(label: string, icon: ReactNode, click: () => void, key = label) {
     return (
-      <button key={key} onClick={click}>
+      <button key={key} data-group={label === 'Grupo' || undefined} onClick={click}>
         <i>{icon}</i>
         <span>{label}</span>
       </button>
@@ -582,7 +589,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
   const searchBox =
     page === 'home'
       ? search !== null
-      : page === 'picker' || page === 'send' || page === 'groups' || page === 'favorites';
+      : page === 'picker' || (page === 'send' && finding) || page === 'groups' || page === 'favorites';
   const header = (
     <header>
       {(page !== 'home' || search !== null) && iconButton('Volver', <ArrowLeft />, back)}
@@ -590,7 +597,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
         <input
           type="search"
           placeholder="Nombre, número o @"
-          autoFocus={page === 'home'}
+          autoFocus={page === 'home' || page === 'send'}
           aria-label={page === 'home' ? 'Buscar en llamadas' : 'Buscar contactos'}
           value={page === 'home' ? search || '' : query}
           onChange={(e) => (page === 'home' ? setSearch(e.target.value) : setQuery(e.target.value))}
@@ -601,6 +608,12 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
       {page === 'home' &&
         search === null &&
         iconButton('Buscar en llamadas', <Search />, () => setSearch(''))}
+      {page === 'send' && !finding && (
+        <>
+          {iconButton('Nuevo contacto', <UserPlus />, () => setExtra('contact'))}
+          {iconButton('Buscar destinatarios', <Search />, () => setFinding(true))}
+        </>
+      )}
       {page === 'picker' && iconButton('Teclado', <Grip />, () => go('dialer'))}
       {page === 'home' &&
         search !== null &&
@@ -611,7 +624,16 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
     </header>
   );
   const empty = (text: string) => <p className="cd-empty">{text}</p>;
+  const recentKeys = page === 'send' && !query ? recentRecipients(chats, uid, people, frequent) : [];
+  const otherPeople = filtered.filter(
+    (p) => query || (!frequent.includes(p) && !recentKeys.includes('p:' + p.uid)),
+  );
+  const otherGroups = listedGroups.filter((g) => !recentKeys.includes('g:' + g.id));
+  const selectedName = recipient.startsWith('p:')
+    ? people.find((p) => p.uid === recipient.slice(2))?.nombre
+    : groups.find((g) => g.id === recipient.slice(2))?.title;
   const sendTo = async () => {
+    if (!selectedName) throw Error('Elige un destinatario disponible.');
     if (!link || !url || expired) throw Error('El enlace ya no está disponible.');
     const dest = recipient.startsWith('p:')
       ? await room(recipient.slice(2))
@@ -642,10 +664,10 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
       )
     ) : page === 'picker' && picked.length ? (
       addButtons('selección', callPicked)
-    ) : page === 'send' && recipient ? (
+    ) : page === 'send' && recipient && selectedName ? (
       <button className="cd-primary" disabled={busy} onClick={() => void run(sendTo)}>
         <Send />
-        Enviar enlace
+        <span className="cd-destination">Enviar a {selectedName}</span>
       </button>
     ) : null;
   const body = (
@@ -750,7 +772,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
       <main key={page} ref={scroll}>
         {page === 'home' && (
           <>
-            <nav aria-label="Accesos de llamadas" className="cd-rail">
+            <nav hidden={!!search} aria-label="Accesos de llamadas" className="cd-rail">
               {shortcut('Llamar', <Phone />, () => go('picker'))}
               {shortcut('Programar', <CalendarDays />, createPlan)}
               {shortcut('Teclado', <Grip />, () => go('dialer'))}
@@ -1095,7 +1117,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
             {url && !expired ? (
               <button className="cd-address" onClick={copy}>
                 <i>
-                  <ModeIcon />
+                  <ModeIcon fill="currentColor" />
                 </i>
                 <span>{url}</span>
               </button>
@@ -1130,7 +1152,13 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
                 Requerir aprobación para unirse
                 <small>La aprobación manual aún no está disponible en Nexus.</small>
               </span>
-              <Info />
+              <i
+                className="cd-switch"
+                role="switch"
+                aria-label="Aprobación manual"
+                aria-checked="false"
+                aria-disabled="true"
+              />
             </button>
             {url && !expired && (
               <>
@@ -1140,6 +1168,7 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
                   })}
                 {actionRow('Enviar enlace por Nexus Chat', <Send />, () => {
                   setRecipient('');
+                  setFinding(false);
                   go('send');
                 })}
                 {actionRow(copied ? 'Enlace copiado' : 'Copiar enlace', copied ? <Check /> : <Copy />, copy)}
@@ -1163,11 +1192,26 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
         )}
         {page === 'send' && (
           <>
-            {!query && <h2>Enviar a…</h2>}
-            {filtered.length > 0 && <h3>Contactos</h3>}
-            {filtered.map(row)}
-            {listedGroups.length > 0 && <h3>Grupos</h3>}
-            {listedGroups.map(groupRow)}
+            {!query && frequent.length > 0 && (
+              <>
+                <h3>Contactos frecuentes</h3>
+                {frequent.map(row)}
+              </>
+            )}
+            {recentKeys.length > 0 && (
+              <>
+                <h3>Chats recientes</h3>
+                {recentKeys.map((k) =>
+                  k.startsWith('g:')
+                    ? groupRow(groups.find((g) => g.id === k.slice(2))!)
+                    : row(people.find((p) => p.uid === k.slice(2))!),
+                )}
+              </>
+            )}
+            {otherPeople.length > 0 && <h3>{query ? 'Contactos' : 'Otros contactos'}</h3>}
+            {otherPeople.map(row)}
+            {otherGroups.length > 0 && <h3>Grupos</h3>}
+            {otherGroups.map(groupRow)}
             {!filtered.length && !listedGroups.length && empty('No hay destinatarios disponibles.')}
           </>
         )}
@@ -1346,9 +1390,10 @@ export default function PhoneCallsPanel({ user, users, chats, calls, openSetting
   return (
     <>
       {page === 'home' ? body : createPortal(body, document.body)}
-      {extra === 'contact' && <PhoneContactForm user={user} onClose={() => setExtra(undefined)} />}
+      {extra === 'contact' && <PhoneContactForm fromCalls user={user} onClose={() => setExtra(undefined)} />}
       {extra === 'qr' && (
         <ContactQrOverlay
+          fromCalls
           user={user}
           onClose={() => setExtra(undefined)}
           onContact={async (id) => {

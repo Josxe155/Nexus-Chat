@@ -720,3 +720,205 @@ html:root[data-nexus-surface='workspace'][data-nexus-mode][data-nexus-palette] {
     color-scheme: dark;
   }
 }
+html:root[data-nexus-surface='workspace'][data-nexus-mode][data-nexus-palette] {
+  & .cd-root {
+    & .cd-rail[hidden] {
+      display: none;
+    }
+    & .cd-rail button[data-group] i {
+      background: #9e70292e;
+      color: #e6a942;
+    }
+    & .cd-rail button[data-group] svg {
+      fill: currentColor;
+    }
+    & .cd-record small {
+      gap: 4px;
+    }
+    & .cd-record small svg {
+      width: 14px;
+      height: 14px;
+    }
+    & .cd-links .cd-address i {
+      width: 54px;
+      height: 54px;
+    }
+    & .cd-links .cd-action:has(.cd-switch) {
+      border-bottom: 1px solid var(--line);
+      padding-block: 8px 18px;
+      align-items: start;
+    }
+    & .cd-switch {
+      border: 2px solid var(--sub);
+      width: 48px;
+      border-radius: 22px;
+      padding: 3px;
+      flex: none;
+    }
+    & .cd-switch::before {
+      content: '−';
+      display: grid;
+      place-items: center;
+      color: var(--base);
+      background: var(--sub);
+      border-radius: 50%;
+      width: 19px;
+      height: 19px;
+    }
+    & .cd-destination {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    &[data-page='send'] header h1 {
+      flex: 1;
+    }
+    &[data-page='send'] header:has(input) {
+      margin: 4px 12px;
+      background: var(--box);
+      border-radius: 28px;
+    }
+    & .cd-person:after {
+      left: 76px;
+    }
+  }
+  & .pcm-new-contact[data-call-contact] {
+    & button.cd-contact-add {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      align-self: center;
+      margin: 0 auto 22px !important;
+      color: #16ae65 !important;
+      border: 1px solid #848d924f !important;
+      background: none !important;
+      border-radius: 32px !important;
+      min-height: 49px !important;
+      padding: 0 14px !important;
+      font-size: 15px !important;
+      max-width: 100%;
+    }
+    & .cd-contact-add svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+    }
+    & :is(.pcm-handle, .pcm-contact-number) {
+      width: calc(100% - 36px) !important;
+      margin-bottom: 24px !important;
+    }
+    & button.cd-remove-field {
+      display: grid !important;
+      place-items: center;
+      align-self: flex-end;
+      margin: -76px 0 32px auto !important;
+      min-height: 44px !important;
+      height: 44px !important;
+      min-width: 34px !important;
+      width: 34px !important;
+      color: #fa505d !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      font-size: 0 !important;
+      z-index: 1;
+    }
+  }
+}
+html:root[data-nexus-surface='workspace'][data-nexus-mode][data-nexus-palette] {
+  & .cd-root .cd-links button.cd-address i svg {
+    color: #0b1510 !important;
+    fill: #0b1510 !important;
+  }
+
+  & .pcm-new-contact[data-call-contact] button.cd-remove-field:before {
+    content: '−';
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: grid;
+    place-content: center;
+    font: 500 18px/1 Arial;
+  }
+  & .settings-center.phone-qr-page[data-call-profile] {
+    & .phone-qr-content {
+      padding-top: 4px !important;
+    }
+    & .phone-qr-card {
+      background: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 8px !important;
+      gap: 10px;
+    }
+    & .phone-qr-card .phone-qr-image {
+      width: min(46vw, 24dvh, 210px) !important;
+      height: auto !important;
+      aspect-ratio: 1;
+    }
+    & .phone-qr-card strong {
+      font: 500 17px/1.3 system-ui !important;
+    }
+    & .cd-profile-link {
+      display: block;
+      margin: 0 auto;
+      max-width: 95%;
+      color: var(--ui-positive);
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      background: none;
+      border: 0;
+      padding: 6px;
+      font-size: 15px;
+    }
+    & .phone-qr-tabs {
+      background: none !important;
+      border: 1px solid #848d9255 !important;
+    }
+    & .phone-qr-tabs button[aria-pressed='true'] {
+      background: var(--ui-soft) !important;
+      color: var(--ui-ink) !important;
+    }
+
+    & .phone-qr-tabs button {
+      font-size: clamp(12px, 3.6vw, 15px) !important;
+      white-space: nowrap;
+    }
+    & .cd-share-profile {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 4px;
+      padding: 18px 0 14px;
+      border-top: 1px solid #85898a40;
+    }
+    & .cd-share-profile strong {
+      grid-column: 1/-1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    & .cd-share-profile :is(button, a) {
+      padding: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      color: inherit;
+      text-decoration: none;
+      background: transparent;
+      border: none;
+    }
+    & .cd-share-profile svg {
+      border-radius: 50%;
+      background: #91989a26;
+      width: 46px;
+      height: 46px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+  }
+}

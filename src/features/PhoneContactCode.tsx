@@ -1,3 +1,5 @@
+import {copyText} from './copyText';
+import {Share2,MessageSquare,Copy,Mail} from 'lucide-react';
 import {makeShareCard} from '../interface/contactCard';
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, MoreVertical, ImageUp, ScanLine, QrCode, RotateCcw} from 'lucide-react';
@@ -56,7 +58,8 @@ export function ContactCodeLink({uid, onContact}: {uid: string; onContact: (uid:
   return <ContactCodeConfirmation token={token} uid={uid} onContact={onContact} onClose={()=>setToken(null)}/>;
 }
 
-export default function PhoneContactCode({user, photo, onBack, onContact, initialScan=false}: {
+export default function PhoneContactCode({user, photo, onBack, onContact, initialScan=false,fromCalls=false}: {
+  fromCalls?:boolean;
   user: UserProfile; photo: string; initialScan?: boolean; onBack: () => void; onContact: (uid: string) => Promise<void>;
 }) {
   const [token, setToken] = useState('');
@@ -138,10 +141,22 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
     }
   }
 
-  return <section className="settings-center mobile-settings phone-qr-page" aria-label="Código QR">
+  const profileURL=fromCalls && validContactCode(token) && !busy ? contactCodeURL(token):'';
+  const invitation=encodeURIComponent('Chatea conmigo en Nexus Chat '+profileURL);
+  async function shareProfile(copyOnly=false){
+    if(!profileURL)return;
+    setMessage('');
+    try {
+      if(!copyOnly&&navigator.share)await navigator.share({text:'Chatea conmigo en Nexus Chat',url:profileURL});
+      else {await copyText(profileURL);setMessage('Enlace copiado.');}
+    }catch(error){
+      if(!(error instanceof DOMException && error.name==='AbortError'))setMessage('No se pudo compartir el enlace.');
+    }
+  }
+  return <section data-call-profile={fromCalls||undefined} className="settings-center mobile-settings phone-qr-page"  aria-label="Código QR">
     <header className="settings-heading">
       <button type="button" aria-label="Volver del código QR" onClick={onBack}><ArrowLeft/></button>
-      <h2>Código QR</h2>
+      <h2>{fromCalls?'Comparte tu perfil':'Código QR'}</h2>
       {!scan&&<div className="phone-settings-actions" ref={menuRef}>
         <button type="button" aria-label="Compartir código QR" disabled={!shareCard||sharing||busy} onClick={()=>void share()}><ImageUp size={23}/></button>
         <button type="button" aria-label="Más opciones del código QR" aria-expanded={menu} onClick={()=>setMenu(!menu)}><MoreVertical size={22}/></button>
@@ -151,19 +166,27 @@ export default function PhoneContactCode({user, photo, onBack, onContact, initia
       </div>}
     </header>
     <nav className="phone-qr-tabs" aria-label="Código QR de contacto">
-      <button type="button" aria-pressed={!scan} onClick={()=>{setScan(false);setMenu(false);}}><QrCode/>Mi código</button>
-      <button type="button" aria-label="Escanear código" aria-pressed={scan} onClick={()=>{setScan(true);setMenu(false);}}><ScanLine/>Escanear</button>
+      <button type="button" aria-pressed={!scan} onClick={()=>{setScan(false);setMenu(false);}}>{fromCalls?'Compartir perfil':<><QrCode/>Mi código</>}</button>
+      <button type="button" aria-label="Escanear código" aria-pressed={scan} onClick={()=>{setScan(true);setMenu(false);}}>{fromCalls?'Escanear código':<><ScanLine/>Escanear</>}</button>
     </nav>
     <div className="settings-scroll">
       {scan?<PhoneContactScanner paused={!!target} onCode={setTarget}/>:<div className="phone-qr-content">
         <div className="phone-qr-card">
           <img className="phone-qr-avatar" src={photo} alt=""/>
           <strong>{user.nombre}</strong>
-          <small>Contacto de Nexus Chat</small>
+          {!fromCalls&&<small>Contacto de Nexus Chat</small>}
           {qr?<img className="phone-qr-image" src={qr} alt="Mi código QR de Nexus Chat"/>:<p role="status">{busy?'Preparando código QR…':'Código no disponible'}</p>}
         </div>
+        {profileURL&&<button className="cd-profile-link" type="button" onClick={()=>void shareProfile(true)} aria-label="Copiar enlace del perfil">{profileURL}</button>}
         <p>Comparte este código con las personas que quieras que puedan abrir un chat contigo en Nexus.</p>
         {message&&<p role="status">{message}</p>}
+        {profileURL&&<div className="cd-share-profile">
+          <strong>Enviar enlace por</strong>
+          <button type="button" onClick={()=>void shareProfile()}><Share2/>Compartir</button>
+          <a href={'sms:'+(/iPad|iPhone|iPod/.test(navigator.userAgent)?'&':'?')+'body='+invitation}><MessageSquare/>SMS</a>
+          <button type="button" onClick={()=>void shareProfile(true)}><Copy/>Copiar</button>
+          <a href={'mailto:?body='+invitation}><Mail/>Correo</a>
+        </div>}
         {!token&&!busy&&<button type="button" className="phone-settings-text-action" onClick={()=>void load()}>Reintentar</button>}
       </div>}
     </div>
