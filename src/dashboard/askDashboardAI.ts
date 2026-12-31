@@ -1,6 +1,7 @@
-import config from '../public-services.json';
-import {requestDashboardAnswer,type DashboardTools} from './geminiDashboard';
+import {providerRelay} from '../features/providerRelay';
+import {safeAdminAnswer} from './safeAdminAssistant';
+import type {OverviewSnapshot} from './Overview';
 
-export function askDashboardAI(question:string,context:string,signal:AbortSignal,tools?:DashboardTools){
- return requestDashboardAnswer(question,context,signal,{key:config.geminiKey,model:config.geminiModel},tools);
+export function askDashboardAI(question:string,snapshot:OverviewSnapshot|undefined,signal:AbortSignal){
+ return safeAdminAnswer(question,snapshot?.metrics,signal,(metrics,signal)=>providerRelay<{text?:unknown}>('geminiReport',{metrics},signal,40000));
 }

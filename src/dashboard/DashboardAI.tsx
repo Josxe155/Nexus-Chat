@@ -1,20 +1,16 @@
 import {isAssistantConfirmation,latestAssistantProposal,simpleConfirmationText,confirmationProposals as proposals} from './assistantConfirmation';
-import {createAssistantMediaReader,mediaDeclarations} from './assistantMedia';
 import {draftError,limitAnswer} from './assistantLimits';
 import {useEffect,useRef,useState} from 'react';
 import {Send,Sparkles,Square} from 'lucide-react';
 import type {Firestore} from 'firebase/firestore';
 import type {Database} from 'firebase/database';
 import type {User} from 'firebase/auth';
-import {createDashboardReader,dataMap,readDeclarations} from './aiReads';
-import {requestsImmediateAction} from './assistantActionCore';
-import {actionDeclarations,createAssistantActions,type AssistantAction} from './assistantActions';
-import {loadAssistantHistory,saveAssistantHistory,assistantContextHistory,localHistoryDeclaration,searchAssistantHistory,assistantAnchorValid,historyKey,clearAssistantHistory,type StoredTurn} from './assistantHistory';
+import {createAssistantActions,type AssistantAction} from './assistantActions';
+import {loadAssistantHistory,saveAssistantHistory,assistantAnchorValid,historyKey,clearAssistantHistory,type StoredTurn} from './assistantHistory';
 import {SpeakAnswer} from './dashboardSpeech';
 import TransientNotice from './TransientNotice';
 import {verifyDashboardAccess} from './session';
 import type {OverviewSnapshot} from './Overview';
-import {version} from '../webVersion.json';
 import {parseMessageEditCommand} from './messageEditCommand';
 import {editMessageByCommand} from './editMessage';
 import RichText from '../features/RichText';
@@ -35,7 +31,7 @@ export default function DashboardAI({db,rtdb,user,snapshot}:{db:Firestore;rtdb:D
   const prompt=question.trim();
   if(/^(?:borra|elimina|vac[ií]a|limpia)\s+(?:(?:el|este)\s+)?(?:historial|conversaci[oó]n)(?:\s+local)?(?:\s+(?:de\s+Nexus\s+Assistant|del\s+asistente))?\s*[.!]?$/iu.test(prompt)){clearAssistantHistory(user.uid);setQuestion('');return;}
   const controller=new AbortController();request.current=controller;
-  let timer=setTimeout(()=>controller.abort('timeout'),600000);const index=turns.length,plans:AssistantAction[]=[],executed:string[]=[];
+  const timer=setTimeout(()=>controller.abort('timeout'),600000);const index=turns.length,plans:AssistantAction[]=[];
   const complete=(text:string,actions:AssistantAction[]=plans)=>setTurns(previous=>previous.map((turn,i)=>i===index?{...turn,answer:limitAnswer(simpleConfirmationText(text)).text,...(actions.length?{actions}:{} )}:turn));
   const commit=()=>{clearTimeout(timer);setCommitting(true);};
   setTurns(previous=>[...previous,{question:prompt,answer:'',at:Date.now()}]);setQuestion('');setBusy(true);setError('');
@@ -50,31 +46,17 @@ export default function DashboardAI({db,rtdb,user,snapshot}:{db:Firestore;rtdb:D
    }
    const command=parseMessageEditCommand(prompt);
    if(command){complete(await editMessageByCommand(db,user,command,controller.signal,commit));return;}
-   const read=createDashboardReader(db,rtdb,user),readMedia=createAssistantMediaReader(db,rtdb,user);
-   const executeTool=async(name:string,args:Record<string,unknown>,signal:AbortSignal)=>{
-    if(name==='inspect_media')return readMedia(args,signal);
-    if(name==='search_local_history')return searchAssistantHistory(turns,args);
-    if(readDeclarations.some(declaration=>declaration.name===name))return read(name,args,signal);
-    const result=await actions.prepare(name,args,signal);
-    const plan=plans.find(plan=>plan.id===(result as any).id);
-    if(plan&&requestsImmediateAction(prompt,plan,args.execution)){
-     const text=await actions.execute(plan,signal,commit);plan.executedAt=Date.now();executed.push(text);
-     complete(executed.join('\n\n'));setCommitting(false);timer=setTimeout(()=>controller.abort('timeout'),600000);
-     return {executed:true,id:plan.id,message:text};
-    }
-    return result;
-   };
    const {askDashboardAI}=await import('./askDashboardAI');
-   const context=JSON.stringify({version:'v'+version,fecha:new Date().toISOString(),administradorActual:user.uid,mapa:dataMap,resumen:snapshot??null,conversacion:assistantContextHistory(turns)});
-   const result=await askDashboardAI(prompt,context,controller.signal,{declarations:[...readDeclarations,...mediaDeclarations,...actionDeclarations,localHistoryDeclaration],execute:executeTool});
-   if(!controller.signal.aborted)complete(result.text+(executed.length?'\n\nAcciones realizadas:\n'+executed.join('\n'): '')+proposals(plans)+(result.truncated?'\n\nNo se pudo completar toda la respuesta. Conservamos lo recibido; puedes pedir que continúe.':''));
-  }catch(failure){if(request.current===controller){if(plans.length)complete((executed.length?'Acciones completadas:\n\n'+executed.join('\n\n'):'Se prepararon los siguientes cambios. Aún no se han ejecutado.')+proposals(plans));setQuestion(prompt);setError(controller.signal.reason==='timeout'?'La consulta tardó demasiado. Puedes volver a intentarlo.':controller.signal.aborted?'Consulta cancelada.':failure instanceof Error?failure.message:'No se pudo completar la consulta.');}}
+   const result=await askDashboardAI(prompt,snapshot,controller.signal);
+   if(!controller.signal.aborted)complete(result.text);
+
+  }catch(failure){if(request.current===controller){if(plans.length)complete('Se prepararon los siguientes cambios. Aún no se han ejecutado.'+proposals(plans));setQuestion(prompt);setError(controller.signal.reason==='timeout'?'La consulta tardó demasiado. Puedes volver a intentarlo.':controller.signal.aborted?'Consulta cancelada.':failure instanceof Error?failure.message:'No se pudo completar la consulta.');}}
   finally{clearTimeout(timer);if(request.current===controller){request.current=null;setBusy(false);setCommitting(false);}}
  }
  return <section className="dashboard-ai dashboard-chat">
   <header className="dashboard-chat-header"><Sparkles size={20}/><div><h2>Nexus Assistant</h2><small>Administración de Nexus Chat</small></div></header>
   <div className="dashboard-ai-transcript" role="log" aria-label="Conversación de Nexus Assistant" aria-live="polite">
-   {!ready?<p>Cargando historial local…</p>:!turns.length&&<div className="dashboard-chat-welcome"><Sparkles size={36}/><h3>¿En qué te ayudo?</h3><p>Consulta, crea o modifica los datos de Nexus.</p></div>}
+   {!ready?<p>Cargando historial local…</p>:!turns.length&&<div className="dashboard-chat-welcome"><Sparkles size={36}/><h3>¿En qué te ayudo?</h3><p>Consulta cifras globales y analiza estadísticas. La IA no recibe conversaciones ni registros privados.</p></div>}
    {turns.map((turn,index)=><article key={index} className="dashboard-ai-turn"><div className="dashboard-ai-user-message"><RichText text={turn.question}/></div>{turn.answer&&<div className="report-preview" aria-label="Respuesta de Nexus Assistant"><strong>Nexus Assistant</strong><RichText text={simpleConfirmationText(turn.answer)}/></div>}</article>)}
    {busy&&<p className="assistant-working" role="status">{committing?'Ejecutando la acción…':'Nexus Assistant está trabajando…'}</p>}
    <div ref={bottom}/>
