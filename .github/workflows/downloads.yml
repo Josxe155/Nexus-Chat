@@ -3,6 +3,10 @@ on:
   release:
     types: [published, edited, deleted, unpublished]
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Nexus Chat · APK instalada', 'Nexus Chat · EXE firmado de prueba']
+    types: [completed]
+    branches: [native-apps]
   # También recoge archivos añadidos después de publicar o desde otro flujo.
   schedule:
     - cron: '17 6 * * *'
@@ -11,12 +15,14 @@ permissions:
 concurrency: nexus-readme-downloads
 jobs:
   downloads:
-    if: github.repository == 'Josxe155/Nexus-Chat'
+    if: github.repository == 'Josxe155/Nexus-Chat' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Comprobar selección de versiones y etiquetas
+        run: python3 scripts/test-downloads.py
       - name: Actualizar enlaces de Android y Windows
         env:
           GH_TOKEN: ${{ github.token }}

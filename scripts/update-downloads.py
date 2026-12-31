@@ -18,7 +18,7 @@ for page in json.load(sys.stdin):
                 continue
             version, ext = match.groups()
             ext = ext.lower()
-            key = (release["published_at"], asset["created_at"])
+            key = (tuple(map(int, version.split("."))), release["published_at"], asset["created_at"])
             if ext not in latest or key > latest[ext][0]:
                 latest[ext] = (key, release, asset, version)
 
@@ -31,12 +31,17 @@ for ext, platform in [("apk", "Android"), ("exe", "Windows")]:
     tag = quote(release["tag_name"], safe="")
     url = f"{base}/download/{tag}/{quote(asset['name'], safe='')}"
     size = f"{asset['size'] / 1000000:.1f}".replace(".", ",")
-    label = " · Prueba" if release["prerelease"] else ""
+    channel = (release.get("name") or "") + " " + release["tag_name"]
+    label = ""
+    if release["prerelease"]:
+        label = " · Beta" if "beta" in channel.lower() else " · Preview" if "preview" in channel.lower() else " · Prueba"
     rows.append(f"| **{platform}** | [Descargar {ext.upper()} ({size} MB)]({url}) | "
                 f"{version}{label} | [Notas de {platform}]({base}/tag/{tag}) |")
 
 if "exe" in latest and latest["exe"][2]["name"] == "Nexus-Chat-26.139-preview.exe":
     rows.extend(["", "**Windows** · El EXE de prueba 26.139 carece de firma digital Authenticode."])
+elif "exe" in latest and any(a.get("name") == "Nexus-Chat-Windows.cer" and a.get("state") == "uploaded" for a in latest["exe"][1]["assets"]):
+    rows.extend(["", "**Windows** · EXE firmado con certificado propio. Windows puede mostrar advertencias de confianza."])
 
 path = Path("README.md")
 text = path.read_text(encoding="utf-8")
