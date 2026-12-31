@@ -15,8 +15,8 @@ import {fileUsage,transferKey} from './transferUsage';
 import {useActiveLocations,stopLiveLocation} from './LiveLocation';
 import './mobile-settings.css';
 
-type Props={page:string;uid:string;go:(page:string)=>void;chooseAudience:(field:'lastSeen'|'photo'|'info'|'status'|'group')=>void;privacy:PrivacyOptions;updatePrivacy:(patch:Partial<PrivacyOptions>)=>void;audienceNames:Record<string,string>;duration:string;preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;notificationPreference:(patch:Partial<Preferences['notifications']>)=>void;mode:ThemeMode;updateMode:(mode:ThemeMode)=>void;pushControl:ReactNode;chatHistory:ReactNode;storageManage:ReactNode;appearancePreview:ReactNode};
-export const mobilePageTitles={...mobileHelpTitles,noticeBadge:'Contador del icono de la aplicación',appIcon:'Icono de la aplicación',appStyle:'Estilo de la aplicación',animation:'Animación',focus:'Horarios de enfoque',usage:'Uso de datos',livePrivacy:'Ubicación en tiempo real',lockPrivacy:'Bloqueo de aplicación',privacyContact:'Revisión de privacidad',privacyInfo:'Revisión de privacidad',privacyChats:'Revisión de privacidad',privacyAccount:'Revisión de privacidad',chatHistory:'Historial de chats',chatTransfer:'Transferir chats',storageTemporary:'Mensajes temporales',privacyContacts:'Contactos'};
+type Props={drivePanel?:ReactNode;page:string;uid:string;go:(page:string)=>void;chooseAudience:(field:'lastSeen'|'photo'|'info'|'status'|'group')=>void;privacy:PrivacyOptions;updatePrivacy:(patch:Partial<PrivacyOptions>)=>void;audienceNames:Record<string,string>;duration:string;preferences:Preferences;chatPreference:(patch:Partial<Preferences['chat']>)=>void;notificationPreference:(patch:Partial<Preferences['notifications']>)=>void;mode:ThemeMode;updateMode:(mode:ThemeMode)=>void;pushControl:ReactNode;chatHistory:ReactNode;storageManage:ReactNode;appearancePreview:ReactNode};
+export const mobilePageTitles={driveBackup:"Copia en Google Drive",...mobileHelpTitles,noticeBadge:'Contador del icono de la aplicación',appIcon:'Icono de la aplicación',appStyle:'Estilo de la aplicación',animation:'Animación',focus:'Horarios de enfoque',usage:'Uso de datos',livePrivacy:'Ubicación en tiempo real',lockPrivacy:'Bloqueo de aplicación',privacyContact:'Revisión de privacidad',privacyInfo:'Revisión de privacidad',privacyChats:'Revisión de privacidad',privacyAccount:'Revisión de privacidad',chatHistory:'Historial de chats',chatTransfer:'Transferir chats',storageTemporary:'Mensajes temporales',privacyContacts:'Contactos'};
 export const phoneSettingsPages=new Set([...Object.keys(mobilePageTitles),'appAppearance','chats','privacy','privacyReview','accessibility','help','notifications','storage','storageManage']);
 const options=(items:[string,string][])=>items.map(([value,label])=>({value,label}));
 const vibrations=options([['off','Desactivada'],['default','Predeterminada'],['short','Corta'],['long','Larga']]);
@@ -96,6 +96,7 @@ export default function MobileSettingsPages(p:Props){
       label={['Emojis','Stickers','GIF'][index]} icon={[Smile,Sticker,SquarePlay][index]}
       value={experience.mediaMotion?.[key]!==false} onChange={value=>saveExperience({mediaMotion:{...experience.mediaMotion,[key]:value}})}/>)}
   </>;break;
+ case 'driveBackup':content=p.drivePanel;break;
  case 'chats':content=
   <div className="phone-chat-settings">
     {group('Ajustes de chat',<>
@@ -109,7 +110,8 @@ export default function MobileSettingsPages(p:Props){
       value={preferences.chat.keepArchived!==false} onChange={keepArchived=>chatPreference({keepArchived})}/>)}
     <div className="phone-settings-group">
       <Row label="Tratamiento privado" icon={Shield} onClick={()=>go('privateData')}/>
-      <Row label="Copia de seguridad cifrada" icon={Lock} onClick={()=>go('backupKey')}/>
+      <Row label="Copia en Google Drive" detail="Guardar y descargar copias de tus chats" icon={HardDrive} onClick={()=>go('driveBackup')}/>
+      <Row label="Copia de seguridad cifrada"  icon={Lock} onClick={()=>go('backupKey')}/>
       <Row label="Transferir chats" icon={Smartphone} onClick={()=>go('chatTransfer')}/>
       <Row label="Historial de chats" icon={Archive} onClick={()=>go('chatHistory')}/>
     </div>

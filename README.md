@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.132** permite crear y descargar copias JSON en Ajustes → Chats → Copia en Google Drive desde el móvil. Usa Google Identity Services con el ID público web y el permiso `drive.appdata`. El proyecto de OAuth requiere Drive API habilitada y el origen HTTPS de Nexus autorizado. Las copias incluyen texto legible y referencias a archivos. Se excluyen chats restringidos y medios de una sola vista. La descarga es para consulta, sin importación automática.
+
 La [versión **26.131**](docs/MESSENGER-26.131.md) incorpora difusiones de texto, agenda local de Nexus AI, opciones de calendario y revisión de privacidad. La guía detalla qué requiere cada función móvil y qué servicios siguen pendientes.
 
 La [versión **26.130**](docs/MESSENGER-26.130.md) añade el teclado de llamadas de Nexus, el chat temporal de IA, la selección múltiple por pulsación larga y la edición local de la portada en el celular.
