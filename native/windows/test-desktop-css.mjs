@@ -15,6 +15,9 @@ assert.doesNotMatch(css,/@media\s*[^{}]*(?:max-width\s*:\s*1023px|hover\s*:\s*no
 const hook=readFileSync(join(root,'src/features/useDesktopWeb.ts'),'utf8');
 assert.match(hook,/return true/);
 assert.doesNotMatch(hook,/matchMedia|innerWidth/);
+const appearance=readFileSync(join(root,'src/features/Appearance.tsx'),'utf8');
+assert.doesNotMatch(appearance, /matchMedia\('\(min-width:1024px\) and \(hover:hover\)'\)/, 'Windows appearance selection must not change mode with viewport width/hover');
+assert.equal((appearance.match(/if\(chatId\)setView\('preview'\);/g) || []).length, 2, 'Both style restore and selection preserve the explicit per-chat preview');
 const parsed=postcss.parse(css);
 function matchesMedia(query,width){
  if(query.trim()==='not all')return false;
@@ -34,7 +37,7 @@ function ruleHas(selector,prop,value,width){
  });
  return found;
 }
-for(const width of [720,900,1366]){
+for(const width of [680,720,900,1366]){
  assert.equal(ruleHas(/^\.workspace-frame>\.mobile-hidden$/,'display',/^none$/,width),false,'Mobile-only hidden panes enabled at '+width);
  assert.equal(ruleHas(/^\.desktop-rail,\.desktop-welcome-actions(?:,.*)?$/,'display',/^none$/,width),false,'Desktop rail hidden at '+width);
  assert.ok(ruleHas(/^\.desktop-rail$/,'display',/^flex$/,width));

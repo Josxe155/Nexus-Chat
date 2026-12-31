@@ -38,6 +38,12 @@ writeFileSync(join(root,'src/features/useDesktopWeb.ts'),"if(typeof document!=='
 edit('src/features/mobileSettingsModel.ts',[
  ["export const mobileSettingsActive=()=>matchMedia(mobileSettingsQuery).matches;","export const mobileSettingsActive=()=>false;"]
 ]);
+// Desktop Settings already renders a live side preview; shrinking the window
+// must not open the phone-style standalone preview when choosing a preset.
+// Keep the explicit per-chat preview, which lacks the Settings side panel.
+edit('src/features/Appearance.tsx',[
+ ["if(chatId||!matchMedia('(min-width:1024px) and (hover:hover)').matches)setView('preview');","if(chatId)setView('preview');"]
+]);
 const expressions=join(root,'src/features/PhoneExpressionSheet.tsx');
 let expressionsSource=readFileSync(expressions,'utf8');
 const originalPhoneHook=/export function usePhoneExpressions\(\)\{[\s\S]*?\n\}/;

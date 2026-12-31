@@ -8,7 +8,7 @@ const FIRESTORE = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/
 const FCM = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
 const TRIGGER = 'nexusTick';
 const STATE = 'nexus-push-v2';
-const LIMIT = {lookbackMs:180000, events:30, recipients:40, sends:25, readsPerDay:18000, fetchesPerDay:9500, runtimeMsPerDay:65*60*1000};
+const LIMIT = {lookbackMs:180000, events:30, recipients:40, sends:25, messageQueries:4, messagesPerChat:8, expansionMs:5000, readsPerDay:18000, fetchesPerDay:9500, runtimeMsPerDay:65*60*1000};
 const CATEGORIES = ['messages','groups','statuses'];
 
 function decodeValue(v) {
@@ -29,18 +29,37 @@ function validChat(id){return typeof id==='string' && id.length>0 && id.length<=
 function validStatus(id){return typeof id==='string' && /^[A-Za-z0-9_-]{1,128}$/.test(id);}
 function unique(list){return [...new Set(Array.isArray(list)?list.filter(validUid):[])];}
 
-function eventsFrom(chats,statuses,now,minimum){
+function validRecentMessage(last,members,now,minimum){
+ return validUid(last.senderId)&&members.includes(last.senderId)&&Number.isFinite(last.timestamp)&&last.timestamp>=minimum&&last.timestamp<=now+30000&&
+   !last.deletedAt&&!(last.expiresAt&&last.expiresAt<=now);
+}
+function needsMessageExpansion(chat,now,minimum){
+ const last=chat.lastMessage||{},members=unique(chat.participants);
+ return validChat(chat.id)&&chat.kind!=='channel'&&Number.isFinite(last.timestamp)&&last.timestamp>=minimum&&last.timestamp<=now+30000&&
+   members.some(uid=>Number((chat.unreadCount||{})[uid])>1);
+}
+function eventsFrom(chats,statuses,now,minimum,expanded=new Map()){
  const events=[];
  for(const chat of chats){
-  const last=chat.lastMessage||{};
-  if(!validChat(chat.id)||!validUid(last.senderId)||!Number.isFinite(last.timestamp)||last.timestamp<minimum||last.timestamp>now+30000||
-      last.deletedAt||last.expiresAt&&last.expiresAt<=now||chat.kind==='channel')continue;
-  const members=unique(chat.participants);
-  if(!members.includes(last.senderId))continue;
-  const category=chat.kind==='group'?'groups':'messages';
-  const recipients=members.filter(uid=>uid!==last.senderId&&Number((chat.unreadCount||{})[uid])>0);
-  if(!recipients.length)continue;
-  events.push({id:'chat:'+chat.id+':'+(last.id||last.timestamp),chat:chat.id,messageId:validStatus(last.id)?last.id:'',from:last.senderId,category,recipients,at:last.timestamp,path:'/?chat='+encodeURIComponent(chat.id),tag:'chat-'+chat.id});
+  if(!validChat(chat.id)||chat.kind==='channel')continue;
+  const members=unique(chat.participants),last=chat.lastMessage||{},category=chat.kind==='group'?'groups':'messages';
+  // Detailed recent documents override the preview, including authoritative deletion/expiry.
+  // Retain the latest preview when the bounded query wasn't attempted or doesn't include it.
+  const recent=expanded.get(chat.id)||[],messages=new Map();
+  for(const row of recent)if(validStatus(row.id))messages.set(row.id,row);
+  const lastKey=last.id||last.timestamp;
+  if(!messages.has(lastKey))messages.set(lastKey,last);
+  const ordered=[...messages.values()].filter(row=>validRecentMessage(row,members,now,minimum)).sort((a,b)=>b.timestamp-a.timestamp);
+  // Respect the unread count even when a recipient disabled read receipts. Do not resurrect
+  // earlier read messages simply because a newer message arrived during the polling window.
+  const remaining=new Map(members.map(uid=>[uid,Math.max(0,Number((chat.unreadCount||{})[uid])||0)]));
+  for(const row of ordered){
+   const recipients=members.filter(uid=>uid!==row.senderId&&remaining.get(uid)>0&&row.timestamp>=Number((chat.historyStartsAt||{})[uid]||0)&&
+    !(Number((row.readBy||{})[uid])>0));
+   for(const uid of recipients)remaining.set(uid,remaining.get(uid)-1);
+   if(!recipients.length)continue;
+   events.push({id:'chat:'+chat.id+':'+(row.id||row.timestamp),chat:chat.id,messageId:validStatus(row.id)?row.id:'',from:row.senderId,category,recipients,at:row.timestamp,path:'/?chat='+encodeURIComponent(chat.id),tag:'chat-'+chat.id});
+  }
  }
  for(const status of statuses){
   if(!validStatus(status.id)||!validUid(status.owner)||!Number.isFinite(status.createdAt)||status.createdAt<minimum||status.createdAt>now+30000||!Number.isFinite(status.expiresAt)||status.expiresAt<=now)continue;
@@ -104,6 +123,24 @@ function queryDocuments(url,token,body,s){
  s.reads-=Math.max(0,expected-Math.max(1,docs.length));
  return docs;
 }
+function expandRecentMessages(chats,token,s,start,minimum){
+ const expanded=new Map();let queried=0;
+ for(const chat of chats){
+  if(queried>=LIMIT.messageQueries||Date.now()-start>LIMIT.expansionMs||
+    s.reads+LIMIT.messagesPerChat>LIMIT.readsPerDay||s.fetches+1>=LIMIT.fetchesPerDay)break;
+  if(!needsMessageExpansion(chat,start,minimum))continue;
+  queried++;
+  // No text, media, profiles, or encryption keys are fetched by this path.
+  const body=query('messages','timestamp',minimum,['senderId','timestamp','deletedAt','expiresAt','readBy'],LIMIT.messagesPerChat);
+  try{expanded.set(chat.id,queryDocuments(FIRESTORE+'/chats/'+encodeURIComponent(chat.id)+':runQuery',token,body,s));}
+  catch(error){
+   // A failed optional expansion must not suppress the existing last-message notification path.
+   console.log('Nexus: consulta adicional de recibos no disponible.'+(error.status?' HTTP '+error.status:''));
+   break;
+  }
+ }
+ return expanded;
+}
 function recipientSettings(event,uid,token,s){
  const names=['projects/'+PROJECT+'/databases/(default)/documents/users/'+uid+'/private/privacy'];
  if(event.chat)names.push('projects/'+PROJECT+'/databases/(default)/documents/users/'+uid+'/conversations/'+event.chat);
@@ -130,12 +167,13 @@ function nexusTick(){
  try{
   if(!s.activationAt||s.runtime>=LIMIT.runtimeMsPerDay||s.reads>=LIMIT.readsPerDay||s.fetches>=LIMIT.fetchesPerDay){console.log('Emisor inactivo o límite preventivo alcanzado.');return;}
   const minimum=Math.max(s.activationAt,start-LIMIT.lookbackMs),token=ScriptApp.getOAuthToken();
-  const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount'],LIMIT.events);
+  const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount','historyStartsAt'],LIMIT.events);
   const statusQuery=query('statuses','createdAt',minimum,['owner','audienceIds','createdAt','expiresAt'],LIMIT.events);
   const chats=queryDocuments(FIRESTORE+':runQuery',token,chatQuery,s);
   const statuses=queryDocuments(FIRESTORE+':runQuery',token,statusQuery,s);
   chatCount=chats.length;statusCount=statuses.length;
-  const events=eventsFrom(chats,statuses,start,minimum);eventCount=events.length;
+  const expanded=expandRecentMessages(chats,token,s,start,minimum);
+  const events=eventsFrom(chats,statuses,start,minimum,expanded);eventCount=events.length;
   const devicesByUid={};
   loop: for(const event of events)for(const uid of event.recipients){
    if(++checked>LIMIT.recipients||attempts>=LIMIT.sends||Date.now()-start>20000)break loop;

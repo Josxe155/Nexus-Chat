@@ -5,8 +5,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Nexus-Chat-26.139.3</AssemblyName>
-    <Version>26.139.3</Version>
+    <AssemblyName>Nexus-Chat-26.139.4</AssemblyName>
+    <Version>26.139.4</Version>
     <Company>Nexus Chat</Company>
     <Product>Nexus Chat</Product>
     <Description>Nexus Chat para Windows</Description>
