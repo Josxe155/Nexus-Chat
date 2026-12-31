@@ -18,10 +18,11 @@ public final class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/index.html";
     private static final int FILE = 10, MEDIA = 11;
     private WebView web;
+    private NativeBridge bridge;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest mediaRequest;
 
-    private static boolean local(Uri uri) {
+    static boolean local(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 443);
     }
     private void external(Uri uri) {
@@ -31,7 +32,10 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        NativeNotices.channels(this);
         web = new WebView(this);
+        bridge = new NativeBridge(this);
+        bridge.attach(web);
         setContentView(web);
         web.setOnApplyWindowInsetsListener((view, insets) -> {
             if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -64,7 +68,7 @@ public final class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
                 if (!local(url)) return null;
-                WebResourceResponse res = loader.shouldInterceptRequest(url);
+                WebResourceResponse res = url.getPath() != null && url.getPath().startsWith("/native-media/") ? bridge.media(url) : loader.shouldInterceptRequest(url);
                 if (res != null) return res;
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
             }
@@ -100,7 +104,15 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
         });
-        if (state == null || web.restoreState(state) == null) web.loadUrl(START);
+        if (state == null || web.restoreState(state) == null) web.loadUrl(startFor(getIntent()));
+    }
+    private String startFor(Intent intent) {
+        String path = NativeNotices.safePath(intent == null ? null : intent.getStringExtra(NativeNotices.EXTRA_PATH));
+        return START + (path.startsWith("/?") ? path.substring(1) : "");
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent); setIntent(intent);
+        if (intent != null && intent.hasExtra(NativeNotices.EXTRA_PATH)) web.loadUrl(startFor(intent));
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -111,6 +123,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (bridge.permissionResult(code)) return;
         if (code != MEDIA || mediaRequest == null) return;
         boolean granted = results.length > 0;
         for (int result : results) granted &= result == PackageManager.PERMISSION_GRANTED;
@@ -122,6 +135,7 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (mediaRequest != null) mediaRequest.deny();
+        bridge.destroy();
         web.destroy();
         super.onDestroy();
     }

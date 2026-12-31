@@ -1,0 +1,211 @@
+package com.nexuschat.nativepreview;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.util.Size;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+import org.json.*;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+final class NativeBridge {
+    static final int GALLERY_PERMISSION = 40, NOTICE_PERMISSION = 41;
+    private static final int PAGE = 48, MAX_FILE = 20 * 1024 * 1024;
+    private final MainActivity activity;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final Map<String, Entry> entries = new ConcurrentHashMap<>();
+    private Pending galleryPermission, noticePermission;
+    private static final class Pending {
+        final String id; final JavaScriptReplyProxy reply;
+        Pending(String id, JavaScriptReplyProxy reply) { this.id = id; this.reply = reply; }
+    }
+    private static final class Entry {
+        final Uri uri; final String type; final long size; final long row;
+        Entry(Uri uri, String type, long size, long row) { this.uri = uri; this.type = type; this.size = size; this.row = row; }
+    }
+    NativeBridge(MainActivity activity) { this.activity = activity; }
+    void attach(android.webkit.WebView web) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+        WebViewCompat.addWebMessageListener(web, "NexusNative", Collections.singleton("https://appassets.androidplatform.net"),
+            (view, message, origin, mainFrame, reply) -> {
+                if (!mainFrame || !MainActivity.local(origin) || message.getData() == null) return;
+                try {
+                    JSONObject req = new JSONObject(message.getData());
+                    String id = req.getString("id"), op = req.getString("op");
+                    if (!id.matches("[a-zA-Z0-9_-]{1,80}")) return;
+                    switch (op) {
+                        case "gallery.list":
+                            final String kind = req.optString("kind", "all");
+                            final int offset = Math.max(0, Math.min(480, req.optInt("offset", 0)));
+                            worker.execute(() -> {
+                                try { result(id, reply, gallery(kind, offset)); }
+                                catch (Exception error) { error(id, reply, "No se pudo leer la galería autorizada."); }
+                            }); break;
+                        case "gallery.request":
+                            if (galleryPermission != null) { error(id, reply, "Ya hay una solicitud de fotos abierta."); break; }
+                            galleryPermission = new Pending(id, reply);
+                            activity.requestPermissions(galleryPermissions(), GALLERY_PERMISSION); break;
+                        case "auth.google":
+                            NativeGoogle.signIn(activity, new NativeGoogle.Callback() {
+                                public void success(String token) { result(id, reply, token); }
+                                public void failure(String message) { error(id, reply, message); }
+                            }); break;
+                        case "notifications.register":
+                            String uid = req.optString("uid");
+                            if (!uid.matches("[a-zA-Z0-9_-]{1,128}") || !"granted".equals(noticeState())) {
+                                error(id, reply, "Activa las notificaciones y abre una sesión."); break;
+                            }
+                            try {
+                                if (com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
+                                    error(id, reply, "Falta la configuración de Firebase para Android."); break;
+                                }
+                                NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true).apply();
+                                com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
+                                com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(activity, task -> {
+                                    if (task.isSuccessful()) result(id, reply, task.getResult());
+                                    else error(id, reply, "No se pudo obtener el registro de Firebase.");
+                                });
+                            } catch (Exception ex) { error(id, reply, "Firebase Cloud Messaging no está disponible."); }
+                            break;
+                        case "notifications.unregister":
+                            NexusMessagingService.preferences(activity).edit().clear().apply();
+                            try {
+                                if (!com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
+                                    com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(false);
+                                    com.google.firebase.messaging.FirebaseMessaging.getInstance().deleteToken();
+                                }
+                            } catch (Exception ignored) {}
+                            result(id, reply, true); break;
+                        case "notifications.status": result(id, reply, noticeState()); break;
+                        case "notifications.request":
+                            if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) {
+                                if (noticePermission != null) { error(id, reply, "Ya hay una solicitud abierta."); break; }
+                                noticePermission = new Pending(id, reply);
+                                activity.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTICE_PERMISSION);
+                            } else result(id, reply, noticeState());
+                            break;
+                        case "notifications.show":
+                            NativeNotices.show(activity, req.optString("category"), req.optString("title"), req.optString("body"), req.optString("tag"), req.optString("path"));
+                            result(id, reply, true); break;
+                        case "notifications.clear":
+                            ((NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE)).cancelAll();
+                            result(id, reply, true); break;
+                        default: error(id, reply, "Función nativa no disponible.");
+                    }
+                } catch (JSONException ignored) {}
+            });
+    }
+    private void result(String id, JavaScriptReplyProxy reply, Object data) {
+        activity.runOnUiThread(() -> {
+            try { reply.postMessage(new JSONObject().put("id", id).put("data", data).toString()); } catch (Exception ignored) {}
+        });
+    }
+    private void error(String id, JavaScriptReplyProxy reply, String message) {
+        activity.runOnUiThread(() -> {
+            try { reply.postMessage(new JSONObject().put("id", id).put("error", message).toString()); } catch (Exception ignored) {}
+        });
+    }
+    private boolean granted(String p) { return activity.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+    private String[] galleryPermissions() {
+        if (Build.VERSION.SDK_INT >= 34) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED};
+        if (Build.VERSION.SDK_INT >= 33) return new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO};
+        return new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
+    }
+    private String galleryState() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            boolean images = granted(Manifest.permission.READ_MEDIA_IMAGES), videos = granted(Manifest.permission.READ_MEDIA_VIDEO);
+            if (images && videos) return "full";
+            if (images || videos || (Build.VERSION.SDK_INT >= 34 && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))) return "partial";
+            return "denied";
+        }
+        return granted(Manifest.permission.READ_EXTERNAL_STORAGE) ? "full" : "denied";
+    }
+    private String noticeState() {
+        NotificationManager manager = (NotificationManager)activity.getSystemService(Context.NOTIFICATION_SERVICE);
+        return manager.areNotificationsEnabled() && (Build.VERSION.SDK_INT < 33 || granted(Manifest.permission.POST_NOTIFICATIONS)) ? "granted" : "denied";
+    }
+    boolean permissionResult(int code) {
+        if (code == GALLERY_PERMISSION) {
+            entries.clear();
+            Pending pending = galleryPermission; galleryPermission = null;
+            if (pending != null) result(pending.id, pending.reply, galleryState());
+            return true;
+        }
+        if (code == NOTICE_PERMISSION) {
+            Pending pending = noticePermission; noticePermission = null;
+            if (pending != null) result(pending.id, pending.reply, noticeState());
+            return true;
+        }
+        return false;
+    }
+    private JSONObject gallery(String kind, int offset) throws Exception {
+        String access = galleryState(); JSONArray items = new JSONArray();
+        if ("denied".equals(access)) { entries.clear(); return new JSONObject().put("access", access).put("items", items).put("more", false); }
+        if (offset == 0) entries.clear();
+        final String media = MediaStore.Files.FileColumns.MEDIA_TYPE;
+        final String condition = "image".equals(kind) ? media + "=1" : "video".equals(kind) ? media + "=3" : media + " IN (1,3)";
+        String[] projection = {MediaStore.Files.FileColumns._ID, MediaStore.Files.FileColumns.MEDIA_TYPE, MediaStore.MediaColumns.DISPLAY_NAME,
+                MediaStore.MediaColumns.MIME_TYPE, MediaStore.MediaColumns.SIZE};
+        Uri table = MediaStore.Files.getContentUri("external");
+        boolean more = false;
+        try (Cursor cursor = activity.getContentResolver().query(table, projection, condition, null, MediaStore.MediaColumns.DATE_ADDED + " DESC, " + MediaStore.Files.FileColumns._ID + " DESC")) {
+            if (cursor != null) {
+                int skipped = 0;
+                while (cursor.moveToNext()) {
+                    if (skipped++ < offset) continue;
+                    if (items.length() == PAGE) { more = true; break; }
+                    long row = cursor.getLong(0), size = cursor.getLong(4);
+                    boolean video = cursor.getInt(1) == 3;
+                    String mime = cursor.getString(3);
+                    if (mime == null || !(mime.startsWith("image/") || mime.startsWith("video/"))) continue;
+                    Uri uri = ContentUris.withAppendedId(video ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI, row);
+                    String key = UUID.randomUUID().toString();
+                    entries.put(key, new Entry(uri, mime, size, row));
+                    String base = "/native-media/" + key;
+                    items.put(new JSONObject().put("id", key).put("name", cursor.getString(2) == null ? "Archivo" : cursor.getString(2))
+                            .put("type", mime).put("size", size).put("thumb", base + "/thumb").put("file", base + "/file"));
+                }
+            }
+        }
+        return new JSONObject().put("access", access).put("items", items).put("more", more);
+    }
+    WebResourceResponse media(Uri uri) {
+        List<String> parts = uri.getPathSegments();
+        if (parts.size() != 3 || !"native-media".equals(parts.get(0)) || "denied".equals(galleryState())) return null;
+        Entry entry = entries.get(parts.get(1));
+        if (entry == null) return null;
+        try {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Cache-Control", "no-store");
+            headers.put("X-Content-Type-Options", "nosniff");
+            if ("thumb".equals(parts.get(2))) {
+                Bitmap thumbnail;
+                if (Build.VERSION.SDK_INT >= 29) thumbnail = activity.getContentResolver().loadThumbnail(entry.uri, new Size(180, 180), null);
+                else if (entry.type.startsWith("video/")) thumbnail = MediaStore.Video.Thumbnails.getThumbnail(activity.getContentResolver(), entry.row, MediaStore.Video.Thumbnails.MINI_KIND, null);
+                else thumbnail = MediaStore.Images.Thumbnails.getThumbnail(activity.getContentResolver(), entry.row, MediaStore.Images.Thumbnails.MINI_KIND, null);
+                if (thumbnail == null) return null;
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                try { thumbnail.compress(Bitmap.CompressFormat.JPEG, 75, bytes); } finally { thumbnail.recycle(); }
+                return new WebResourceResponse("image/jpeg", null, 200, "OK", headers, new ByteArrayInputStream(bytes.toByteArray()));
+            }
+            if (!"file".equals(parts.get(2)) || entry.size <= 0 || entry.size > MAX_FILE) return null;
+            // Do not construct content URIs from arbitrary JavaScript input; only use entries obtained via authorized MediaStore queries.
+            InputStream raw = activity.getContentResolver().openInputStream(entry.uri);
+            if (raw == null) return null;
+            headers.put("Content-Length", Long.toString(entry.size));
+            return new WebResourceResponse(entry.type, null, 200, "OK", headers, raw);
+        } catch (Exception inaccessible) { return null; }
+    }
+    void destroy() { entries.clear(); worker.shutdownNow(); }
+}

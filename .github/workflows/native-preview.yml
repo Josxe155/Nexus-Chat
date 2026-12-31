@@ -1,13 +1,18 @@
-name: Nexus Chat · compilación instalada
+name: Nexus Chat · APK instalada
 on:
   push:
     branches: [native-apps]
+    paths:
+      - 'native/android/**'
+      - '.github/workflows/native-preview.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  frontend:
+  android:
     runs-on: ubuntu-latest
+    outputs:
+      firebase_configured: ${{ steps.config.outputs.firebase_configured }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,25 +20,12 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: node native/android/apply-native-web.mjs
       - run: npm run lint
       - run: npm run build:hosting
         env:
           VITE_NEXUS_NATIVE: '1'
-      - run: test -s dist/index.html && test -s dist/release.json && grep -R -q 'El acceso con Google requiere configuración nativa' dist/assets
-      - uses: actions/upload-artifact@v4
-        with:
-          name: frontend
-          path: dist
-          retention-days: 7
-  android:
-    needs: frontend
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: frontend
-          path: dist
+      - run: test -s dist/index.html && test -s dist/release.json && grep -R -q 'Galería del dispositivo' dist/assets
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -44,55 +36,57 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build signed preview
+      - name: Configure Android client
+        id: config
         shell: bash
+        env:
+          FIREBASE_ANDROID: ${{ secrets.NEXUS_MOBILE_GOOGLE_SERVICES }}
+        run: |
+          set -euo pipefail
+          if [ -n "$FIREBASE_ANDROID" ]; then
+            printf '%s' "$FIREBASE_ANDROID" | base64 --decode > native/android/app/google-services.json
+            python3 - <<'PY'
+          import json
+          j=json.load(open('native/android/app/google-services.json'))
+          assert j['project_info']['project_id']=='nexus-chat-56d9d'
+          assert any(x['client_info']['android_client_info']['package_name']=='com.nexuschat.mobile' for x in j['client'])
+          print('Firebase Android cliente verificado')
+          PY
+            echo 'firebase_configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'firebase_configured=false' >> "$GITHUB_OUTPUT"
+            echo 'Compilación técnica sin configuración Android de Firebase; no se publica.'
+          fi
+      - name: Compile APK with persistent signing key
+        shell: bash
+        env:
+          NEXUS_RELEASE_KEYSTORE_B64: ${{ secrets.NEXUS_MOBILE_RELEASE_KEYSTORE }}
+          NEXUS_RELEASE_PASSWORD: ${{ secrets.NEXUS_MOBILE_RELEASE_PASSWORD }}
         run: |
           set -euo pipefail
           export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          export NEXUS_PREVIEW_KEYSTORE="$RUNNER_TEMP/nexus-preview.p12"
-          export NEXUS_PREVIEW_PASSWORD="$(openssl rand -hex 24)"
-          echo "::add-mask::$NEXUS_PREVIEW_PASSWORD"
-          keytool -genkeypair -storetype PKCS12 -keystore "$NEXUS_PREVIEW_KEYSTORE" -storepass "$NEXUS_PREVIEW_PASSWORD" -keypass "$NEXUS_PREVIEW_PASSWORD" -alias nexus-preview -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=Nexus Chat Preview"
+          umask 077
+          export NEXUS_RELEASE_KEYSTORE="$RUNNER_TEMP/nexus-mobile.p12"
+          test -n "$NEXUS_RELEASE_KEYSTORE_B64" && test -n "$NEXUS_RELEASE_PASSWORD"
+          printf '%s' "$NEXUS_RELEASE_KEYSTORE_B64" | base64 --decode > "$NEXUS_RELEASE_KEYSTORE"
           gradle -p native/android --no-daemon assembleRelease
           mkdir -p output
-          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.139-preview.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose output/Nexus-Chat-26.139-preview.apk
-          unzip -t output/Nexus-Chat-26.139-preview.apk
-          unzip -p output/Nexus-Chat-26.139-preview.apk assets/index.html | grep -q 'Nexus Chat'
-          unzip -Z1 output/Nexus-Chat-26.139-preview.apk | grep -q '^assets/assets/app-.*\.js$'
+          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.139.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.139.1.apk | tee "$RUNNER_TEMP/apk-signature.txt"
+          grep -iq '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3' "$RUNNER_TEMP/apk-signature.txt"
+          unzip -t output/Nexus-Chat-26.139.1.apk
+          unzip -p output/Nexus-Chat-26.139.1.apk assets/index.html | grep -q 'Nexus Chat'
+          unzip -Z1 output/Nexus-Chat-26.139.1.apk | grep -q '^assets/assets/app-.*\.js$'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.139.1.apk | grep -E "package: name='com.nexuschat.mobile'"
+          cd output && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: android-preview
-          path: output/*.apk
+          name: nexus-android
+          path: output/
           retention-days: 14
-  windows:
-    needs: frontend
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: frontend
-          path: dist
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Build Windows portable application
-        shell: pwsh
-        run: |
-          Compress-Archive -Path dist/* -DestinationPath native/windows/frontend.zip
-          dotnet publish native/windows/NexusChat.csproj -c Release -r win-x64 -o output
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $file = Get-Item output/Nexus-Chat-26.139-preview.exe
-          if ($file.Length -lt 1000000) { throw "Executable unexpectedly small" }
-          Get-FileHash $file -Algorithm SHA256
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-preview
-          path: output/Nexus-Chat-26.139-preview.exe
-          retention-days: 14
-  publish:
-    needs: [android, windows]
+  release:
+    needs: android
+    if: needs.android.outputs.firebase_configured == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -100,13 +94,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: '*-preview'
+          name: nexus-android
           path: output
-          merge-multiple: true
-      - name: Publish preview
+      - name: Publish Android candidate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd output
-          sha256sum *.apk *.exe > SHA256SUMS.txt
-          gh release create "native-preview-26.139-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat 26.139 · prueba instalada" --notes "Interfaz empaquetada localmente; no es un acceso directo. Versión de prueba: Google OAuth nativo, notificaciones, llamadas y pruebas físicas pendientes. APK firmada con clave temporal; EXE sin Authenticode. Requiere internet y WebView actualizado." ./*.apk ./*.exe SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release create "android-26.139.1-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.139.1 · candidato" --notes "Código actual empaquetado localmente, acceso autorizado a fotos y vídeos, notificaciones locales de Android, firma permanente y cliente de Firebase. Candidato: no se ha verificado todavía la autenticación ni la entrega automática de FCM en un dispositivo físico. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt

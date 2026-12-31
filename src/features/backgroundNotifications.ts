@@ -1,7 +1,7 @@
 export type BackgroundNotice={title:string;body:string;path?:string;tag?:string;category?:string;requireInteraction?:boolean;expiresAt?:number};
 let registration:Promise<ServiceWorkerRegistration>|undefined;
 export function backgroundRegistration(){
- if(import.meta.env.VITE_NEXUS_NATIVE==='1'||!isSecureContext||!('serviceWorker'in navigator))return Promise.reject(Error('background-unavailable'));
+ if(!isSecureContext||!('serviceWorker'in navigator))return Promise.reject(Error('background-unavailable'));
  return registration??=navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(error=>{registration=undefined;throw error;});
 }
 async function workerMessage(type:string,payload?:unknown){

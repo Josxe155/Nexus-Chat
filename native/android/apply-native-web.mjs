@@ -1,0 +1,67 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const base=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(base,'../..');
+function edit(file,changes){
+ const full=path.join(root,file);let source=fs.readFileSync(full,'utf8');
+ for(const [from,to] of changes){if(!source.includes(from))throw Error('No coincide '+file+': '+from.slice(0,100));source=source.replace(from,to);}
+ fs.writeFileSync(full,source);
+}
+const prefix=(line)=>[line,"import {nativeAvailable,nativeRequest} from './nativeBridge';\n"+line];
+for(const file of fs.readdirSync(path.join(base,'web')))fs.copyFileSync(path.join(base,'web',file),path.join(root,'src/features',file));
+edit('src/App.tsx', [["if (isSecureContext && 'serviceWorker' in navigator)","if (import.meta.env.VITE_NEXUS_NATIVE !== '1' && isSecureContext && 'serviceWorker' in navigator)"]]);
+edit('src/features/backgroundNotifications.ts',[["if(!isSecureContext||!('serviceWorker'in navigator))","if(import.meta.env.VITE_NEXUS_NATIVE==='1'||!isSecureContext||!('serviceWorker'in navigator))"]]);
+edit('src/components/AuthScreen.tsx', [
+ ["import {withSecondFactor} from '../features/secondFactor';","import {nativeGoogleSignIn} from '../features/nativeGoogle';\nimport {withSecondFactor} from '../features/secondFactor';"],
+ ["signInWithPopup(auth, provider)","nativeGoogleSignIn(auth)"]
+]);
+edit('src/features/StatusComposer.tsx', [
+ ["import {DraftAudience,type StatusChoice}","import {NativeGallery} from './NativeGallery';\nimport {nativeAvailable} from './nativeBridge';\nimport {DraftAudience,type StatusChoice}"],
+ ["{!displayed.length&&<div className=\"status-recents-empty\">","{mobile&&nativeAvailable()&&recentKind!=='audio/'&&<NativeGallery kind={recentKind==='image/'?'image':recentKind==='video/'?'video':'all'} onSelect={choose} onFallback={()=>picker.current?.click()}/>} {(!mobile||!nativeAvailable()||recentKind==='audio/')&&!displayed.length&&<div className=\"status-recents-empty\">"]
+]);
+edit('src/features/PhoneStatusComposer.tsx', [
+ ["import VoiceRecorder","import {NativeGalleryDialog} from './NativeGallery';\nimport {nativeAvailable} from './nativeBridge';\nimport VoiceRecorder"],
+ [" const textInput=useRef"," const [nativeGallery,setNativeGallery]=useState<'image'|'video'|null>(null);\n const textInput=useRef"],
+ ["onClick={()=>video.current?.click()}>Video","onClick={()=>nativeAvailable()?setNativeGallery('video'):video.current?.click()}>Video"],
+ ["onClick={()=>image.current?.click()}>Foto","onClick={()=>nativeAvailable()?setNativeGallery('image'):image.current?.click()}>Foto"],
+ ["</footer>{recording&&","</footer>{nativeGallery&&<NativeGalleryDialog kind={nativeGallery} onClose={()=>setNativeGallery(null)} onSelect={choose} onFallback={()=>nativeGallery==='image'?image.current?.click():video.current?.click()}/>} {recording&&"]
+]);
+edit('src/components/ChatWindow.tsx', [
+ ["import React","import {NativeGalleryDialog} from '../features/NativeGallery';\nimport {nativeAvailable} from '../features/nativeBridge';\nimport React"],
+ ["  const chooseFiles=(kind:","  const [nativeGallery,setNativeGallery]=useState(false);\n  const chooseFiles=(kind:"],
+ ["uploadKind.current=kind;const input=fileInputRef.current;","uploadKind.current=kind;if(kind==='media'&&nativeAvailable()){setNativeGallery(true);setShowAttachMenu(false);setAudioOptions(false);return;}const input=fileInputRef.current;"],
+ ["{pendingFiles.length>0&&!desktopWeb&&<div", "{nativeGallery&&<NativeGalleryDialog onClose={()=>setNativeGallery(false)} onSelect={file=>{setPendingFiles([file]);setUploadError('');}} onFallback={()=>{const input=fileInputRef.current;if(input){input.accept='image/*,video/*';input.click();}}}/>}\n      {pendingFiles.length>0&&!desktopWeb&&<div"]
+]);
+edit('src/features/push.ts',[
+ ["import {backgroundRegistration", "import {nativeAvailable,nativeNoticeGranted,requestNativeNotice,nativeRequest} from './nativeBridge';\nimport {syncNativePush,unregisterNativePush} from './nativePush';\nimport {backgroundRegistration"],
+ ["export function pushSupported(){return", "export function pushSupported(){if(nativeAvailable())return true;return"],
+ ["if(!pushSupported())throw Error('Abre la web mediante HTTPS o localhost para activar los avisos.');if(await Notification.requestPermission()", "if(nativeAvailable()){if(!await requestNativeNotice())throw Error('Permite las notificaciones de Nexus Chat en los ajustes de Android.');localStorage.setItem('nexus-local-notices','true');window.dispatchEvent(new Event('nexus:push-state'));return;}if(!pushSupported())throw Error('Abre la web mediante HTTPS o localhost para activar los avisos.');if(await Notification.requestPermission()"],
+ ["export async function disablePush(){localStorage.removeItem", "export async function disablePush(){if(nativeAvailable()){void nativeRequest('notifications.clear').catch(()=>{});await unregisterNativePush();}localStorage.removeItem"],
+ ["localStorage.getItem('nexus-local-notices')==='true'&&typeof Notification!=='undefined'&&Notification.permission==='granted'", "localStorage.getItem('nexus-local-notices')==='true'&&(nativeAvailable()?nativeNoticeGranted():typeof Notification!=='undefined'&&Notification.permission==='granted')"],
+ ["const prepare=()=>{if(active&&'serviceWorker'in navigator)","const prepare=()=>{if(active&&nativeAvailable())void syncNativePush(uid).catch(()=>{});if(active&&'serviceWorker'in navigator)"],
+ ["prepare();window.addEventListener('online',prepare);return()=>{active=false;window.removeEventListener('online',prepare);","prepare();window.addEventListener('online',prepare);window.addEventListener('nexus:push-state',prepare);return()=>{active=false;window.removeEventListener('online',prepare);window.removeEventListener('nexus:push-state',prepare);"],
+ ["if('serviceWorker'in navigator)void clearBackgroundNotices().catch(()=>{});};},[uid]);}", "if(nativeAvailable())void nativeRequest('notifications.clear').catch(()=>{});if('serviceWorker'in navigator)void clearBackgroundNotices().catch(()=>{});};},[uid]);}"]
+]);
+edit('src/features/Notifications.tsx', [
+ ["export function notifyLocal(", "import {nativeAvailable,showNativeNotice} from './nativeBridge';\nexport function notifyLocal("],
+ ["if(notice.category!=='calls'&&!notice.viaPush)playNoticeTone(notice.category);", "if(notice.category!=='calls'&&!notice.viaPush&&(!nativeAvailable()||!document.hidden))playNoticeTone(notice.category);"],
+ ["if(visible){showInternal();return;}if(pushEnabled()", "if(visible){showInternal();return;}if(nativeAvailable()){if(pushEnabled())void showNativeNotice({title,body,category:notice.category,tag:notice.tag,path:notice.path}).catch(()=>{});return;}if(pushEnabled()"]
+]);
+edit('src/features/browserPermissionReview.ts',[
+ ["export type ReviewedPermissionState", "import {nativeAvailable,refreshNativeNotice} from './nativeBridge';\nexport type ReviewedPermissionState"],
+ ["if(typeof Notification==='undefined')publish('notifications','unavailable');","if(nativeAvailable())void refreshNativeNotice().then(ok=>publish('notifications',ok?'granted':'waiting'));\n  else if(typeof Notification==='undefined')publish('notifications','unavailable');"]
+]);
+edit('src/features/SettingsCenter.tsx',[
+ ["<h3>Avisos del navegador</h3><p>Para recibir avisos, permite las notificaciones en el navegador y deja Nexus Chat abierto.</p>", "<h3>Notificaciones de Android</h3><p>Activa los avisos del sistema. Los avisos de esta versión se generan durante la sesión; el envío remoto requiere activar Firebase Cloud Messaging.</p>"],
+ ["<h3>Avisos del navegador</h3><p>Recibe avisos mientras Nexus siga abierto, incluso en otra pestaña. Si cierras la web, los avisos no están garantizados. Requieren permiso del navegador.</p>", "<h3>Notificaciones de Android</h3><p>Activa los avisos del sistema. El envío remoto con la app cerrada requiere Firebase Cloud Messaging.</p>"]
+]);
+for(const [file,from,to] of [
+ ['src/features/PhoneTwoStep.tsx','reauthenticateWithPopup(account, new GoogleAuthProvider())','nativeGoogleReauthenticate(account)'],
+ ['src/features/ApplicationLock.tsx','reauthenticateWithPopup(user,new GoogleAuthProvider())','nativeGoogleReauthenticate(user)'],
+ ['src/features/SettingsCenter.tsx','reauthenticateWithPopup(account,new GoogleAuthProvider())','nativeGoogleReauthenticate(account)']
+]){
+ const full=path.join(root,file), original=fs.readFileSync(full,'utf8');
+ if(!original.includes(from))throw Error('No coincide reautenticación: '+file);
+ fs.writeFileSync(full,"import {nativeGoogleReauthenticate} from './nativeGoogle';\n"+original.replace(from,to));
+}
+console.log('Adaptaciones de Android aplicadas únicamente a la copia de compilación.');

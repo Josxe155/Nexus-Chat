@@ -131,7 +131,7 @@ export default function App() {
 
   // Register service worker
   useEffect(() => {
-    if (import.meta.env.VITE_NEXUS_NATIVE !== '1' && isSecureContext && 'serviceWorker' in navigator) {
+    if (isSecureContext && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch((err) => {
         console.warn('Service worker registration failed:', err);
       });

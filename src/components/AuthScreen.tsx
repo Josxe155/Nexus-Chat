@@ -76,7 +76,6 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
   };
 
   const handleGoogleLogin = async () => {
-    if (import.meta.env.VITE_NEXUS_NATIVE === '1') { setError('El acceso con Google requiere configuración nativa y aún no está disponible en esta prueba. Usa tu cuenta de correo y contraseña, si tienes una.'); return; }
     setLoading(true);
     setError('');
     try {
