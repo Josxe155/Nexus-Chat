@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.135** ajusta el menú de tres puntos en Chats y Archivados al espacio disponible en pantalla. El indicador de Dispositivos vinculados desaparece al consultar esa opción en el navegador.
+
 La **26.134** actualiza la bandeja móvil de Chats. Los estados de contactos se despliegan desde las miniaturas superiores. La cámara abre el selector de estado y permite revisar una captura antes de publicarla. La búsqueda ofrece filtros horizontales y permite pasar una consulta a Nexus AI como borrador. El menú principal abre la creación de comunidades directamente.
 
 La **26.133** añade la verificación opcional con una aplicación autenticadora en Ajustes → Cuenta → Verificación en dos pasos. Se requiere correo verificado y confirmar la identidad. El QR y la clave de configuración se generan para esa cuenta y deben mantenerse privados. El acceso por correo o Google pide un código cuando la cuenta está protegida. Para cambiar de móvil, conserva el acceso al autenticador anterior hasta que puedas verificar el cambio. Requiere Identity Platform con TOTP habilitado.

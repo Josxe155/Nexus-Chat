@@ -60,12 +60,6 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
     }
     & .assistant-fab .assistant-bloom {display:block!important;width:26px!important;height:26px!important}
     & .mobile-fab-stack .new-chat-fab {height:56px!important;width:56px!important;border-radius:17px!important}
-    & .mobile-menu[role=menu] {
-      width:min(234px,calc(100vw - 20px))!important;right:9px!important;top:calc(50px + env(safe-area-inset-top))!important;
-      border-radius:14px!important;padding-block:6px!important;transform-origin:top right;box-shadow:0 5px 24px #0004!important;
-    }
-    & .mobile-menu[role=menu] button {min-height:47px!important;padding-inline:20px!important}
-    & .mobile-menu[role=menu] button:focus:not(:focus-visible) {outline:none!important;background:transparent!important}
     & .phone-archive-note {padding:16px 24px!important;font-size:14px!important;line-height:1.45!important;color:var(--ui-muted)!important}
   }
   & .phone-inbox-search[role=dialog] {
@@ -97,7 +91,7 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
   }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .messenger-phone[data-inbox] .mobile-menu[role=menu] {animation:inbox-popup .16s ease-out}
+  .inbox-overflow .inbox-options[role=menu] {animation:inbox-popup .16s ease-out}
   @keyframes inbox-popup {from {opacity:0;transform:scale(.91)}}
 }
 @media (prefers-reduced-motion:reduce) {
@@ -129,4 +123,44 @@ html:root[data-nexus-surface=workspace] .mobile-shell.messenger-phone:has(.mobil
   & .starred-messages>h2,
   & .mobile-header>button[aria-label="Buscar conversaciones"],
   & .mobile-header>button[aria-label="Abrir menú principal"] {display:none!important}
+}
+
+html:root[data-nexus-surface=workspace][data-nexus-mode] {
+  & .messenger-phone[data-inbox] .mobile-header .inbox-more {
+    display:grid!important;place-items:center;min-width:44px;min-height:44px;
+    padding:0!important;border-radius:50%;color:var(--ui-ink);
+  }
+  & .inbox-more svg circle {fill:currentColor;stroke:none}
+  & .inbox-overflow {
+    position:fixed;z-index:2100;isolation:isolate;overscroll-behavior:contain;
+    --sheet:#fff;--text:#151c20;--touch:#eef2f3;
+  }
+  &[data-nexus-mode=dark] .inbox-overflow {--sheet:#13181c;--text:#f8f9fa;--touch:#252c30}
+  & .inbox-overflow .inbox-dismiss {
+    position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;
+    background:transparent;touch-action:none;cursor:default;
+  }
+  & .inbox-overflow .inbox-options {
+    position:absolute;top:var(--menu-top);right:max(var(--menu-right),env(safe-area-inset-right));
+    box-sizing:border-box;width:15rem;max-width:calc(100% - var(--menu-right) - 8px - env(safe-area-inset-right));
+    max-height:calc(100% - var(--menu-top) - 8px - env(safe-area-inset-bottom));
+    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y;
+    padding:12px 0;border:none;border-radius:12px;transform-origin:top right;
+    background:var(--sheet);color:var(--text);box-shadow:0 3px 10px #0003,0 1px 3px #0002;
+  }
+  & .inbox-options button[role=menuitem] {
+    position:relative;display:block;width:100%;min-height:48px;box-sizing:border-box;
+    border:0;margin:0;padding:11px 14px 11px 25px;text-align:left;
+    font:400 1rem/1.4 Roboto,system-ui,sans-serif;letter-spacing:0;
+    color:inherit;background:none;white-space:normal;overflow-wrap:anywhere;
+    border-radius:0;-webkit-tap-highlight-color:transparent;
+  }
+  & .inbox-options button[role=menuitem]:focus:not(:focus-visible) {outline:none}
+  & .inbox-options button[role=menuitem]:active {background:var(--touch)}
+  & .inbox-options button[role=menuitem]:focus-visible {outline:2px solid var(--ui-positive);outline-offset:-3px}
+  & .inbox-options button[role=menuitem]:disabled {opacity:.55}
+  & .inbox-news-dot {
+    position:absolute;top:50%;left:9px;transform:translateY(-50%);
+    width:8px;height:8px;border-radius:50%;background:#ffbb34;
+  }
 }
