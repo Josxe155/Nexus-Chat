@@ -14,6 +14,7 @@ import androidx.webkit.WebViewAssetLoader;
 import java.util.ArrayList;
 
 public final class MainActivity extends Activity {
+    static volatile boolean visible;
     private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
     private static final String START = "https://" + HOST + "/";
     private static final int FILE = 10, MEDIA = 11, LOCATION = 12;
@@ -156,7 +157,10 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle out) { web.saveState(out); super.onSaveInstanceState(out); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @Override protected void onResume() { super.onResume(); visible=true; }
+    @Override protected void onPause() { visible=false; super.onPause(); }
     @Override protected void onDestroy() {
+        visible=false;
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (mediaRequest != null) mediaRequest.deny();
         bridge.destroy();

@@ -94,7 +94,11 @@ final class NativeBridge {
                                 if (com.google.firebase.FirebaseApp.getApps(activity).isEmpty()) {
                                     error(id, reply, "Falta la configuración de Firebase para Android."); break;
                                 }
-                                NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true).apply();
+                                JSONObject categories = req.optJSONObject("categories");
+                                JSONObject focus = req.optJSONObject("focus");
+                                android.content.SharedPreferences.Editor settings = NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true);
+                                for (String category : new String[]{"messages","groups","statuses","calls"}) settings.putBoolean("category."+category, categories!=null && categories.optBoolean(category,false));
+                                settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
                                 com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
                                 com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(activity, task -> {
                                     if (task.isSuccessful()) result(id, reply, task.getResult());

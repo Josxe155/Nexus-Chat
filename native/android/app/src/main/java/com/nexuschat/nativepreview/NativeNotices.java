@@ -42,7 +42,7 @@ final class NativeNotices {
         String safeTitle = title == null || title.isEmpty() ? "Nexus Chat" : title.substring(0, Math.min(120, title.length()));
         String safeBody = body == null ? "" : body.substring(0, Math.min(400, body.length()));
         builder.setSmallIcon(com.nexuschat.nativepreview.R.drawable.ic_notification).setColor(Color.rgb(0, 153, 232)).setContentTitle(safeTitle).setContentText(safeBody)
-            .setStyle(new Notification.BigTextStyle().bigText(safeBody)).setContentIntent(click).setAutoCancel(true)
+            .setStyle(new Notification.BigTextStyle().bigText(safeBody)).setContentIntent(click).setAutoCancel(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory("calls".equals(category) ? Notification.CATEGORY_CALL : Notification.CATEGORY_MESSAGE);
         if (Build.VERSION.SDK_INT < 26) builder.setDefaults(Notification.DEFAULT_ALL).setPriority("calls".equals(category) ? Notification.PRIORITY_HIGH : Notification.PRIORITY_DEFAULT);
         try { manager.notify(key, key.hashCode(), builder.build()); } catch (SecurityException ignored) {}

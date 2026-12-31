@@ -8,6 +8,15 @@ import java.util.Map;
 
 public final class NexusMessagingService extends FirebaseMessagingService {
     static SharedPreferences preferences(Context context) { return context.getSharedPreferences("nexus_native_notice", Context.MODE_PRIVATE); }
+    private static boolean focusActive(SharedPreferences prefs) {
+        String start=prefs.getString("focus.start",""),end=prefs.getString("focus.end","");
+        if(!start.matches("([01][0-9]|2[0-3]):[0-5][0-9]")||!end.matches("([01][0-9]|2[0-3]):[0-5][0-9]"))return false;
+        java.util.Calendar cal=java.util.Calendar.getInstance();
+        int current=cal.get(java.util.Calendar.HOUR_OF_DAY)*60+cal.get(java.util.Calendar.MINUTE);
+        int from=Integer.parseInt(start.substring(0,2))*60+Integer.parseInt(start.substring(3));
+        int to=Integer.parseInt(end.substring(0,2))*60+Integer.parseInt(end.substring(3));
+        return from<to?current>=from&&current<to:from>to&&(current>=from||current<to);
+    }
     @Override public void onMessageReceived(RemoteMessage message) {
         Map<String, String> data = message.getData();
         SharedPreferences prefs = preferences(this);
@@ -16,7 +25,11 @@ public final class NexusMessagingService extends FirebaseMessagingService {
         // Never show arbitrary remote message content or user names on the lock screen.
         // Sender must authenticate and authorize recipient membership before submitting a message.
         String category = data.get("category");
-        if (category == null) return;
+        if (category == null || !prefs.getBoolean("category."+category,false) || (!"calls".equals(category)&&focusActive(prefs))) return;
+        if (MainActivity.visible) return; // the active session already handles message alerts
+        String eventId=data.get("eventId");
+        if(eventId!=null && eventId.equals(prefs.getString("last-event."+category,""))) return;
+        if(eventId!=null) prefs.edit().putString("last-event."+category,eventId).apply();
         String text = "calls".equals(category) ? "Tienes una llamada." : "statuses".equals(category) ? "Tienes una actualización." : "Tienes un mensaje nuevo.";
         NativeNotices.show(this, category, "Nexus Chat", text, data.get("tag"), data.get("path"));
     }
