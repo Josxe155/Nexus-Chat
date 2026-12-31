@@ -1,3 +1,4 @@
+import {OfferPage} from './PhoneOptions';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bell, CalendarDays, MapPin, User, Video, ShieldCheck } from 'lucide-react';
 import type { UserProfile } from '../types';
@@ -17,6 +18,7 @@ export default function PhoneEventComposer({
   onClose: () => void;
   onSend: (file: File) => Promise<void>;
 }) {
+  const [calendar,setCalendar]=useState(false);
   const [name, setName] = useState(''),
     [description, setDescription] = useState(''),
     [start, setStart] = useState(localDate(Math.ceil((Date.now() + 3600000) / 3600000) * 3600000)),
@@ -36,9 +38,9 @@ export default function PhoneEventComposer({
     return () => clearTimeout(timer);
   }, [error]);
   useMobileBack(
-    true,
+    !calendar,
     () => {
-      if (!lock.current) onClose();
+      if(calendar)setCalendar(false);else if (!lock.current) onClose();
     },
     90,
   );
@@ -93,6 +95,8 @@ export default function PhoneEventComposer({
           <ArrowLeft />
         </button>
         <h2>Crea un evento</h2>
+        <button type="button" aria-label="Calendarios conectados" onClick={()=>setCalendar(true)}><CalendarDays/></button>
+        {calendar&&<OfferPage kind="calendar" close={()=>setCalendar(false)} event={{name,start:Date.parse(start),end:hasEnd?Date.parse(end):Date.parse(start)+3600000,description,place,link}}/>}
       </header>
       <main>
         <div className="event-preview">

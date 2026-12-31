@@ -1,3 +1,4 @@
+import {MonitorSmartphone,Languages,Users,Sparkles} from 'lucide-react';
 import {coverStyle} from "./PhoneCover";
 import {matchesSetting,settingsAliases,settingsLinks} from './phoneSettingsSearch';
 import {Fragment,useState} from 'react';
@@ -8,6 +9,7 @@ import {SettingsRow} from './MobileSettingsControls';
 
 const headings:Record<string,string>={account:'Cuenta y privacidad',lists:'Conversaciones',notifications:'Preferencias',help:'Ayuda e información'};
 const sections = [
+  ['devices','Dispositivos vinculados','Usar Nexus en otros dispositivos',MonitorSmartphone],
   ['account', 'Cuenta', 'Seguridad, correo y número de Nexus', KeyRound],
   ['privacy', 'Privacidad', 'Cuentas bloqueadas, mensajes temporales', Lock],
   ['lists', 'Listas', 'Administrar personas y grupos', List],
@@ -17,8 +19,11 @@ const sections = [
   ['notifications', 'Notificaciones', 'Tonos de mensajes, grupos y llamadas', Bell],
   ['storage', 'Almacenamiento y datos', 'Red y descarga automática', HardDrive],
   ['accessibility', 'Accesibilidad', 'Contraste y animación', Accessibility],
+  ['language','Idioma de la aplicación','Español',Languages],
+  ['parents','Controles parentales','Cuenta familiar',Users],
   ['help', 'Ayuda y comentarios', 'Centro de ayuda, comentarios, política de privacidad', HelpCircle],
   ['invite', 'Invitar amigos', 'Compartir enlace o código QR', UserPlus],
+  ['beta','Actualizaciones de la aplicación','Acceso anticipado',Sparkles],
   ['aboutWeb', 'Acerca de la web', 'Información de Nexus y actualizaciones', Info],
 ] as const;
 

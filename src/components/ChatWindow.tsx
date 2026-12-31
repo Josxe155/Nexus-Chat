@@ -6,6 +6,7 @@ import {Link as LinkIcon,Share2,Settings,Plus} from 'lucide-react';
 import {channelFollowers,channelKey,channelOwner} from '../features/channelModel';
 import {useChannelFollowerCount,useChannelReactions} from '../features/channels';
 import {canChannelReact,CHANNEL_PRESET_REACTIONS} from '../features/channelModel';
+import {PhoneContactSafety} from '../features/PhoneContactSafety';
 import PhoneBlockedChat,{PrivateBlockNotice} from '../features/PhoneBlockedChat';
 import {setContactBlocked,useContactBlockHistory,contactBlockTimeline} from '../features/contactBlocking';
 import {removeLoadedChatMedia} from '../features/mediaCache';
@@ -191,6 +192,7 @@ export default function ChatWindow({
   useEffect(()=>{const urls=pendingFiles.map(f=>URL.createObjectURL(f));setPreviewURLs(urls);return()=>urls.forEach(URL.revokeObjectURL);},[pendingFiles]);
   useEffect(()=>{const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setShowAttachMenu(false);setAudioOptions(false);setShowContacts(false);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[]);
   const chooseFiles=(kind:'document'|'media'|'audio')=>{uploadKind.current=kind;const input=fileInputRef.current;if(!input)return;input.accept=kind==='media'?'image/*,video/*':kind==='audio'?'audio/*':'';input.click();setShowAttachMenu(false);setAudioOptions(false);};
+  const [safety,setSafety]=useState<{mode:"block"|"report";chatId:string}>();
   const [showGroupSettings,setShowGroupSettings]=useState(false),[groupSection,setGroupSection]=useState('general'),[reporting,setReporting]=useState(false),[selectingMessages,setSelectingMessages]=useState(false);
   const openGroup=(page='general')=>{setGroupSection(page);setShowGroupSettings(true);};
   const [showStickers,setShowStickers]=useState(false);
@@ -390,7 +392,12 @@ export default function ChatWindow({
   };
 
   const searchableMessages=messages.filter(message=>!searchDate||new Date(message.timestamp).toLocaleDateString('en-CA')===new Date(searchDate+'T00:00:00').toLocaleDateString('en-CA'));
-  const conversationAction=(action:string)=>{if(action==='restrict'){window.dispatchEvent(new CustomEvent(restrictEvent,{detail:isChatRestricted(currentUser.uid,activeChat.id)?'disable':'setup'}));return;}if(action==='search'){setShowContact(false);setIsSearchingMessages(true);return;}if(action==='mute'||action==='lists'||action==='temporary'){setConversationTool(action);return;}if(action==='appearance'){setShowAppearance(true);return;}if(action==='report'){setReporting(true);return;}const perform=async()=>{if(action==='favorite')await changeConversation(currentUser.uid,activeChat.id,{favorite:!personal.conversations[activeChat.id]?.favorite});if(action==='export')await exportConversation(activeChat,currentUser,users,personal);if(action==='clear'&&confirm('¿Vaciar solo tu historial de esta conversación?'))await onClearChatHistory(activeChat.id);if(action==='delete'&&confirm('¿Eliminar esta conversación solo para ti?')){await clearForMe(currentUser.uid,activeChat,true);onBack();}if(action==='block'&&otherUser?.uid){if(blockOperation.current)return;const blocked=!!currentUser.privacy?.blockedIds?.includes(otherUser.uid);if(!confirm((blocked?'¿Desbloquear a ':'¿Bloquear a ')+otherUser.nombre+'?'))return;blockOperation.current=true;try{const updated=await setContactBlocked(currentUser,otherUser.uid,!blocked,activeChat.id);window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));}finally{blockOperation.current=false;}}};perform().catch(error=>setUploadError(error.message||'No se pudo completar la operación.'));};
+  const conversationAction=(action:string)=>{
+    if(phoneExpressions&&(action==='block'||action==='report')&&activeChat.kind!=='channel'&&activeChat.kind!=='group'&&otherUser?.uid&&otherUser.uid!==currentUser.uid){
+      setSafety({mode:action,chatId:activeChat.id});
+      return;
+    }
+    if(action==='restrict'){window.dispatchEvent(new CustomEvent(restrictEvent,{detail:isChatRestricted(currentUser.uid,activeChat.id)?'disable':'setup'}));return;}if(action==='search'){setShowContact(false);setIsSearchingMessages(true);return;}if(action==='mute'||action==='lists'||action==='temporary'){setConversationTool(action);return;}if(action==='appearance'){setShowAppearance(true);return;}if(action==='report'){setReporting(true);return;}const perform=async()=>{if(action==='favorite')await changeConversation(currentUser.uid,activeChat.id,{favorite:!personal.conversations[activeChat.id]?.favorite});if(action==='export')await exportConversation(activeChat,currentUser,users,personal);if(action==='clear'&&confirm('¿Vaciar solo tu historial de esta conversación?'))await onClearChatHistory(activeChat.id);if(action==='delete'&&confirm('¿Eliminar esta conversación solo para ti?')){await clearForMe(currentUser.uid,activeChat,true);onBack();}if(action==='block'&&otherUser?.uid){if(blockOperation.current)return;const blocked=!!currentUser.privacy?.blockedIds?.includes(otherUser.uid);if(!confirm((blocked?'¿Desbloquear a ':'¿Bloquear a ')+otherUser.nombre+'?'))return;blockOperation.current=true;try{const updated=await setContactBlocked(currentUser,otherUser.uid,!blocked,activeChat.id);window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));}finally{blockOperation.current=false;}}};perform().catch(error=>setUploadError(error.message||'No se pudo completar la operación.'));};
   const messageGroups = groupMessagesByDate(
     searchQuery.trim() 
       ? searchableMessages.filter(m => (m.content+' '+(m.fileName||'')).toLowerCase().includes(searchQuery.toLowerCase()) && (searchKind==='all'||m.type===searchKind||searchKind==='video'&&m.type==='video-note'||(searchKind==='links'&&/https?:\/\//.test(m.content)))) 
@@ -548,7 +555,7 @@ export default function ChatWindow({
  <button onClick={()=>{setShowChatMenu(false);onBack();}}><X size={17}/>Cerrar chat</button>
  <button onClick={()=>{conversationAction('clear');setShowChatMenu(false);}}><Trash2 size={17}/>Vaciar chat</button>
  {activeChat.kind==='group'?<button onClick={()=>{openGroup('leave');setShowChatMenu(false);}}><LogOut size={17}/>Salir del grupo</button>:otherUser?.uid!==currentUser.uid&&<button onClick={()=>{conversationAction('block');setShowChatMenu(false);}}><Shield size={17}/>{currentUser.privacy?.blockedIds?.includes(otherUser?.uid||'')?'Desbloquear a ':'Bloquear a '}{otherUser?.nombre||'este contacto'}</button>}
- <button onClick={()=>{setReporting(true);setShowChatMenu(false);}}><Flag size={17}/>{activeChat.kind==='group'?'Reportar grupo':'Reportar a '+(otherUser?.nombre||'este contacto')}</button>
+ <button onClick={()=>{conversationAction('report');setShowChatMenu(false);}}><Flag size={17}/>{activeChat.kind==='group'?'Reportar grupo':'Reportar a '+(otherUser?.nombre||'este contacto')}</button>
  {activeChat.kind!=='group'&&<button onClick={()=>{conversationAction('delete');setShowChatMenu(false);}}><Trash2 size={17}/>Eliminar chat</button>}
  </>}</FloatingMenu>
             </>
@@ -758,6 +765,17 @@ export default function ChatWindow({
       {showAppearance&&<div className="feature-backdrop"><section className="feature-dialog" role="dialog" aria-label="Personalizar chat"><button className="dialog-close" aria-label="Cerrar personalización" onClick={()=>setShowAppearance(false)}><X/></button><h2>Estilo de este chat</h2><AppearancePanel uid={currentUser.uid} chatId={activeChat.id}/></section></div>}
       {reactionInfo&&messages.find(message=>message.id===reactionInfo)&&<ReactionDetails at={reactionAt} message={messages.find(message=>message.id===reactionInfo)!} user={currentUser} users={users} onRemove={emoji=>handleReactionClick(reactionInfo,emoji)} onClose={()=>setReactionInfo(null)}/>}
       {reactionTarget&&activeChat.kind==='channel'&&activeChat.channelReactionMode==='preset'?<div className="reaction-picker-wrap channel-preset-reactions">{CHANNEL_PRESET_REACTIONS.map(emoji=><button key={emoji} onClick={()=>void handleReactionClick(reactionTarget,emoji).then(()=>{setReactionTarget(null);clearMobileSelection();}).catch(error=>setUploadError(error.message))}>{emoji}</button>)}<button aria-label="Cerrar reacciones" onClick={()=>setReactionTarget(null)}>×</button></div>:reactionTarget&&activeChat.channelReactionMode!=='none'&&<div className="reaction-picker-wrap"><EmojiPicker onClose={()=>setReactionTarget(null)} onSelect={emoji=>{void handleReactionClick(reactionTarget,emoji).then(()=>{setReactionTarget(null);if(!desktopWeb)clearMobileSelection();}).catch(()=>setUploadError('No se pudo guardar la reacción.'));}}/></div>}
+      {safety?.chatId===activeChat.id&&safety&&otherUser?.uid&&<PhoneContactSafety
+        mode={safety.mode} name={otherUser.nombre||'este contacto'} blocked={!!contactBlocked}
+        close={()=>setSafety(undefined)} report={()=>setReporting(true)}
+        change={async value=>{
+          if(blockOperation.current)throw Error();
+          blockOperation.current=true;
+          try{
+            const updated=await setContactBlocked(currentUser,otherUser.uid,value,activeChat.id);
+            window.dispatchEvent(new CustomEvent('nexus:profile-update',{detail:updated}));
+          }finally{blockOperation.current=false}
+        }}/>}
       {reporting&&<ConversationReport chat={activeChat} user={currentUser} messages={messages} onClose={()=>setReporting(false)}/>}
       {messageReport&&<MessageReport chatId={activeChat.id} message={messageReport} user={currentUser} name={users.find(person=>person.uid===messageReport.senderId)?.nombre||'este contacto'} onClose={()=>setMessageReport(null)}/>}
       {transcriptSource&&<VoiceTranscriptDialog src={transcriptSource} onClose={()=>setTranscriptSource('')}/>}

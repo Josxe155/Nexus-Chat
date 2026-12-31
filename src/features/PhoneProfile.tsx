@@ -1,3 +1,4 @@
+import {Link2} from 'lucide-react';
 import {PhoneCover} from "./PhoneCover";
 import {useState} from 'react';
 import {AtSign, Camera, Images, Info, Pencil, LockKeyhole, ChevronRight, Phone, Trash2, User} from 'lucide-react';
@@ -29,6 +30,8 @@ export default function PhoneProfile({user, photo, bio, number, busy, error, go,
     <SettingsRow label="Info." detail={bio||'Completar sección Info.'} icon={Info} end={<Pencil size={18} aria-hidden="true"/>} onClick={()=>go('info')}/>
     <SettingsRow label="Nombre de usuario" detail={user.username?'@'+user.username:''} icon={AtSign} end={locked?<LockKeyhole size={18} aria-hidden="true"/>:<Pencil size={18} aria-hidden="true"/>} onClick={()=>edit('username')}/>
     <SettingsRow label="Número de Nexus" detail={number||'Número todavía no asignado'} icon={Phone} end={<ChevronRight size={20} aria-hidden="true"/>} onClick={()=>{setNumberOpen(true);setCopied(false);}}/>
+    <SettingsRow label="Enlaces" icon={Link2} onClick={()=>go('links')}/>
+    <SettingsRow label="Clave de nombre de usuario" icon={LockKeyhole} onClick={()=>go('usernameKey')}/>
     {field&&<SettingsDialog title={field==='name'?'Editar nombre':'Nombre de usuario'} onClose={()=>{if(!busy)setField(undefined);}} actions={<>
       <button type="button" disabled={busy} onClick={()=>setField(undefined)}>Cancelar</button>
       <button type="button" disabled={busy||!draft.trim()||(field==='username'&&locked)} onClick={async()=>{

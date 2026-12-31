@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La [versión **26.131**](docs/MESSENGER-26.131.md) incorpora difusiones de texto, agenda local de Nexus AI, opciones de calendario y revisión de privacidad. La guía detalla qué requiere cada función móvil y qué servicios siguen pendientes.
+
 La [versión **26.130**](docs/MESSENGER-26.130.md) añade el teclado de llamadas de Nexus, el chat temporal de IA, la selección múltiple por pulsación larga y la edición local de la portada en el celular.
 
 La [versión **26.129**](docs/MESSENGER-26.129.md) incorpora estados y búsqueda en Chats, acceso a Eventos desde el menú y un nuevo diseño móvil para el perfil, ajustes, contactos, grupos y comunidades.
