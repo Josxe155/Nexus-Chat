@@ -264,6 +264,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.133** añade la verificación opcional con una aplicación autenticadora en Ajustes → Cuenta → Verificación en dos pasos. Se requiere correo verificado y confirmar la identidad. El QR y la clave de configuración se generan para esa cuenta y deben mantenerse privados. El acceso por correo o Google pide un código cuando la cuenta está protegida. Para cambiar de móvil, conserva el acceso al autenticador anterior hasta que puedas verificar el cambio. Requiere Identity Platform con TOTP habilitado.
+
 La **26.132** permite crear y descargar copias JSON en Ajustes → Chats → Copia en Google Drive desde el móvil. Usa Google Identity Services con el ID público web y el permiso `drive.appdata`. El proyecto de OAuth requiere Drive API habilitada y el origen HTTPS de Nexus autorizado. Las copias incluyen texto legible y referencias a archivos. Se excluyen chats restringidos y medios de una sola vista. La descarga es para consulta, sin importación automática.
 
 La [versión **26.131**](docs/MESSENGER-26.131.md) incorpora difusiones de texto, agenda local de Nexus AI, opciones de calendario y revisión de privacidad. La guía detalla qué requiere cada función móvil y qué servicios siguen pendientes.

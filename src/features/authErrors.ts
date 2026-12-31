@@ -3,6 +3,7 @@ export function authErrorMessage(error:unknown,fallback='No se pudo iniciar sesi
  if(isQuotaError(error))return dataErrorMessage(error);
  const code=typeof error==='object'&&error!==null&&'code'in error?String(error.code):'';
  const messages:Record<string,string>={
+  'auth/second-factor-cancelled':'Verificación cancelada. Puedes volver a iniciar sesión.',
   'auth/credential-already-in-use':'Este número ya pertenece a otra cuenta. No se han fusionado las cuentas.',
   'auth/provider-already-linked':'Ya tienes un teléfono vinculado. Para cambiarlo se necesita verificar el número nuevo desde tu cuenta.',
   'auth/requires-recent-login':'Vuelve a iniciar sesión antes de cambiar el teléfono.',

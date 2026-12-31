@@ -1,3 +1,4 @@
+import {withSecondFactor} from '../features/secondFactor';
 import BlockedAccount from '../features/BlockedAccount';
 import {createGuestAccount,takeGuestCreationError} from '../features/guestAccount';
 import {isGuestIdentity,needsEmailVerification} from '../features/guestIdentity';
@@ -79,10 +80,10 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
     setError('');
     try {
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
+      const result = await withSecondFactor(auth, signInWithPopup(auth, provider));
       await registerUserInDB(result.user);
     } catch (err: any) {
-      console.error(err);
+
       if(err?.code==='auth/user-disabled')setBlocked(true);else setError(authErrorMessage(err));
     } finally {
       setLoading(false);
@@ -99,7 +100,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
       const user = await createGuestAccount(auth,db,guestName.trim());
       await registerUserInDB(user, guestName.trim());
     } catch (err: any) {
-      console.error(err);
+
       setError(authErrorMessage(err,'No se pudo iniciar la sesión de invitado. Inténtalo de nuevo.'));
     } finally {
       setLoading(false);
@@ -109,7 +110,7 @@ export default function AuthScreen({ onAuthSuccess, theme, onToggleTheme }: Auth
   const handleEmail=async(e:React.FormEvent)=>{e.preventDefault();setLoading(true);setError('');setNotice('');try{
     let registration: {username:string;phone:string}|undefined;
     if(signUp){if(password!==confirmPassword)throw Error('Las contraseñas no coinciden.');if(password.length<12||!/[a-zA-Z]/.test(password)||!/[0-9]/.test(password))throw Object.assign(Error(),{code:'auth/weak-password'});if(!usernameInput.trim())throw Error('Escribe tu nombre.');registration={username:usernameInput.trim(),phone:''};}
-    if(signUp)reportRegistrationStatus('Estamos preparando tu cuenta y el correo de verificación.');const result=signUp?await createUserWithEmailAndPassword(auth,email.trim(),password):await signInWithEmailAndPassword(auth,email.trim(),password);
+    if(signUp)reportRegistrationStatus('Estamos preparando tu cuenta y el correo de verificación.');const result=signUp?await createUserWithEmailAndPassword(auth,email.trim(),password):await withSecondFactor(auth, signInWithEmailAndPassword(auth,email.trim(),password));
     if(signUp){await admitAccount(result.user,registration);auth.languageCode='es';await sendEmailVerification(result.user);setNotice('Te enviamos un correo para verificar tu cuenta.');reportRegistrationStatus('Te enviamos un correo para verificar tu cuenta.');}else await registerUserInDB(result.user);
   }catch(e:any){if(e?.code==='auth/user-disabled')setBlocked(true);const message=e?.code?authErrorMessage(e):e.message||'No se pudo continuar.';setError(message);if(signUp&&auth.currentUser&&needsEmailVerification(auth.currentUser))reportRegistrationStatus(message);}finally{setLoading(false);}};
   if(blocked)return <BlockedAccount theme={theme} onLogout={async()=>{await signOut(auth);setBlocked(false);setError('');setPassword('');}}/>;

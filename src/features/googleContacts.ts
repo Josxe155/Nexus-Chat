@@ -1,3 +1,4 @@
+import {withSecondFactor} from './secondFactor';
 import {onAuthStateChanged,GoogleAuthProvider,reauthenticateWithPopup} from 'firebase/auth';
 import {auth} from '../firebase';
 import {isGuestIdentity} from './guestIdentity';
@@ -44,7 +45,7 @@ export async function connectGoogleContacts(uid:string){
   const provider=new GoogleAuthProvider();provider.addScope(GOOGLE_CONTACTS_SCOPE);
   provider.setCustomParameters({login_hint:user.email!});
   // Reauthentication preserves the Firebase UID and uses its already configured redirect origin.
-  void reauthenticateWithPopup(user,provider).then(async result=>{
+  void withSecondFactor(auth, reauthenticateWithPopup(user,provider)).then(async result=>{
    if(settled)return;
    try{
     active(uid);if(epoch!==capturedEpoch||result.user.uid!==uid)throw Error('La sesión cambió. Vuelve a conectar tus contactos.');

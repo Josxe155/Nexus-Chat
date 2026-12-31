@@ -1,3 +1,4 @@
+import {withSecondFactor} from './secondFactor';
 import {visibleAccountEmail} from './guestIdentity';
 import {useEffect,useState} from 'react';
 import {Fingerprint,LockKeyhole} from 'lucide-react';
@@ -119,8 +120,8 @@ export function ApplicationLockGate({uid,onLock}:{uid:string;onLock:(locked:bool
  async function restore(method:'google'|'password'){
   if(!user||user.uid!==uid)throw Error('La sesión cambió');
   const credential=method==='google'
-   ?await reauthenticateWithPopup(user,new GoogleAuthProvider())
-   :await reauthenticateWithCredential(user,EmailAuthProvider.credential(email||'',password));
+   ?await withSecondFactor(auth, reauthenticateWithPopup(user,new GoogleAuthProvider()))
+   :await withSecondFactor(auth, reauthenticateWithCredential(user,EmailAuthProvider.credential(email||'',password)));
   if(credential.user.uid!==uid||auth.currentUser?.uid!==uid)throw Error('La sesión cambió');
   clearLock(uid);
   setTimeout(()=>window.dispatchEvent(new Event('nexus:app-unlocked')),0);

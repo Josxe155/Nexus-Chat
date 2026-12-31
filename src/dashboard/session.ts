@@ -1,3 +1,4 @@
+import {withSecondFactor} from '../features/secondFactor';
 import {isDashboardAccessDenied} from './accessErrors';
 import {matchesDashboardOwner} from './ownerPolicy';
 import {useEffect,useRef,useState} from 'react';
@@ -25,14 +26,14 @@ export async function loginGoogle(){
  await setPersistence(primaryAuth,browserLocalPersistence);
  const provider=new GoogleAuthProvider();
  provider.setCustomParameters({prompt:'select_account'});
- await signInWithPopup(primaryAuth,provider);
+ await withSecondFactor(primaryAuth, signInWithPopup(primaryAuth,provider));
 }
 
 export async function loginPassword(email:string,password:string){
  await setPersistence(secondaryAuth,browserSessionPersistence);
  let user:User;
  try{
-  user=(await signInWithEmailAndPassword(secondaryAuth,email.trim(),password)).user;
+  user=(await withSecondFactor(secondaryAuth, signInWithEmailAndPassword(secondaryAuth,email.trim(),password))).user;
  }catch{
   await signOut(secondaryAuth).catch(()=>{});
   throw Error('No se pudo acceder al panel con esas credenciales.');

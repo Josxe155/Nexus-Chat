@@ -10,7 +10,6 @@ import type {PrivacyOptions} from './privacy';
 export const offers={
  devices:[MonitorSmartphone,'Dispositivos vinculados','Usa Nexus en otros dispositivos','El inicio de sesión por QR aún no está disponible. Puedes abrir Nexus en otro navegador e iniciar sesión con tu cuenta.','Vincular un dispositivo','Escanear código QR','Cerrar otras sesiones'],
  passkeys:[KeyRound,'Llaves de acceso','Inicia sesión con tu dispositivo','El bloqueo local ya admite la verificación del dispositivo. Registrar una llave para iniciar sesión requiere verificación en el servidor.','Crear una llave de acceso','Administrar llaves de acceso'],
- twoStep:[ShieldCheck,'Verificación en dos pasos','Añade una segunda comprobación','La verificación adicional al iniciar sesión está desactivada en el servicio de acceso de Nexus.','Activar verificación en dos pasos','Aplicación de autenticación','Dispositivos de confianza'],
  addAccount:[UserPlus,'Añadir cuenta','Usa más de una cuenta','Este navegador admite una sesión de Nexus a la vez. Para entrar con otra cuenta puedes cerrar la sesión actual desde Cuenta.','Añadir una cuenta','Elegir país','Verificar número por SMS'],
  usernameKey:[AtSign,'Clave de nombre de usuario','Controla quién inicia un chat','La validación de una clave para nuevos contactos aún no está habilitada. El nombre de usuario sigue funcionando como antes.','Crear clave','Cambiar clave','Eliminar clave'],
  parents:[Users,'Controles parentales','Administrar una cuenta familiar','Nexus aún no vincula cuentas familiares ni permite administrar los ajustes de otra persona.','Vincular una cuenta familiar','Configurar controles'],
@@ -46,7 +45,7 @@ export function OfferPage({kind,close,uid,event}:{kind:Offer;close:()=>void;uid?
   {kind==='devices'&&<><h3>Este dispositivo</h3><div className="nt-row"><Smartphone/><span>Este navegador<small>Sesión actual</small></span></div></>}
   {kind==='language'&&<div className="nt-row"><Check/>Español</div>}
   {options.map((item,i)=>{
-   const Mark=kind==='calendar'?CalendarDays:kind==='devices'&&i<2?QrCode:kind==='language'||kind==='proxy'?Globe:kind==='backupKey'?Cloud:kind==='twoStep'&&i===2?MonitorSmartphone:LockKeyhole;
+   const Mark=kind==='calendar'?CalendarDays:kind==='devices'&&i<2?QrCode:kind==='language'||kind==='proxy'?Globe:kind==='backupKey'?Cloud:LockKeyhole;
    return <button className="nt-row" key={item} type="button" onClick={()=>choose(item)}>{kind==='calendar'?<b aria-hidden="true" className={'nt-calendar-icon icon-'+i}>{i?'O':'31'}</b>:<Mark/>}<span>{item}<small>{kind==='calendar'?(event?'Abrir con este evento':'Abrir calendario'):'No disponible'}</small></span><ChevronRight/></button>
   })}
   {choice&&<SettingsDialog title={choice} onClose={()=>choose('')} actions={<>
