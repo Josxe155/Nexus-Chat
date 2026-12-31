@@ -1,3 +1,11 @@
+import {statusAudience,revokedRecipients} from './statusRecipients';
+export {statusAudience} from './statusRecipients';
+import type {WriteBatch,QueryDocumentSnapshot} from 'firebase/firestore';
+
+export function restrictStatus(batch:WriteBatch,status:QueryDocumentSnapshot,allowed:string[]) {
+  const removed=revokedRecipients(status.data().audienceIds,allowed);
+  if(removed.length)batch.update(status.ref,{audienceIds:arrayRemove(...removed)});
+}
 import {useEffect,useState,useRef} from 'react';import {doc,onSnapshot,writeBatch,getDoc,getDocs,collection,query,where} from 'firebase/firestore';import {db} from '../firebase';import type {UserProfile,Chat} from '../types';
 import {arrayRemove,arrayUnion,runTransaction,setDoc} from 'firebase/firestore';
 export type Audience='everyone'|'contacts'|'except'|'nobody';
@@ -6,7 +14,7 @@ export const PRIVACY_DEFAULTS:PrivacyOptions={lastSeenAudience:'everyone',online
 export function normalizePrivacy(value:any={},chats:Chat[]=[],uid=''):PrivacyOptions{value=value&&typeof value==='object'&&!Array.isArray(value)?value:{};return {...PRIVACY_DEFAULTS,...(value.hideLastSeen?{lastSeenAudience:'nobody'}:{}),...(value.hideOnline?{onlineAudience:'lastSeen',lastSeenAudience:'nobody'}:{}),...(value.hidePhoto?{photoAudience:'nobody'}:{}),...(value.hideBio?{infoAudience:'nobody'}:{}),...value,contactIds:Array.isArray(value.contactIds)?value.contactIds:[...new Set(chats.filter(chat=>!chat.kind||chat.kind==='direct').flatMap(chat=>chat.participants.filter(person=>person!==uid)))]};}
 export function audienceContains(mode:Audience|'only',owner:string,viewer:string,contacts:string[],excluded:string[]=[],included:string[]=[]){if(owner===viewer)return true;return mode==='everyone'||mode==='only'&&included.includes(viewer)||(mode==='contacts'||mode==='except')&&contacts.includes(viewer)&&!(mode==='except'&&excluded.includes(viewer));}
 export function presencePolicy(value:any){const p=normalizePrivacy(value);return {lastSeenAudience:p.lastSeenAudience,onlineAudience:p.onlineAudience,contacts:Object.fromEntries(p.contactIds.map(uid=>[uid,true])),blocked:Object.fromEntries(p.blockedIds.map(uid=>[uid,true])),lastSeenExcluded:Object.fromEntries(p.lastSeenExcluded.map(uid=>[uid,true])),hideOnline:p.onlineAudience==='lastSeen'&&p.lastSeenAudience==='nobody',hideLastSeen:p.lastSeenAudience==='nobody'};}
-export async function savePrivacy(user:UserProfile,options:PrivacyOptions){const batch=writeBatch(db),updatedAt=Date.now();batch.set(doc(db,'users',user.uid,'private','profile'),{nombre:user.nombre,username:user.username,foto:user.foto,bio:user.bio,bioExpiresAt:user.bioExpiresAt||0},{merge:true});batch.set(doc(db,'users',user.uid,'private','privacy'),options,{merge:true});batch.set(doc(db,'users',user.uid,'details','photo'),{foto:user.foto});batch.set(doc(db,'users',user.uid,'details','info'),{bio:user.bio,expiresAt:user.bioExpiresAt||0});batch.update(doc(db,'users',user.uid),{foto:'',bio:'',online:false,lastSeen:0,privacy:{schemaVersion:2,hideOnline:false,hideLastSeen:false,hidePhoto:false,hideBio:false,readReceipts:options.readReceipts,silenceUnknown:options.silenceUnknown,updatedAt}});await batch.commit();if(user.privacy?.schemaVersion!==2||JSON.stringify(statusAudience(normalizePrivacy(user.privacy)).sort())!==JSON.stringify(statusAudience(options).sort())){const statuses=await getDocs(query(collection(db,'statuses'),where('owner','==',user.uid)));for(let offset=0;offset<statuses.docs.length;offset+=400){const next=writeBatch(db);statuses.docs.slice(offset,offset+400).filter(status=>status.data().expiresAt>Date.now()).forEach(status=>next.update(status.ref,{audienceIds:statusAudience(options)}));await next.commit();}}return {...user,privacy:{...options,schemaVersion:2,updatedAt}};}
+export async function savePrivacy(user:UserProfile,options:PrivacyOptions){const batch=writeBatch(db),updatedAt=Date.now();batch.set(doc(db,'users',user.uid,'private','profile'),{nombre:user.nombre,username:user.username,foto:user.foto,bio:user.bio,bioExpiresAt:user.bioExpiresAt||0},{merge:true});batch.set(doc(db,'users',user.uid,'private','privacy'),options,{merge:true});batch.set(doc(db,'users',user.uid,'details','photo'),{foto:user.foto});batch.set(doc(db,'users',user.uid,'details','info'),{bio:user.bio,expiresAt:user.bioExpiresAt||0});batch.update(doc(db,'users',user.uid),{foto:'',bio:'',online:false,lastSeen:0,privacy:{schemaVersion:2,hideOnline:false,hideLastSeen:false,hidePhoto:false,hideBio:false,readReceipts:options.readReceipts,silenceUnknown:options.silenceUnknown,updatedAt}});await batch.commit();if(user.privacy?.schemaVersion!==2||JSON.stringify(statusAudience(normalizePrivacy(user.privacy)).sort())!==JSON.stringify(statusAudience(options).sort())){const statuses=await getDocs(query(collection(db,'statuses'),where('owner','==',user.uid)));for(let offset=0;offset<statuses.docs.length;offset+=400){const next=writeBatch(db);statuses.docs.slice(offset,offset+400).filter(status=>status.data().expiresAt>Date.now()).forEach(status=>restrictStatus(next,status,statusAudience(options)));await next.commit();}}return {...user,privacy:{...options,schemaVersion:2,updatedAt}};}
 export async function migrateOwnProfile(user:UserProfile,alreadyMigrated=false){if(alreadyMigrated)return user;const ref=doc(db,'users',user.uid,'private','privacy'),snapshot=await getDoc(ref);const options=normalizePrivacy(snapshot.exists()?snapshot.data():user.privacy);if(user.privacy?.schemaVersion===2&&snapshot.exists())return {...user,privacy:{...options,schemaVersion:2}};return savePrivacy(user,options);}
 
 export async function savePrivacySettings(
@@ -39,7 +47,7 @@ export async function savePrivacySettings(
   const active=statuses.docs.filter(status=>status.data().expiresAt>Date.now());
   for(let offset=0;offset<active.length;offset+=400){
    const batch=writeBatch(db);
-   active.slice(offset,offset+400).forEach(status=>batch.update(status.ref,{audienceIds:audience}));
+   active.slice(offset,offset+400).forEach(status=>restrictStatus(batch,status,audience));
    await batch.commit();
   }
  }
@@ -78,5 +86,3 @@ export function useAccessibleProfiles(users:UserProfile[],uid:string,ownPrivacy?
    ...(info?.scope===signature(user,'info')?{bio:!info.expiresAt||info.expiresAt>now?info.value:''}:{})};
  });
 }
-
-export function statusAudience(p:PrivacyOptions){return p.contactIds.filter(uid=>!p.blockedIds.includes(uid)&&(p.statusAudience!=='except'||!p.statusExcluded.includes(uid))&&(p.statusAudience!=='only'||p.statusIncluded.includes(uid))).slice(0,500);}

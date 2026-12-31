@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {collection,doc,getDocs,onSnapshot,query,runTransaction,where,writeBatch} from 'firebase/firestore';
 import {auth,db} from '../firebase';
 import type {UserProfile} from '../types';
-import {normalizePrivacy,statusAudience} from './privacy';
+import {normalizePrivacy,statusAudience,restrictStatus} from './privacy';
 import {normalizeContactNumber} from './contactDraft';
 export type ContactName={first:string;last:string};
 export function normalizeContactNames(input:unknown):Record<string,ContactName>{
@@ -46,7 +46,7 @@ export async function saveContact(user:UserProfile,person:UserProfile,name:Conta
  if(JSON.stringify(statusAudience(result.previous).sort())!==JSON.stringify([...audience].sort())){
   const statuses=await getDocs(query(collection(db,'statuses'),where('owner','==',user.uid)));
   const activeStatuses=statuses.docs.filter(status=>status.data().expiresAt>Date.now());
-  for(let offset=0;offset<activeStatuses.length;offset+=400){active();const batch=writeBatch(db);activeStatuses.slice(offset,offset+400).forEach(status=>batch.update(status.ref,{audienceIds:audience}));await batch.commit();}
+  for(let offset=0;offset<activeStatuses.length;offset+=400){active();const batch=writeBatch(db);activeStatuses.slice(offset,offset+400).forEach(status=>restrictStatus(batch,status,audience));await batch.commit();}
  }
  active();return {...user,privacy:{...user.privacy,...result.options,updatedAt:result.updatedAt}};
 }

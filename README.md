@@ -264,6 +264,10 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.136** renueva Estados en Novedades para celular. Incluye tarjetas, actualizaciones ocultas, filtros de archivos recientes, pausa en el visor y elección de público por publicación. «Mejores amigos» se guarda en este navegador y sirve para completar «Solo compartir con…». La difusión automática a otras aplicaciones y el reenvío de estados siguen sin estar disponibles.
+
+El público de un estado publicado puede reducirse al cambiar la privacidad, pero agregar un contacto o desbloquearlo no le da acceso a publicaciones anteriores. Se mantiene el límite de 500 destinatarios por estado. Referencias funcionales de [WhatsApp Messenger](https://blog.whatsapp.com/new-ways-to-enjoy-whatsapp-status) y [Meta](https://about.fb.com/news/2023/02/new-whatsapp-status-features/).
+
 La **26.135** ajusta el menú de tres puntos en Chats y Archivados al espacio disponible en pantalla. El indicador de Dispositivos vinculados desaparece al consultar esa opción en el navegador.
 
 La **26.134** actualiza la bandeja móvil de Chats. Los estados de contactos se despliegan desde las miniaturas superiores. La cámara abre el selector de estado y permite revisar una captura antes de publicarla. La búsqueda ofrece filtros horizontales y permite pasar una consulta a Nexus AI como borrador. El menú principal abre la creación de comunidades directamente.

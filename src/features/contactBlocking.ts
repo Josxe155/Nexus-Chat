@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {collection,doc,getDocFromServer,getDocs,onSnapshot,query,runTransaction,where,arrayUnion,arrayRemove} from 'firebase/firestore';
+import {collection,doc,getDocFromServer,getDocs,onSnapshot,query,runTransaction,where,arrayRemove} from 'firebase/firestore';
 import {auth,db} from '../firebase';
 import type {UserProfile,Message} from '../types';
 import {normalizePrivacy,statusAudience} from './privacy';
@@ -23,7 +23,7 @@ export async function setContactBlocked(user:UserProfile,target:string,blocked:b
  for(let offset=0;offset<rows.docs.length;offset+=100){active();await runTransaction(db,async tx=>{
   const settings=await tx.get(doc(db,'users',user.uid,'private','privacy'));
   const policy=normalizePrivacy(settings.data()),include=statusAudience(policy).includes(target),statuses=await Promise.all(rows.docs.slice(offset,offset+100).map(row=>tx.get(row.ref)));active();
-  for(const status of statuses)if(status.exists()&&status.data().owner===user.uid&&status.data().expiresAt>Date.now())tx.update(status.ref,{audienceIds:include?arrayUnion(target):arrayRemove(target)});
+  for(const status of statuses)if(!include&&status.exists()&&status.data().owner===user.uid&&status.data().expiresAt>Date.now())tx.update(status.ref,{audienceIds:arrayRemove(target)});
  });}
  const latest=await getDocFromServer(doc(db,'users',user.uid,'private','privacy'));active();return {...user,privacy:{...user.privacy,...normalizePrivacy(latest.data()||result.options),updatedAt:result.updatedAt}};
 

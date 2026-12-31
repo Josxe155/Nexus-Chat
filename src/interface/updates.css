@@ -1,0 +1,97 @@
+/* Estados del teléfono. Los diálogos se montan en body, fuera de la pestaña. */
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  & .phone-updates, & .status-people, & .status-audience, & .updates-actions {
+    color:var(--ui-ink);
+    & button {font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+    & button:disabled {opacity:.56;cursor:default}
+    & button:active {opacity:.76}
+  }
+  & .phone-updates {
+    min-width:0;background:var(--ui-panel);padding-bottom:18px;border-bottom:1px solid var(--ui-line);
+    & header {display:flex;align-items:center;justify-content:space-between;padding:6px 16px}
+    & h2 {font-size:20px;font-weight:600;letter-spacing:-.45px;margin:0}
+    & header button {display:flex;gap:5px;align-items:center;font-size:14px;min-height:42px;color:var(--ui-muted)}
+    & p {padding:0 16px;color:var(--ui-muted)}
+    & .update-cards {display:flex;gap:8px;overflow:auto;padding:5px 16px 0;scroll-snap-type:x proximity;scroll-padding-inline:16px;scrollbar-width:none}
+    & .update-mine {position:relative}
+    & .update-card {
+      display:block;position:relative;width:108px;height:166px;overflow:hidden;flex:none;border-radius:17px;scroll-snap-align:start;
+      isolation:isolate;user-select:none;-webkit-touch-callout:none;
+      &::after {content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0002,transparent 38%,transparent 53%,#000b);z-index:-1}
+      &>img,&>video {object-fit:cover;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+      & .status-ring {position:absolute!important;top:9px;left:9px}
+      & strong {text-align:left;position:absolute;inset:auto 9px 11px;color:white;font-size:14px;line-height:17px;font-weight:550;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+      & .update-snippet {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:17px;font-size:14px;margin:13px 9px 0}
+      & .update-media {display:grid;place-items:center;margin:auto;width:42px;height:42px;background:#0005;color:white;border-radius:50%}
+    }
+    & .update-create {background:var(--ui-soft);border:1px solid var(--ui-line)}
+    & .update-create::after {display:none}
+    & .update-create strong {color:var(--ui-ink)}
+    & .update-plus {display:grid;place-items:center;border-radius:50%;position:absolute;left:36px;top:37px;width:25px;height:25px;border:2px solid var(--ui-panel);background:var(--ui-positive);color:var(--ui-panel)}
+  }
+  & .updates-actions {
+    display:grid;justify-items:center;gap:16px;position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));right:17px;z-index:30;
+    & button {position:relative;display:grid;place-items:center;border-radius:14px;background:var(--ui-soft);width:44px;height:44px;box-shadow:0 3px 9px #0002}
+    & button:last-child {background:var(--ui-positive);color:var(--ui-panel);width:58px;height:58px;border-radius:18px}
+    & button:last-child svg:last-child {position:absolute;right:11px;bottom:14px;stroke-width:3;background:inherit;border-radius:50%}
+  }
+  & .status-people {
+    position:fixed;inset:0;background:var(--ui-panel);z-index:4600;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overscroll-behavior:contain;
+    & header {display:flex;align-items:center;gap:8px;min-height:64px;padding:0 8px}
+    & header div,& header input,& header h2 {flex:1;min-width:0}
+    & header h2 {font-size:20px;font-weight:500;margin:0}
+    & header small {color:var(--ui-muted)}
+    & header input {background:none;border:none;color:inherit;font-size:17px}
+    & header button {display:grid;place-items:center;width:42px;height:44px}
+    & main {overflow:auto;padding-bottom:calc(94px + env(safe-area-inset-bottom));flex:1}
+    & main>button {display:flex;width:100%;align-items:center;gap:16px;min-height:72px;padding:8px 20px;text-align:left}
+    & main>button img {width:48px;height:48px;border-radius:50%;object-fit:cover}
+    & main>button span {flex:1;overflow-wrap:anywhere;font-weight:500}
+    & main>button i {display:grid;place-items:center;color:var(--ui-panel);width:22px;height:22px;border:2px solid var(--ui-muted);border-radius:50%}
+    & main>button[aria-pressed=true] i {background:var(--ui-positive);border-color:transparent}
+    & main>button[aria-pressed=true][data-exclude=true] i {background:#df4851;color:white}
+    & .friends-preset svg {color:#9a69ee}
+    & .save-audience {position:absolute;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;place-items:center;background:var(--ui-positive);color:var(--ui-panel);width:58px;height:58px;border-radius:17px;box-shadow:0 3px 10px #0003}
+    & main>p,&>p {padding:0 16px 16px;margin-right:68px}
+  }
+  & .status-audience {
+    & p {font-size:14px;line-height:1.45;color:var(--ui-muted);padding:0 20px;margin:16px 0}
+    & .audience-option {display:grid;width:100%;grid-template-columns:42px 1fr 22px;align-items:center;text-align:left;gap:14px;padding:10px 20px;min-height:74px;font-size:16px}
+    & .audience-option>svg {box-sizing:border-box;width:42px;height:42px;padding:10px;background:var(--ui-soft);border-radius:50%}
+    & [data-kind=friends]>svg {background:#8753dd;color:white;fill:white}
+    & small {display:flex;align-items:center;color:var(--ui-positive);font-size:14px;margin-top:4px}
+    & i {box-sizing:border-box;width:21px;height:21px;border-radius:50%;border:2px solid var(--ui-muted)}
+    & [aria-pressed=true] i {border-color:var(--ui-positive);background:var(--ui-positive);box-shadow:inset 0 0 0 3px var(--ui-panel)}
+  }
+  & button.draft-audience {position:relative;z-index:5;display:flex;align-items:center;gap:7px;align-self:center;flex:none;background:#0008!important;color:white!important;padding:9px 13px!important;border:0;border-radius:30px;margin:8px auto;font-size:14px;max-width:94%}
+  & .hidden-status-screen[data-phone] .status-person-row {border:none!important;min-height:78px!important;padding:8px 16px!important}
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .phone-status-composer>button.draft-audience {
+  position:absolute!important;bottom:calc(62px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap
+}
+html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
+  & .status-sharing {
+    padding:16px 20px;border-top:1px solid var(--ui-line);
+    & h3 {font-size:14px;color:var(--ui-muted);margin:0 0 8px}
+    & button {display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:65px}
+    & small {display:block;color:var(--ui-muted);margin-top:3px}
+    & i {width:44px;height:25px;border:2px solid currentColor;padding:3px}
+    & i::before {content:'';display:block;width:15px;height:15px;border-radius:50%;background:currentColor}
+  }
+  & .status-people main>button[aria-pressed],& .status-audience button.audience-option {background:none!important}
+  & .status-reference-overlay.is-mobile .status-reference-compose.mode-picker {
+    & .status-recents-heading select {color:#ccd3d8;font-size:16px;background:#11171b;border:0;padding:8px 2px;color-scheme:dark}
+    & .status-choice-options {padding:6px 12px!important;gap:6px!important}
+    & .status-choice-options button span {display:grid!important;place-items:center;width:65px!important;max-width:100%;height:48px!important;border-radius:28px!important;background:#2a3035!important}
+    & .status-camera-shortcut {display:grid;place-items:center;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));background:#242b30!important;color:white;width:56px;height:56px;border-radius:16px;box-shadow:0 2px 10px #0004;z-index:2}
+    & .status-recents-empty {padding-bottom:90px!important}
+  }
+  & .status-viewer-overlay.is-phone-status .status-stage {
+    & header .status-phone-pause {display:grid!important;place-items:center;flex:none;color:white;background:none;width:40px;height:44px}
+    & header .status-phone-pause svg {width:21px;height:21px}
+    & .status-progress {gap:4px;padding-inline:4px}
+    & .status-options-menu {border-radius:18px!important;overflow:hidden;box-shadow:0 6px 26px #0004}
+    & .status-options-menu button {min-height:51px!important;gap:16px!important}
+    & .status-caption {padding:12px 18px;overflow-wrap:anywhere}
+  }
+}
