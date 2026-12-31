@@ -27,6 +27,12 @@ final class NativeBridge {
     private final NativeFiles files;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
+    private final Map<String, Entry> statusEntries = new ConcurrentHashMap<>();
+    private String statusCursor, statusKind;
+    private volatile String statusAccess;
+    private long statusDate, statusRow;
+    private int statusCount;
+    private volatile long statusEpoch;
     private Pending galleryPermission, noticePermission;
     private volatile int registrationGeneration;
     private static final class Pending {
@@ -55,6 +61,16 @@ final class NativeBridge {
                                 try { result(id, reply, gallery(kind, offset)); }
                                 catch (Exception error) { error(id, reply, "No se pudo leer la galería autorizada."); }
                             }); break;
+                        case "gallery.statusList":
+                            final String statusFilter = req.optString("kind");
+                            final String cursor = req.optString("cursor", "");
+                            final long epoch = statusEpoch;
+                            worker.execute(() -> {
+                                try { result(id, reply, statusGallery(statusFilter, cursor, epoch)); }
+                                catch (Exception failure) { error(id, reply, "No se pudo leer la galería autorizada."); }
+                            }); break;
+                        case "gallery.statusReset":
+                            statusEpoch++; statusEntries.clear(); result(id, reply, true); break;
                         case "gallery.request":
                             if (galleryPermission != null) { error(id, reply, "Ya hay una solicitud de fotos abierta."); break; }
                             galleryPermission = new Pending(id, reply);
@@ -210,7 +226,7 @@ final class NativeBridge {
     }
     boolean permissionResult(int code) {
         if (code == GALLERY_PERMISSION) {
-            entries.clear();
+            entries.clear(); statusEpoch++; statusEntries.clear();
             Pending pending = galleryPermission; galleryPermission = null;
             if (pending != null) result(pending.id, pending.reply, galleryState());
             return true;
@@ -253,10 +269,60 @@ final class NativeBridge {
         }
         return new JSONObject().put("access", access).put("items", items).put("more", more);
     }
+    // Status composer owns a separate cursor and ephemeral URI capabilities.
+    private JSONObject statusGallery(String kind, String cursor, long epoch) throws Exception {
+        if (!"image".equals(kind) && !"video".equals(kind)) throw new IllegalArgumentException();
+        String access = galleryState();
+        JSONArray items = new JSONArray();
+        if (epoch != statusEpoch || "denied".equals(access)) {
+            statusEntries.clear(); statusCursor=null;
+            return new JSONObject().put("access", access).put("items", items).put("more", false).put("reset", true);
+        }
+        if (cursor.isEmpty()) {
+            statusEntries.clear(); statusCount=0; statusKind=kind; statusAccess=access; statusCursor=null;
+        } else if (!cursor.equals(statusCursor) || !kind.equals(statusKind) || !access.equals(statusAccess)) {
+            statusEntries.clear(); statusCursor=null;
+            return new JSONObject().put("access", access).put("items", items).put("more", false).put("reset", true);
+        }
+        final int limit = "partial".equals(access) ? 50-statusCount : PAGE;
+        if (limit<=0) return new JSONObject().put("access",access).put("items",items).put("more",false);
+        final Uri table = "video".equals(kind) ? MediaStore.Video.Media.EXTERNAL_CONTENT_URI : MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+        final String date = MediaStore.MediaColumns.DATE_ADDED, row = MediaStore.MediaColumns._ID;
+        final String mime = MediaStore.MediaColumns.MIME_TYPE;
+        final String filter = mime+" LIKE ?"+(cursor.isEmpty() ? "" : " AND ("+date+" < ? OR ("+date+" = ? AND "+row+" < ?))");
+        final String[] args = cursor.isEmpty() ? new String[]{kind+"/%"} : new String[]{kind+"/%",Long.toString(statusDate),Long.toString(statusDate),Long.toString(statusRow)};
+        final String[] projection = {row,date,MediaStore.MediaColumns.DISPLAY_NAME,mime,MediaStore.MediaColumns.SIZE};
+        boolean more=false;
+        try (Cursor result = activity.getContentResolver().query(table, projection, filter, args, date+" DESC, "+row+" DESC")) {
+            if (result != null) while(result.moveToNext()) {
+                if (items.length()==limit) {more=true;break;}
+                long id=result.getLong(0), added=result.getLong(1);
+                Uri mediaUri=ContentUris.withAppendedId(table,id);
+                String key=UUID.randomUUID().toString(), base="/native-media/"+key;
+                String type=result.getString(3);
+                if(type==null || !type.startsWith(kind+"/")) continue;
+                statusEntries.put(key,new Entry(mediaUri,type,result.getLong(4),id));
+                items.put(new JSONObject().put("id",key).put("identity",kind+":"+id).put("name",result.getString(2)==null?"Archivo":result.getString(2)).put("type",type).put("size",result.getLong(4)).put("thumb",base+"/thumb").put("file",base+"/file"));
+                statusDate=added; statusRow=id;
+            }
+        } catch (SecurityException revoked) { statusEntries.clear(); statusCursor=null; return new JSONObject().put("access",galleryState()).put("items",new JSONArray()).put("more",false).put("reset",true); }
+        if(epoch != statusEpoch || !access.equals(galleryState())) {
+            statusEntries.clear(); statusCursor=null;
+            return new JSONObject().put("access",galleryState()).put("items",new JSONArray()).put("more",false).put("reset",true);
+        }
+        statusCount+=items.length();
+        more=more && (!"partial".equals(access)||statusCount<50);
+        statusCursor=more?UUID.randomUUID().toString():null;
+        return new JSONObject().put("access",access).put("items",items).put("more",more).put("cursor",statusCursor==null?JSONObject.NULL:statusCursor);
+    }
     WebResourceResponse media(Uri uri) {
         List<String> parts = uri.getPathSegments();
         if (parts.size() != 3 || !"native-media".equals(parts.get(0)) || "denied".equals(galleryState())) return null;
         Entry entry = entries.get(parts.get(1));
+        if (entry == null) {
+            if (!galleryState().equals(statusAccess)) {statusEntries.clear();return null;}
+            entry = statusEntries.get(parts.get(1));
+        }
         if (entry == null) return null;
         try {
             Map<String, String> headers = new HashMap<>();
@@ -281,5 +347,5 @@ final class NativeBridge {
         } catch (Exception inaccessible) { return null; }
     }
     boolean activityResult(int code, int result, Intent data) { return authorization.activityResult(code, result, data) || files.activityResult(code, result, data); }
-    void destroy() { entries.clear(); files.destroy(); worker.shutdownNow(); }
+    void destroy() { entries.clear(); statusEntries.clear(); files.destroy(); worker.shutdownNow(); }
 }

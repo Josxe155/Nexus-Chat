@@ -21,9 +21,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node native/android/apply-native-web.mjs
+      - run: node native/android/apply-status-gallery.mjs
+        env:
+          VITE_NEXUS_NATIVE: '1'
       - run: npm run lint
       - run: node native/notifications-apps-script/test.cjs
       - run: node --import tsx --test native/android/test/browserPermissionReview.test.ts
+      - run: node --import tsx --test native/android/test/statusGalleryPaging.test.ts
       - run: npm run build:hosting
         env:
           VITE_NEXUS_NATIVE: '1'
@@ -31,7 +35,7 @@ jobs:
       - name: Check native settings are not web update settings
         run: |
           grep -R -q 'Acerca de Nexus Chat' dist/assets
-          grep -R -q '26.139.5' dist/assets
+          grep -R -q '26.139.6' dist/assets
           if grep -R -E 'Actualizaciones de la aplicación|Buscar actualizaciones|Acerca de la web' dist/assets; then
             echo 'El actualizador web no debe incluirse en la APK'; exit 1
           fi
@@ -85,13 +89,13 @@ jobs:
           printf '%s' "$NEXUS_RELEASE_KEYSTORE_B64" | base64 --decode > "$NEXUS_RELEASE_KEYSTORE"
           gradle -p native/android --no-daemon assembleRelease
           mkdir -p output
-          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.139.5.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.139.5.apk | tee "$RUNNER_TEMP/apk-signature.txt"
+          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.139.6.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.139.6.apk | tee "$RUNNER_TEMP/apk-signature.txt"
           grep -iq '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3' "$RUNNER_TEMP/apk-signature.txt"
-          unzip -t output/Nexus-Chat-26.139.5.apk
-          unzip -p output/Nexus-Chat-26.139.5.apk assets/index.html | grep -q 'Nexus Chat'
-          unzip -Z1 output/Nexus-Chat-26.139.5.apk | grep -q '^assets/assets/app-.*\.js$'
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.139.5.apk | grep -E "package: name='com.nexuschat.mobile'"
+          unzip -t output/Nexus-Chat-26.139.6.apk
+          unzip -p output/Nexus-Chat-26.139.6.apk assets/index.html | grep -q 'Nexus Chat'
+          unzip -Z1 output/Nexus-Chat-26.139.6.apk | grep -q '^assets/assets/app-.*\.js$'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.139.6.apk | grep -E "package: name='com.nexuschat.mobile'"
           cd output && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -141,7 +145,7 @@ jobs:
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
-          adb install output/Nexus-Chat-26.139.5.apk
+          adb install output/Nexus-Chat-26.139.6.apk
           adb logcat -c
           adb shell am start -W -n com.nexuschat.mobile/com.nexuschat.nativepreview.MainActivity
           for attempt in $(seq 1 12); do
@@ -176,4 +180,4 @@ jobs:
         run: |
           cd output
           sha256sum -c SHA256SUMS.txt
-          gh release create "android-26.139.5-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.139.5 · candidato" --notes "Consulta automática de permisos Android, acceso autorizado a fotos y vídeos, notificaciones FCM, firma permanente y cliente Firebase. Candidato: no se ha verificado todavía la autenticación ni la entrega automática de FCM en un dispositivo físico. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt
+          gh release create "android-26.139.6-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.139.6 · candidato" --notes "Galería de Estados con Fotos y Vídeos, acceso limitado hasta 50 autorizados y acceso completo por desplazamiento progresivo. Permisos y FCM preservados. Candidato: no se ha verificado todavía la autenticación ni la entrega automática de FCM en un dispositivo físico. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt
