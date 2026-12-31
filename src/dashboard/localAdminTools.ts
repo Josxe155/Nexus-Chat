@@ -3,7 +3,7 @@ import {redactAssistantData} from './assistantData';
 export const LOCAL_READ_TOOLS=['search_messages','search_media','read_document','read_collection','count_collection','read_realtime','inspect_media','search_local_history'] as const;
 export const LOCAL_WRITE_TOOLS=['prepare_message_change','prepare_firestore_action','prepare_realtime_action','prepare_cleanup_schedule','prepare_manual_cleanup','navigate_dashboard'] as const;
 export type LocalToolName=(typeof LOCAL_READ_TOOLS)[number]|(typeof LOCAL_WRITE_TOOLS)[number];
-export type LocalCommand={name:LocalToolName;args:Record<string,unknown>};
+export type LocalCommand={name:LocalToolName;args:Record<string,unknown>;view?:'userNames'};
 const names=new Set<string>([...LOCAL_READ_TOOLS,...LOCAL_WRITE_TOOLS]);
 const aliases:Record<string,string>={'documento':'read_document','coleccion':'read_collection','contar':'count_collection','realtime':'read_realtime','mensajes':'search_messages','archivos':'search_media','archivo':'inspect_media','historial':'search_local_history','editar-mensaje':'prepare_message_change','firestore':'prepare_firestore_action','rtdb':'prepare_realtime_action','plan-limpieza':'prepare_cleanup_schedule','limpieza':'prepare_manual_cleanup','abrir':'navigate_dashboard'};
 const fold=(s:string)=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
@@ -48,7 +48,7 @@ export const localToolsHelp=()=>['**Herramientas de Nexus Assistant**','Consulta
 export function formatLocalToolResult(value:unknown):string{
  const safe=redactAssistantData(value);if(!safe||typeof safe!=='object')return String(safe??'Sin datos.');
  const data=safe as Record<string,unknown>;
- if(typeof data.count==='number')return '**Cantidad:** '+data.count+'\n\n'+String(data.path||'');
+ if(typeof data.count==='number'){if(data.path==='users')return 'Hay **'+data.count.toLocaleString('es-EC')+' cuentas registradas en Nexus Chat**. Es el recuento actual de la base de datos.';return '**Cantidad:** '+data.count+'\n\n'+String(data.path||'');}
  if(Array.isArray(data.records)){
   const lines=['**Resultados de la consulta**','Registros en esta página: '+data.records.length+(typeof data.scanned==='number'?' · examinados: '+data.scanned:'')];let size=0;
   for(const x of data.records){const row=JSON.stringify(x);if(size+row.length>180000){lines.push('Respuesta extensa: revisa un documento concreto para ver todos sus campos.');break;}size+=row.length;lines.push('```json\n'+row+'\n```');}

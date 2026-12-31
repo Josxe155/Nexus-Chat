@@ -13,7 +13,9 @@ import {loadAssistantHistory,saveAssistantHistory,assistantAnchorValid,historyKe
 import {SpeakAnswer} from './dashboardSpeech';
 import TransientNotice from './TransientNotice';
 import {verifyDashboardAccess} from './session';
-import type {OverviewSnapshot} from './Overview';
+import {loadOverview,type OverviewSnapshot} from './Overview';
+import {requiresOverview} from './safeAdminAssistant';
+import {contextualAdminCommand,userDirectoryResult} from './adminConversation';
 import {parseMessageEditCommand} from './messageEditCommand';
 import {editMessageByCommand} from './editMessage';
 import RichText from '../features/RichText';
@@ -53,7 +55,7 @@ export default function DashboardAI({db,rtdb,user,snapshot}:{db:Firestore;rtdb:D
    const command=parseMessageEditCommand(prompt);
    if(command){complete(await editMessageByCommand(db,user,command,controller.signal,commit));return;}
    if(/^(?:(?:muestra|lista|dime|cuales son|cuáles son)\s+(?:las\s+)?)?(?:herramientas|funciones|comandos|ayuda)[.!?]?$/iu.test(prompt)){complete(localToolsHelp());return;}
-   const local=localAdminCommand(prompt);
+   const local=contextualAdminCommand(prompt,turns)||localAdminCommand(prompt);
    if(local){
     if(local.name==='inspect_media'){
      const readMedia=createAssistantMediaReader(db,rtdb,user),media=await readMedia(local.args,controller.signal);
@@ -62,13 +64,14 @@ export default function DashboardAI({db,rtdb,user,snapshot}:{db:Firestore;rtdb:D
      complete(formatLocalToolResult(media.result)+(part?'\n\nEl contenido está disponible en la vista previa local. No se envió a ningún servicio de IA.':''));return;
     }
     if(local.name==='search_local_history'){complete(formatLocalToolResult(searchAssistantHistory(turns,local.args)));return;}
-    if((LOCAL_READ_TOOLS as readonly string[]).includes(local.name)){const read=createDashboardReader(db,rtdb,user);complete(formatLocalToolResult(await read(local.name,local.args,controller.signal)));return;}
+    if((LOCAL_READ_TOOLS as readonly string[]).includes(local.name)){const read=createDashboardReader(db,rtdb,user);const value=await read(local.name,local.args,controller.signal);complete(local.view==='userNames'?userDirectoryResult(value):formatLocalToolResult(value));return;}
     const result=await actions.prepare(local.name,local.args,controller.signal);
     if(local.name==='navigate_dashboard'){complete('Se abrió la pantalla solicitada.');return;}
     complete('Cambio preparado. No se ejecutó todavía.'+proposals(plans));return;
    }
    const {askDashboardAI}=await import('./askDashboardAI');
-   const result=await askDashboardAI(prompt,snapshot,controller.signal);
+   let current=snapshot;if(!current&&requiresOverview(prompt)){const metrics=await loadOverview(db,rtdb,controller.signal,()=>{});current={metrics,updatedAt:Date.now(),asOf:Date.now()};}
+   const result=await askDashboardAI(prompt,current,controller.signal,turns);
    if(!controller.signal.aborted)complete(result.text);
 
   }catch(failure){if(request.current===controller){if(plans.length)complete('Se prepararon los siguientes cambios. Aún no se han ejecutado.'+proposals(plans));setQuestion(prompt);setError(controller.signal.reason==='timeout'?'La consulta tardó demasiado. Puedes volver a intentarlo.':controller.signal.aborted?'Consulta cancelada.':failure instanceof Error?failure.message:'No se pudo completar la consulta.');}}
