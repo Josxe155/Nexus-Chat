@@ -100,3 +100,4 @@ import './interface/controls.css';
 import './interface/mobile-reference.css';
 import './interface/mobile-details.css';
 import './interface/mobile-tools.css';
+import './interface/inbox-mobile.css';
