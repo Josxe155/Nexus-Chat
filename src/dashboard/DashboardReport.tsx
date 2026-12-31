@@ -4,6 +4,7 @@ import {Download,FileText,Sparkles,X} from 'lucide-react';
 import ReportVoice from './ReportVoice';
 import {version} from '../webVersion.json';
 import {metricRows,saveDashboardFile,type OverviewSnapshot} from './Overview';
+import {geminiReportMetrics,validateGeminiReport} from './geminiReportMetrics';
 
 const dateLabel=(value:number)=>new Date(value).toLocaleString('es-EC',{timeZone:'America/Guayaquil',dateStyle:'medium',timeStyle:'short'});
 type PlanStatus={enabled:boolean;dueAt?:number};
@@ -72,18 +73,14 @@ export default function DashboardReport({snapshot,plan}:{snapshot?:OverviewSnaps
   window.dispatchEvent(new Event('nexus:stop-assistant-speech'));
   setBusy(true);setMessage('');
   try{
-   const {assistant}=await import('../features/staticServices');
+   const metrics=geminiReportMetrics(snapshot.metrics);
+   if(!Object.keys(metrics).length)throw Error('No hay suficientes cifras anónimas.');
+   const {providerRelay}=await import('../features/providerRelay');
    request.signal.throwIfAborted();
-   const {text}=await assistant([{role:'user',content:[
-    'Escribe un informe narrativo de Nexus Chat en español claro, de unas 250 a 350 palabras. Devuelve Markdown, sin envolverlo en un bloque de código.',
-    'Abre con un título y un párrafo de resumen ejecutivo que explique la actividad observada. Continúa con secciones breves y párrafos redactados, conectando cifras relevantes. Cierra con una observación basada en los datos.',
-    'Usa negrita para unas pocas cifras clave y emojis discretos en encabezados. Evita tablas, listados de todas las métricas y encabezados vacíos.',
-    'Incluye actividad, moderación, almacenamiento y mantenimiento. Usa solo las cifras proporcionadas; null significa sin datos.',
-    'No inventes causas, tendencias, registros, personas ni recomendaciones de borrado. Distingue recuentos y datos no disponibles.',
-    JSON.stringify(input),
-   ].join('\n')}],request.signal,{maxTokens:3000,requireComplete:true});
+   const result=await providerRelay<{text?:unknown}>('geminiReport',{metrics},request.signal,40000);
+   const text=validateGeminiReport(result.text);
    request.signal.throwIfAborted();
-   setReport({text,source:'ia',at:snapshot.updatedAt});
+   setReport({text:'# Resumen de actividad aproximada\n\n'+text+'\n\n'+localReport(input),source:'ia',at:snapshot.updatedAt});
   }catch{
    if(controller.current===request&&(!request.signal.aborted||request.signal.reason==='timeout')){
     setReport({text:localReport(input),source:'datos',at:snapshot.updatedAt});
@@ -97,7 +94,7 @@ export default function DashboardReport({snapshot,plan}:{snapshot?:OverviewSnaps
 
  return <section className="panel-card dashboard-report-panel" aria-labelledby="dashboard-report-heading">
   <div className="panel-title"><div><span className="badge"><FileText size={15}/> INFORMES</span><h2 id="dashboard-report-heading">Guardar informe</h2></div></div>
-  <p>Genera un resumen de actividad, moderación, almacenamiento y mantenimiento a partir de la última lectura del panel. Nexus AI recibe solo cifras agregadas, fechas y el estado del plan.</p>
+  <p>Genera un resumen de actividad, moderación, almacenamiento y mantenimiento a partir de la última lectura del panel. La IA recibe únicamente recuentos anónimos redondeados de al menos diez. Las cifras exactas, fechas y el plan se añaden localmente al informe.</p>
   {!snapshot&&<p className="notice">Carga las estadísticas en Resumen para preparar el informe.</p>}
   <div className="actions">
    <button type="button" className="icon-action" disabled={!snapshot||busy} onClick={()=>void generate()}><Sparkles size={17}/> {busy?'Generando informe…':'Generar con Nexus AI'}</button>
