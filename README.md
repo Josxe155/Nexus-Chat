@@ -29,13 +29,32 @@ Una interfaz adaptable a móvil, tablet y computadora.
 ![Diseño](https://img.shields.io/badge/DISE%C3%91O-RESPONSIVE-20C472?style=flat-square)
 ![Arquitectura](https://img.shields.io/badge/ARQUITECTURA-FIREBASE-FFCA28?style=flat-square)
 
-[Ver la web](https://nexus-chat-nc.web.app/) · [Instalación](#-inicio-rápido) · [Configuración](#-configuración) · [Documentación](#-documentación)
+[Ver la web](https://nexus-chat-nc.web.app/) · [Descargas](#descargas) · [Instalación](#-inicio-rápido) · [Configuración](#-configuración) · [Documentación](#-documentación)
 
 La [guía pública](https://nexus-chat-nc.web.app/guia.html) incluye búsqueda local y no carga anuncios. La portada incluye la metaetiqueta para verificar la propiedad del sitio. El archivo de vendedores autorizados se publica en [ads.txt](https://nexus-chat-nc.web.app/ads.txt).
 
 </div>
 
 ---
+
+## Descargas
+
+Elige tu dispositivo o [abre Nexus Chat en el navegador](https://nexus-chat-nc.web.app/) sin instalar nada.
+
+<!-- downloads:start -->
+
+| Dispositivo | Descarga | Versión | Novedades |
+| --- | --- | --- | --- |
+| **Android** | [Descargar APK (8,7 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/android-26.139.3-candidate-7/Nexus-Chat-26.139.3.apk) | 26.139.3 · Prueba | [Notas de Android](https://github.com/Josxe155/Nexus-Chat/releases/tag/android-26.139.3-candidate-7) |
+| **Windows** | [Descargar EXE (59,4 MB)](https://github.com/Josxe155/Nexus-Chat/releases/download/native-preview-26.139-2/Nexus-Chat-26.139-preview.exe) | 26.139 · Prueba | [Notas de Windows](https://github.com/Josxe155/Nexus-Chat/releases/tag/native-preview-26.139-2) |
+
+**Windows** · El EXE de prueba 26.139 carece de firma digital Authenticode.
+
+<!-- downloads:end -->
+
+Las versiones de prueba pueden tener funciones pendientes. Consulta las notas antes de instalar.
+
+[Ver todas las versiones y actualizaciones en GitHub](https://github.com/Josxe155/Nexus-Chat/releases)
 
 ## ✨ El proyecto
 
