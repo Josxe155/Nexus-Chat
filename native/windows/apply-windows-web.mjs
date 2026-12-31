@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const base=dirname(fileURLToPath(import.meta.url)),root=resolve(base,'../..');
 function edit(file,changes){
  const full=join(root,file);
- let source=readFileSync(full,'utf8');
+ let source=readFileSync(full,'utf8').replace(/\r\n/g,'\n');
  for(const [needle,replacement] of changes){
   if(!source.includes(needle))throw Error('No se encontró el punto de adaptación Windows: '+file+': '+needle.slice(0,90));
   source=source.replaceAll(needle,replacement);
