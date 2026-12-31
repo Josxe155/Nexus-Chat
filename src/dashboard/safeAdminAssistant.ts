@@ -12,7 +12,7 @@ const fields:ReadonlyArray<[MetricKey,RegExp,string]>=[
  ['bytes',/^bytes(?: registrados)?$/,'Bytes registrados'],['reports',/^reportes(?: de mensajes)?$/,'Reportes de mensajes'],
 ];
 const normalize=(q:string)=>q.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[¿?!.,]/g,'').replace(/\s+/g,' ').trim();
-const help='Puedo resumir la actividad de Nexus Chat y consultar sus cifras globales. Prueba «Analiza las estadísticas» o «¿Cuántos mensajes hay?». Para ver datos individuales o gestionar registros, utiliza los controles del panel: no envío información privada a la IA.';
+const help='Puedo resumir la actividad de Nexus Chat y consultar sus cifras globales. Prueba «Analiza las estadísticas» o «¿Cuántos mensajes hay?». También puedo hacer consultas y preparar cambios de Nexus Chat. Escribe «herramientas» para ver las funciones administrativas.';
 const format=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n.toLocaleString('es-EC'):'Sin datos verificados';
 const summary=(m:Metrics)=>fields.map(([key,,label])=>'**'+label+':** '+format(m[key])).join('\n');
 export async function safeAdminAnswer(question:string,metrics:Metrics|undefined,signal:AbortSignal,relay:ReportRelay){
