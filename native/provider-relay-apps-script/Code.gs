@@ -10,10 +10,13 @@ const QUOTA_ = Object.freeze({
   image: [12, 1, 2, 1],
   turn: [120, 15, 20, 4],
   geminiReport: [10, 2, 5, 1],
+  geminiChat: [25, 4, 25, 4],
   groqChat: [100, 10, 10, 2],
   groqAudio: [40, 6, 5, 1],
   openrouter: [40, 6, 8, 2]
 });
+const GEMINI_CHAT_WORDS_ = new Set('hola buenas buenos dias tardes noches saludos gracias por favor perdon adios chao como estas que tal bien mal puedo puedes podria podrias ayudar ayudas ayuda necesito quiero saber entender aprender explica explíca explicame dime muestrame describe definir define definicion significado ejemplo ejemplos por que porque cual cuales cuanto cuantos cuando donde quien quienes se es son ser estar funciona funcionamiento sirve sirven para con sin de del al a en el la los las una un uno unas unos y o u mas menos mejor mejores diferencia diferencias entre sobre acerca informacion general resumen breve detallado paso pasos guia tutorial consejo consejos recomienda recomendacion tipos importancia ventajas desventajas causas efectos proceso sistema sistemas aplicacion aplicaciones web movil computadora telefono escritorio android windows ios linux navegador internet red redes comunicacion mensajeria mensaje mensajes chat chats nexus assistant inteligencia artificial ia modelo modelos datos base bases firestore realtime database firebase autenticacion seguridad privacidad cifrado contrasena permiso permisos llave clave credencial configuracion configurar version versiones actualizacion actualizar repositorio github codigo programacion programar javascript typescript kotlin java python html css api apis desarrollo desarrollador servidor servidores cliente hosting hosting nube almacenamiento archivos archivo imagen imagenes audio video videos llamada llamadas notificacion notificaciones estado estados grupo grupos canal canales comunidad comunidades contacto contactos usuario usuarios cuenta cuentas perfil perfiles mantenimiento limpieza moderacion reporte reportes informe informes estadisticas estadistica actividad lectura escritura consulta consultas crear creacion editar edicion modificar modificacion eliminar eliminacion buscar busqueda registrar registro registros publicar publicacion funcionamiento prueba pruebas error errores problema problemas solucion soluciones rendimiento memoria ram cpu gpu computadora celulares dispositivos entorno informacion tecnologia ciencia matematica matematicas historia geografia cultura educacion biologia fisica quimica algoritmo algoritmos ejemplos operaciones suma resta multiplicacion division ecuacion ecuaciones numero numeros capital pais paises planeta tierra sol luna sistema solar ecuador mundo universo agua aire energia electricidad fotosintesis lenguaje idiomas espanol ingles traduccion traduce texto voz sonar sonido musica arte literatura cualidad utilidad objetivo objetivo trabajo tareas tarea proyecto proyectos saludo responde respuesta respuestas conversar conversacion conversacion abierta preguntas pregunta hablar charla conversar contigo tu eres nombre llamas llamarte capaz capacidad capacidades hacer haces puedes funcionamiento funcionamiento ahora hoy manana iniciar inicio bienvenido bienvenida estupendo excelente perfecto vale listo hola'.split(' ').map(x=>x.normalize('NFD').replace(/\p{Diacritic}/gu,'')));
+const GEMINI_CHAT_KINDS_ = Object.freeze(['general','read','write','media','maintenance','history','private','clarify']);
 const METRICS_ = Object.freeze(['registeredUsers','activeUsers','conversations','messages','groups','channels','statuses','reports']);
 const AUDIO_ = Object.freeze({
   'audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3','audio/mp3':'mp3',
@@ -50,13 +53,13 @@ function doPost(e) {
       !/^(application\/json|text\/plain)(?:;|$)/i.test(post.type||'')) fail_('BAD_REQUEST');
     let input;try {input=JSON.parse(post.contents);} catch (_) {fail_('BAD_REQUEST');}
     exact_(input,['op','idToken','payload']);
-    if(!['assistant','transcribe','image','geminiReport','turn'].includes(input.op)) fail_('BAD_REQUEST');
+    if(!['assistant','transcribe','image','geminiReport','geminiChat','turn'].includes(input.op)) fail_('BAD_REQUEST');
     const payload=validatePayload_(input.op,input.payload);
     // Cheap validation and global auth quota before remote call; nothing is logged.
     const claims=precheckToken_(input.idToken);
     reserve_('auth',null);
     const user=authenticate_(input.idToken,claims);
-    if(input.op==='geminiReport'&&user.uid!==prop_('GEMINI_OWNER_UID'))fail_('FORBIDDEN');
+    if(['geminiReport','geminiChat'].includes(input.op)&&user.uid!==prop_('GEMINI_OWNER_UID'))fail_('FORBIDDEN');
     if(input.op==='image'&&!enabled_('POLLINATIONS_FREE_ENABLED'))fail_('UNAVAILABLE');
     reserve_(input.op,user.uid);
     let data;
@@ -66,6 +69,7 @@ function doPost(e) {
       case 'image': data=image_(payload);break;
       case 'turn': data=turn_();break;
       case 'geminiReport': data=geminiReport_(payload,user,input.idToken);break;
+      case 'geminiChat': data=geminiChat_(payload,user,input.idToken);break;
     }
     return envelope_({ok:true,data:data});
   } catch(error) {
@@ -74,6 +78,11 @@ function doPost(e) {
   }
 }
 function validatePayload_(op,p) {
+  if(op==='geminiChat'){
+    exact_(p,['kind','words']);
+    if(!GEMINI_CHAT_KINDS_.includes(p.kind)||!Array.isArray(p.words)||p.words.length>48||p.words.some(w=>typeof w!=='string'||!GEMINI_CHAT_WORDS_.has(w))||p.kind!=='general'&&p.words.length||p.kind==='general'&&!p.words.length)fail_('BAD_REQUEST');
+    return {kind:p.kind,words:p.words};
+  }
   if(op==='turn'){exact_(p,[]);return {};}
   if(op==='assistant') {
     exact_(p,['messages'],['maxTokens','requireComplete']);
@@ -300,4 +309,18 @@ function geminiReport_(p,user,idToken) {
   if(!candidate||candidate.finishReason!=='STOP'||!Array.isArray(candidate.content?.parts))fail_('PROVIDER');
   const text=candidate.content.parts.filter(part=>part&&!part.thought&&typeof part.text==='string').map(part=>part.text).join('\n').trim();
   if(!text||text.length>10000)fail_('PROVIDER');return {text:text};
+}
+
+function geminiChat_(p,user,idToken) {
+  const key=credential_('GEMINI_API_KEY','GEMINI_FREE_CONFIRMED');
+  if(!enabled_('GEMINI_ADULT_OWNER_CONFIRMED'))fail_('FORBIDDEN'); verifyOwner_(user,idToken);
+  const prompts={read:'Solicita al administrador de forma natural la ruta, chat o filtro exacto que desea consultar. Explica que puede buscar mensajes, consultar documentos o contar colecciones con las herramientas locales. No afirmes que has leído registros.',write:'Pregunta qué registro exacto quiere modificar y qué cambio solicita. Explica que las operaciones generales se preparan antes de confirmar. No inventes una ejecución.',media:'Pregunta qué archivo quiere consultar y solicita su identificador. Se puede abrir su contenido en una vista local, no describas un archivo que no recibiste.',maintenance:'Pregunta si quiere preparar mantenimiento, programar la limpieza mensual o una limpieza manual. Ningún cambio se hará solo por responder.',history:'Aclara qué fragmento del historial local quiere buscar.',private:'Pide reformular la consulta sin datos personales, confidenciales ni credenciales. Ofrece utilizar las herramientas privadas del panel.',clarify:'Responde de forma amable y breve; solicita aclarar qué necesita el administrador, sin inventar datos.'};
+  const instruction='Eres Nexus Assistant, el asistente de administración de Nexus Chat. Responde de manera natural en español. No menciones proveedores, modelos, claves, ni aspectos internos. No digas que ejecutaste acciones, consultaste registros, o que conoces datos de la cuenta. Las herramientas administrativas se ejecutan localmente y solo una respuesta de la herramienta demuestra una acción. No solicites datos personales o credenciales. Si el tema es una pregunta general, responde con tus conocimientos sin atribuirte acceso privado.';
+  const message=p.kind==='general'?'Pregunta general expresada como palabras públicas, posiblemente incompleta: '+p.words.join(' ')+'. Interprétala con sentido común; pide aclaración si falta significado.':prompts[p.kind];
+  const body={systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{text:message}]}],generationConfig:{maxOutputTokens:1024,temperature:0.4}};
+  const result=authenticatedJSON_('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',body,{'x-goog-api-key':key}); providerStatus_(result);
+  const value=parseJSON_(result,120000),candidate=value&&value.candidates&&value.candidates[0];
+  if(!candidate||candidate.finishReason!=='STOP'||!Array.isArray(candidate.content?.parts))fail_('PROVIDER');
+  const text=candidate.content.parts.filter(part=>part&&!part.thought&&typeof part.text==='string').map(part=>part.text).join('\n').trim();
+  if(!text||text.length>12000)fail_('PROVIDER');return {text:text};
 }
