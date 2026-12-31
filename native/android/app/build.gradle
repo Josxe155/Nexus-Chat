@@ -8,8 +8,8 @@ android {
         applicationId 'com.nexuschat.mobile'
         minSdk 24
         targetSdk 35
-        versionCode 261398
-        versionName '26.139.8'
+        versionCode 261399
+        versionName '26.139.9'
     }
     signingConfigs {
         release {

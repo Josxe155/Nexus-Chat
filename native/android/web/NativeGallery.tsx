@@ -6,16 +6,24 @@ import './native-gallery.css';
 type Kind='all'|'image'|'video';
 export function NativeGallery({kind='all',onSelect,onFallback}:{kind?:Kind;onSelect:(file:File)=>void;onFallback:()=>void}){
  const [page,setPage]=useState<GalleryPage>({access:'denied',items:[],more:false}),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [offset,setOffset]=useState(0);const alive=useRef(true),seq=useRef(0);
- async function load(next=0){const serial=++seq.current;setLoading(true);setError('');try{
+ const [offset,setOffset]=useState(0);const alive=useRef(true),seq=useRef(0),selectionEpoch=useRef(0),permissionBusy=useRef(false);
+ const resetNative=()=>nativeRequest('gallery.reset').catch(()=>undefined);
+ const empty=():GalleryPage=>({access:'denied',items:[],more:false});
+ async function load(next=0){const serial=++seq.current;setLoading(true);setError('');if(!next){selectionEpoch.current++;setPage(empty());}try{
    const value=await nativeRequest<GalleryPage>('gallery.list',{kind,offset:next});
    if(!alive.current||serial!==seq.current)return;
-   setPage(old=>({...value,items:next?[...old.items,...value.items]:value.items}));setOffset(next);
- }catch(e){if(alive.current&&serial===seq.current)setError(e instanceof Error?e.message:'No se pudo abrir la galería.');}
+   setPage(old=>({...value,items:next&&value.access!=='denied'&&old.access===value.access?[...old.items,...value.items]:value.items}));setOffset(next);
+ }catch(e){if(alive.current&&serial===seq.current){setPage(empty());setError(e instanceof Error?e.message:'No se pudo abrir la galería.');}}
  finally{if(alive.current&&serial===seq.current)setLoading(false);}}
- useEffect(()=>{alive.current=true;void load();const refresh=()=>{if(!document.hidden)void load();};document.addEventListener('visibilitychange',refresh);return()=>{alive.current=false;seq.current++;document.removeEventListener('visibilitychange',refresh);};},[kind]);
- async function permission(){setBusy(true);setError('');try{await nativeRequest('gallery.request');await load();}catch(e){setError(e instanceof Error?e.message:'No se pudo pedir el permiso.');}finally{if(alive.current)setBusy(false);}}
- async function select(item:NativeGalleryItem){if(busy)return;setBusy(true);setError('');try{const file=await galleryFile(item);if(alive.current)onSelect(file);}catch(e){if(alive.current)setError(e instanceof Error?e.message:'No se pudo abrir el archivo.');}finally{if(alive.current)setBusy(false);}}
+ useEffect(()=>{
+  alive.current=true;void load();
+  const refresh=()=>{if(!document.hidden&&!permissionBusy.current)void load();};
+  const visibility=()=>{if(document.hidden){seq.current++;selectionEpoch.current++;setPage(empty());setLoading(false);void resetNative();}else refresh();};
+  document.addEventListener('visibilitychange',visibility);window.addEventListener('nexus:native-permissions-resume',refresh);
+  return()=>{alive.current=false;seq.current++;selectionEpoch.current++;void resetNative();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('nexus:native-permissions-resume',refresh);};
+ },[kind]);
+ async function permission(){if(busy||permissionBusy.current)return;permissionBusy.current=true;setBusy(true);setError('');selectionEpoch.current++;setPage(empty());void resetNative();try{await nativeRequest('gallery.request');}catch(e){if(alive.current)setError(e instanceof Error?e.message:'No se pudo pedir el permiso.');}finally{permissionBusy.current=false;if(alive.current){setBusy(false);void load();}}}
+ async function select(item:NativeGalleryItem){if(busy)return;const epoch=selectionEpoch.current;setBusy(true);setError('');try{const file=await galleryFile(item);if(alive.current&&epoch===selectionEpoch.current&&!document.hidden)onSelect(file);}catch(e){if(alive.current&&epoch===selectionEpoch.current)setError(e instanceof Error?e.message:'No se pudo abrir el archivo.');}finally{if(alive.current)setBusy(false);}}
  return <section className="nx-native-gallery" aria-label="Galería del dispositivo">
    <div className="nx-native-gallery-heading"><div><strong>Galería del dispositivo</strong><small>Solo archivos que autorizaste</small></div><button disabled={busy} onClick={onFallback} aria-label="Abrir selector de archivos"><FolderOpen/> Elegir archivos</button></div>
    {loading&&<p role="status">Cargando galería…</p>}

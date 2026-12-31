@@ -26,6 +26,15 @@ public final class MainActivity extends Activity {
     private android.webkit.GeolocationPermissions.Callback locationCallback;
     private String locationOrigin;
 
+    boolean webPermissionPending() { return mediaRequest != null || locationCallback != null; }
+    private boolean mayAsk(String kind, String permission) {
+        android.content.SharedPreferences prefs=getSharedPreferences("native_permission_intro",MODE_PRIVATE);
+        return MediaAccess.shouldAsk(checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED,
+            prefs.getBoolean("attempted."+kind,false),shouldShowRequestPermissionRationale(permission));
+    }
+    private void markAsked(String kind) {
+        getSharedPreferences("native_permission_intro",MODE_PRIVATE).edit().putBoolean("attempted."+kind,true).apply();
+    }
     static boolean local(Uri uri) {
         return "https".equals(uri.getScheme()) && HOST.equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 443);
     }
@@ -108,7 +117,7 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPermissionRequest(PermissionRequest request) {
                 runOnUiThread(() -> {
-                    if (!local(request.getOrigin()) || mediaRequest != null) { request.deny(); return; }
+                    if (!local(request.getOrigin()) || webPermissionPending() || bridge.permissionPending()) { request.deny(); return; }
                     ArrayList<String> permissions = new ArrayList<>();
                     for (String resource : request.getResources()) {
                         if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) permissions.add(Manifest.permission.RECORD_AUDIO);
@@ -119,16 +128,27 @@ public final class MainActivity extends Activity {
                     ArrayList<String> missing = new ArrayList<>();
                     for (String permission : permissions) if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) missing.add(permission);
                     if (missing.isEmpty()) { request.grant(request.getResources()); mediaRequest = null; }
-                    else requestPermissions(missing.toArray(new String[0]), MEDIA);
+                    else {
+                        for(String permission:missing) if(!mayAsk(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone",permission)) {
+                            request.deny(); mediaRequest=null; return;
+                        }
+                        for(String permission:missing) markAsked(Manifest.permission.CAMERA.equals(permission)?"camera":"microphone");
+                        try { requestPermissions(missing.toArray(new String[0]), MEDIA); }
+                        catch(RuntimeException failed) { request.deny(); mediaRequest=null; }
+                    }
                 });
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
-                if (!local(Uri.parse(origin)) || locationCallback != null) { callback.invoke(origin, false, false); return; }
+                if (!local(Uri.parse(origin)) || webPermissionPending() || bridge.permissionPending()) { callback.invoke(origin, false, false); return; }
                 if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false); return;
                 }
-                locationOrigin = origin; locationCallback = callback;
-                requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION);
+                if(!mayAsk("location",Manifest.permission.ACCESS_COARSE_LOCATION) || !mayAsk("location",Manifest.permission.ACCESS_FINE_LOCATION)) {
+                    callback.invoke(origin,false,false); return;
+                }
+                locationOrigin = origin; locationCallback = callback; markAsked("location");
+                try { requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, LOCATION); }
+                catch(RuntimeException failed) { callback.invoke(origin,false,false); locationCallback=null; locationOrigin=null; }
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
         });
@@ -161,7 +181,10 @@ public final class MainActivity extends Activity {
         }
         if (code != MEDIA || mediaRequest == null) return;
         boolean granted = results.length > 0;
-        for (int result : results) granted &= result == PackageManager.PERMISSION_GRANTED;
+        for(String resource:mediaRequest.getResources()){
+            String permission=PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)?Manifest.permission.RECORD_AUDIO:Manifest.permission.CAMERA;
+            granted &= checkSelfPermission(permission)==PackageManager.PERMISSION_GRANTED;
+        }
         if (granted) mediaRequest.grant(mediaRequest.getResources()); else mediaRequest.deny();
         mediaRequest = null;
     }
