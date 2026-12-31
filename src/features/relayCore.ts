@@ -1,5 +1,5 @@
 // Credential-free client transport. Provider secrets never enter an installed build.
-export type RelayOperation='assistant'|'transcribe'|'image'|'geminiReport'|'turn';
+export type RelayOperation='assistant'|'transcribe'|'image'|'geminiReport'|'geminiChat'|'turn';
 type RelayUser={uid:string;getIdToken:()=>Promise<string>};
 type RelayOptions={url:string;currentUser:()=>RelayUser|null;fetcher?:typeof fetch};
 const MAX_MEDIA_BYTES=20*1024**2;
