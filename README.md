@@ -279,6 +279,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.145** renueva la lista móvil de Llamadas, el teclado, la búsqueda, los favoritos y la planificación. Las llamadas admiten hasta seis personas. Los enlaces duran 24 horas y permiten programar hasta 23 horas por adelantado. La aprobación manual de participantes todavía no está disponible.
+
 La **26.144** separa guardar un contacto de iniciar una conversación. El formulario guarda el contacto en tu cuenta sin crear un chat compartido. Las salas directas vacías no aparecen en la bandeja. Al recibir mensajes de alguien que no tienes guardado, puedes bloquearlo o añadirlo desde el chat.
 
 La **26.143** elimina el canal automático de avisos de la web y su sección de administración. La lista, la búsqueda y el contador de chats reflejan las conversaciones de cada cuenta desde el primer acceso.
