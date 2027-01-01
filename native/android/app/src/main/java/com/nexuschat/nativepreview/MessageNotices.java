@@ -98,7 +98,7 @@ final class MessageNotices {
             shortcuts.pushDynamicShortcut(shortcut);
             // A rate-limited OEM may decline publication. Keep the regular notification in that case.
             for(ShortcutInfo item:shortcuts.getShortcuts(ShortcutManager.FLAG_MATCH_DYNAMIC|ShortcutManager.FLAG_MATCH_CACHED))
-                if(tag.equals(item.getId())&&item.isLongLived()&&item.isEnabled())return true;
+                if(tag.equals(item.getId())&&item.isEnabled())return true;
         }catch(RuntimeException ignored){}
         return false;
     }
