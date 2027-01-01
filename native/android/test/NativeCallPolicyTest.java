@@ -3,6 +3,10 @@ final class NativeCallPolicyTest{
  static void check(boolean ok){if(!ok)throw new AssertionError();}
  public static void main(String[] args){
   long now=1_800_000_000_000L,at=now-500,expires=now+1000;
+  check(NativeCallPolicy.backgroundAllowed(true,"recipient","recipient"));
+  check(!NativeCallPolicy.backgroundAllowed(false,"recipient","recipient"));
+  check(!NativeCallPolicy.backgroundAllowed(true,"recipient","other"));
+  check(!NativeCallPolicy.backgroundAllowed(true,"",""));
   check(NativeCallPolicy.callId("12345678-1234-4123-8123-123456789012"));
   check(!NativeCallPolicy.callId("../other"));
   check(NativeCallPolicy.active("recipient","caller","audio",at,expires,now,true,true,true,false,false,false));

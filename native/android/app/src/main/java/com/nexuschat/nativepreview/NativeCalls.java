@@ -24,7 +24,7 @@ import javax.crypto.spec.SecretKeySpec;
 final class NativeCalls {
     static final String EXTRA="nexus.native.call.ticket", ACTION="nexus.native.call.action";
     private static final String RTDB="https://nexus-chat-56d9d-default-rtdb.firebaseio.com", FS="https://firestore.googleapis.com/v1/projects/nexus-chat-56d9d/databases/(default)/documents/";
-    private static final String STORE="nexus_native_calls", BACKGROUND="background";
+    private static final String STORE="nexus_native_calls";
     private static final int NOTIFICATION=0x4e5801, MAX_JSON=512*1024, MAX_PHOTO=2*1024*1024;
     private static final ScheduledExecutorService work=Executors.newScheduledThreadPool(2);
     private static volatile Thread listener;
@@ -35,16 +35,17 @@ final class NativeCalls {
     static SharedPreferences prefs(Context c){return c.getSharedPreferences(STORE,Context.MODE_PRIVATE);}
     private static SharedPreferences notice(Context c){return NexusMessagingService.preferences(c);}
     static boolean opted(Context c){return notice(c).getBoolean("enabled",false)&&notice(c).getBoolean("category.calls",false)&&NativeCallPolicy.uid(notice(c).getString("uid",""))&&canNotify(c);}
-    static boolean background(Context c){return prefs(c).getBoolean(BACKGROUND,false)&&opted(c)&&notice(c).getString("uid","").equals(prefs(c).getString("backgroundUid",""));}
-    static boolean setBackground(Context c,boolean enable){
-        if(enable&&(!MainActivity.visible||!canNotify(c)||!opted(c)||NativeSession.load(c)==null))return false;
-        prefs(c).edit().putBoolean(BACKGROUND,enable).putString("backgroundUid",enable?notice(c).getString("uid",""):"").commit();
+    /** Calls are available by default for the authenticated account with its existing call notices enabled. */
+    static boolean background(Context c){
+        NativeSession.Session current=NativeSession.load(c);
+        return NativeCallPolicy.backgroundAllowed(opted(c),notice(c).getString("uid",""),current==null?"":current.uid);
+    }
+    private static void startBackground(Context c){
+        if(!MainActivity.visible||!background(c)||NativeCallListenerService.running)return;
         try{
             Intent intent=new Intent(c,NativeCallListenerService.class);
-            if(enable){if(Build.VERSION.SDK_INT>=26)c.startForegroundService(intent);else c.startService(intent);}
-            else {c.stopService(intent);clear(c);stopRing();if(!MainActivity.visible)stopListener();}
-            return true;
-        }catch(RuntimeException failure){prefs(c).edit().putBoolean(BACKGROUND,false).apply();return false;}
+            if(Build.VERSION.SDK_INT>=26)c.startForegroundService(intent);else c.startService(intent);
+        }catch(RuntimeException ignored){/* Android can temporarily prevent foreground service starts. */}
     }
     static synchronized void start(Context context){
         Context c=context.getApplicationContext();
@@ -56,7 +57,7 @@ final class NativeCalls {
     }
     static void restore(Context c){
         start(c);
-        if(background(c)&&MainActivity.visible&&!NativeCallListenerService.running)setBackground(c,true);
+        if(background(c))startBackground(c);
         else if(!background(c)&&NativeCallListenerService.running)c.stopService(new Intent(c,NativeCallListenerService.class));
     }
     private static synchronized void stopListener(){

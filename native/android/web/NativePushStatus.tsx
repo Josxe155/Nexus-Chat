@@ -1,4 +1,3 @@
-import NativeCallAvailability from './NativeCallAvailability';
 import {useEffect,useState} from 'react';
 import {nativePushState,syncNativePush} from './nativePush';
 import {nativeRequest} from './nativeBridge';
@@ -8,5 +7,5 @@ export default function NativePushStatus({uid}:{uid:string}){
  useEffect(()=>{let active=true;const onChange=()=>{setState(nativePushState());void nativeRequest<Diagnostic>('notifications.diagnostics').then(value=>{if(active)setDiagnostic(value)}).catch(()=>{});};window.addEventListener('nexus:native-registration',onChange);const timer=setInterval(onChange,15000);onChange();return()=>{active=false;clearInterval(timer);window.removeEventListener('nexus:native-registration',onChange);};},[]);
  if(state==='idle'||state==='disabled')return null;
  const status=diagnostic?.lastStatus;
- return <div className="native-notice-status" role="status"><small>{state==='ready'?'Dispositivo registrado para avisos en segundo plano.':state==='registering'?'Registrando este dispositivo…':'No se pudo registrar este dispositivo para avisos en segundo plano.'}</small>{state==='error'||diagnostic?.tokenDirty?<button type="button" onClick={()=>void syncNativePush(uid,true).catch(()=>{})}>Reintentar registro</button>:null}{diagnostic?.lastEventAt?<small>Último aviso recibido: {new Date(diagnostic.lastEventAt).toLocaleString()}. {status==='delivered'||status==='already_delivered'?'Entrega confirmada.':status==='queued'?'Confirmación pendiente.':''}</small>:null}{state==='ready'&&<NativeCallAvailability/>}</div>;
+ return <div className="native-notice-status" role="status"><small>{state==='ready'?'Dispositivo registrado para avisos en segundo plano.':state==='registering'?'Registrando este dispositivo…':'No se pudo registrar este dispositivo para avisos en segundo plano.'}</small>{state==='error'||diagnostic?.tokenDirty?<button type="button" onClick={()=>void syncNativePush(uid,true).catch(()=>{})}>Reintentar registro</button>:null}{diagnostic?.lastEventAt?<small>Último aviso recibido: {new Date(diagnostic.lastEventAt).toLocaleString()}. {status==='delivered'||status==='already_delivered'?'Entrega confirmada.':status==='queued'?'Confirmación pendiente.':''}</small>:null}</div>;
 }

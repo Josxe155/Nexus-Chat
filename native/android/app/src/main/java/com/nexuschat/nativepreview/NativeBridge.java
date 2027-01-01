@@ -60,10 +60,6 @@ final class NativeBridge {
                     String id = req.getString("id"), op = req.getString("op");
                     if (!id.matches("[a-zA-Z0-9_-]{1,80}")) return;
                     switch (op) {
-                        case "calls.backgroundStatus":
-                            result(id,reply,new JSONObject().put("available",NativeCalls.opted(activity)).put("enabled",NativeCalls.background(activity)).put("running",NativeCallListenerService.running));break;
-                        case "calls.backgroundSet":
-                            if(!NativeCalls.setBackground(activity,req.optBoolean("enabled")))error(id,reply,"No se pudo activar la recepción de llamadas.");else result(id,reply,true);break;
                         case "calls.ring":
                             NativeCalls.ring(activity,req.optInt("tone",1),req.optDouble("volume",0.5));result(id,reply,true);break;
                         case "calls.ringStop":
