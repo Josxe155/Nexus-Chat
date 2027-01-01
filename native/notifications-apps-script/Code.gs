@@ -9,7 +9,9 @@ const FCM = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:sen
 const TRIGGER = 'nexusTick';
 const STATE = 'nexus-push-v2';
 const LIMIT = {lookbackMs:180000, events:30, recipients:40, sends:25, messageQueries:4, messagesPerChat:8, expansionMs:5000, readsPerDay:18000, fetchesPerDay:9500, runtimeMsPerDay:65*60*1000};
-const CATEGORIES = ['messages','groups','statuses'];
+const CATEGORIES = ['messages','groups','statuses','calls'];
+const CALL_RTDB = 'https://nexus-chat-56d9d-default-rtdb.firebaseio.com';
+const CALL_BUDGET = {window:60000,calls:4,recipients:12,bytes:262144,ms:5000};
 
 function decodeValue(v) {
   if (!v || typeof v !== 'object') return undefined;
@@ -72,6 +74,7 @@ function eligible(event,uid,settings,now){
  if(!validUid(uid)||uid===event.from||!event.recipients.includes(uid))return false;
  const privacy=settings.privacy||{},conversation=settings.conversation||{};
  if(Array.isArray(privacy.blockedIds)&&privacy.blockedIds.includes(event.from))return false;
+ if(event.category==='calls')return !privacy.silenceUnknown||Array.isArray(privacy.contactIds)&&privacy.contactIds.includes(event.from);
  if(event.chat&&(Number(conversation.mutedUntil||0)>now||Number(conversation.deletedAt||0)>=event.at||Number(conversation.clearedAt||0)>=event.at))return false;
  return true;
 }
@@ -84,7 +87,11 @@ function enabledDevice(device,event,now){
 function payload(event,uid,token){
  // Deliberately generic data only: no name, profile, chat text, audio or file URL.
  const messageData={uid,category:event.category,tag:event.tag,path:event.path,eventId:event.id};
- if(event.chat&&event.messageId)Object.assign(messageData,{chatId:event.chat,messageId:event.messageId,senderId:event.from});
+ if(event.category==='calls'){
+  const ttl=Math.max(1,Math.min(60,Math.ceil((event.at+CALL_BUDGET.window-Date.now())/1000)));
+  return {message:{token,data:{...messageData,callId:event.callId,senderId:event.from,mode:event.mode,invitedAt:String(event.at)},android:{priority:'HIGH',ttl:ttl+'s'}}};
+ }
+ if(event.chat&&event.messageId)Object.assign(messageData,{chatId:event.chat,messageId:event.messageId,senderId:event.from,eventAt:String(event.at)});
  return {message:{token,data:messageData,android:{priority:event.category==='messages'||event.category==='groups'?'HIGH':'NORMAL',ttl:'600s'}}};
 }
 function query(collection,field,minimum,fields,limit){
@@ -144,7 +151,7 @@ function expandRecentMessages(chats,token,s,start,minimum){
 function recipientSettings(event,uid,token,s){
  const names=['projects/'+PROJECT+'/databases/(default)/documents/users/'+uid+'/private/privacy'];
  if(event.chat)names.push('projects/'+PROJECT+'/databases/(default)/documents/users/'+uid+'/conversations/'+event.chat);
- const rows=fetchJson(FIRESTORE+':batchGet',token,{documents:names,mask:{fieldPaths:['blockedIds','mutedUntil','deletedAt','clearedAt']}},s,names.length);
+ const rows=fetchJson(FIRESTORE+':batchGet',token,{documents:names,mask:{fieldPaths:['blockedIds','mutedUntil','deletedAt','clearedAt','silenceUnknown','contactIds']}},s,names.length);
  let privacy={},conversation={};
  for(const row of rows||[])if(row.found){if(row.found.name===names[0])privacy=decodeFields(row.found.fields);else conversation=decodeFields(row.found.fields);}
  return {privacy,conversation};
@@ -161,23 +168,62 @@ function sendOne(event,uid,device,token,s){
  if(status===400||status===404||status===410)remember(s,key);
  return 'http-'+status;
 }
+function rtdbRead(path,token,s){
+ if(!/^\/(?:incoming(?:\/[A-Za-z0-9_-]{1,128})?|calls\/[a-fA-F0-9-]{36})$/.test(path)||s.fetches>=LIMIT.fetchesPerDay)throw Error('Consulta de llamada no disponible.');
+ s.fetches++;const res=UrlFetchApp.fetch(CALL_RTDB+path+'.json',{method:'get',headers:{Authorization:'Bearer '+token},muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true});
+ const status=res.getResponseCode();if(status!==200){let error=Error('Realtime Database no disponible');error.status=status;throw error;}
+ const text=res.getContentText();if(text.length>CALL_BUDGET.bytes)throw Error('Límite de invitaciones alcanzado.');
+ return JSON.parse(text||'null');
+}
+function callEventsFrom(inbox,rooms,now,minimum){
+ const events=[];
+ if(!inbox||typeof inbox!=='object')return events;
+ for(const [uid,rows] of Object.entries(inbox)){
+  if(!validUid(uid)||!rows||typeof rows!=='object')continue;
+  for(const [id,invite] of Object.entries(rows)){
+   const room=rooms[id];
+   if(!/^[a-fA-F0-9-]{36}$/.test(id)||!invite||!validUid(invite.from)||invite.from===uid||!Number.isFinite(invite.createdAt)||
+    invite.createdAt<minimum||invite.createdAt>now+5000||now-invite.createdAt>=CALL_BUDGET.window||
+    !room||room.id!==id||room.owner!==invite.from||!['audio','video'].includes(room.mode)||
+    room.closed===true||!Number.isFinite(room.expiresAt)||room.expiresAt<=now||room.members?.[uid]!==true||room.joined?.[invite.from]!==true||
+    room.joined?.[uid]===true||room.declined?.[uid]===true||room.busy?.[uid]===true)continue;
+   events.push({id:'call:'+id+':'+invite.createdAt,callId:id,from:invite.from,mode:room.mode,category:'calls',recipients:[uid],at:invite.createdAt,path:'/',tag:'call-'+id});
+  }
+ }
+ return events.sort((a,b)=>b.at-a.at).slice(0,CALL_BUDGET.recipients);
+}
+function recentCallEvents(token,s,start){
+ try{
+  const inbox=rtdbRead('/incoming',token,s),minimum=Math.max(s.activationAt,start-CALL_BUDGET.window),candidate=[];
+  for(const [uid,rows] of Object.entries(inbox||{})){
+   if(!validUid(uid)||!rows||typeof rows!=='object')continue;
+   for(const [id,invite] of Object.entries(rows)){
+    if(/^[a-fA-F0-9-]{36}$/.test(id)&&invite&&validUid(invite.from)&&invite.from!==uid&&Number.isFinite(invite.createdAt)&&invite.createdAt>=minimum&&invite.createdAt<=start+5000)candidate.push({id,at:invite.createdAt});
+   }
+  }
+  const ids=[...new Set(candidate.sort((a,b)=>b.at-a.at).map(row=>row.id))].slice(0,CALL_BUDGET.calls),rooms={};
+  for(const id of ids){if(Date.now()-start>CALL_BUDGET.ms||s.fetches>=LIMIT.fetchesPerDay)break;rooms[id]=rtdbRead('/calls/'+id,token,s);}
+  return callEventsFrom(inbox,rooms,start,minimum);
+ }catch(error){console.log('Avisos de llamada no disponibles en esta ejecución: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));return [];}
+}
 function nexusTick(){
  const lock=LockService.getScriptLock();if(!lock.tryLock(500))return;
  const start=Date.now();let s=readState(start),attempts=0,checked=0,accepted=0,withoutDevice=0,excluded=0,targetsFound=0,eventCount=0,chatCount=0,statusCount=0,errors={};
  try{
   if(!s.activationAt||s.runtime>=LIMIT.runtimeMsPerDay||s.reads>=LIMIT.readsPerDay||s.fetches>=LIMIT.fetchesPerDay){console.log('Emisor inactivo o límite preventivo alcanzado.');return;}
   const minimum=Math.max(s.activationAt,start-LIMIT.lookbackMs),token=ScriptApp.getOAuthToken();
+  const callEvents=recentCallEvents(token,s,start);
   const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount','historyStartsAt'],LIMIT.events);
   const statusQuery=query('statuses','createdAt',minimum,['owner','audienceIds','createdAt','expiresAt'],LIMIT.events);
   const chats=queryDocuments(FIRESTORE+':runQuery',token,chatQuery,s);
   const statuses=queryDocuments(FIRESTORE+':runQuery',token,statusQuery,s);
   chatCount=chats.length;statusCount=statuses.length;
   const expanded=expandRecentMessages(chats,token,s,start,minimum);
-  const events=eventsFrom(chats,statuses,start,minimum,expanded);eventCount=events.length;
+  const events=[...callEvents,...eventsFrom(chats,statuses,start,minimum,expanded)];eventCount=events.length;
   const devicesByUid={};
   loop: for(const event of events)for(const uid of event.recipients){
    if(++checked>LIMIT.recipients||attempts>=LIMIT.sends||Date.now()-start>20000)break loop;
-   if(!validUid(uid))continue;
+   if(!validUid(uid)||event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
    const devices=devicesByUid[uid]|| (devicesByUid[uid]=queryDocuments(FIRESTORE+'/users/'+uid+':runQuery',token,deviceQuery(),s));
    const valid=devices.filter(device=>enabledDevice(device,event,start));targetsFound+=valid.length;
    if(!valid.length){withoutDevice++;continue;}
@@ -187,6 +233,7 @@ function nexusTick(){
    if(!eligible(event,uid,settings,start)){excluded++;continue;}
    for(const device of targets){
     if(attempts>=LIMIT.sends)break loop;
+    if(event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
     const result=sendOne(event,uid,device,token,s);
     if(result==='duplicate')continue;attempts++;
     if(result==='accepted')accepted++;else errors[result]=(errors[result]||0)+1;
@@ -206,6 +253,12 @@ function comprobarConexion(){
  const code=response.getResponseCode();
  if(code!==200&&code!==400)throw Error('FCM requiere autorización adicional: HTTP '+code);
  console.log('Firestore accesible. FCM validación sin entrega: HTTP '+code);
+ try{
+  const probe=rtdbRead('/incoming/nexus-call-probe-nonexistent-20270101',token,s);
+  if(probe!==null)throw Error('La prueba RTDB no devolvió un resultado vacío.');
+  console.log('Realtime Database accesible. Prueba de invitación vacía, sin datos reales.');
+ }catch(error){console.log('Realtime Database no disponible para llamadas: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
+
  saveState(s);
 }
 /** Ejecutar manualmente una sola vez, por su propietario, después de comprobar conexión. */

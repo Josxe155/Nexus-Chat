@@ -48,6 +48,11 @@ edit('src/features/PhoneStatusComposer.tsx', [
  ["onClick={()=>image.current?.click()}>Foto","onClick={()=>nativeAvailable()?setNativeGallery('image'):image.current?.click()}>Foto"],
  ["</footer>{recording&&","</footer>{nativeGallery&&<NativeGalleryDialog kind={nativeGallery} onClose={()=>setNativeGallery(null)} onSelect={choose} onFallback={()=>nativeGallery==='image'?image.current?.click():video.current?.click()}/>} {recording&&"]
 ]);
+// Only the APK stores actual local voice metadata; older/web-origin notes without duration remain unspecified.
+edit('src/components/ChatWindow.tsx',[
+ ["    const attachment={...uploaded,...(single?{viewOnce:true}:{}),...(type==='audio'&&/^nota-/.test(file.name)?{voiceNote:true}:{})};","    const voiceNote=type==='audio'&&/^nota-/.test(file.name);const voiceDurationMs=voiceNote&&!single?await nativeVoiceDuration(file):undefined;\n    const attachment={...uploaded,...(single?{viewOnce:true}:{}),...(voiceNote?{voiceNote:true,...(voiceDurationMs===undefined?{}:{voiceDurationMs})}:{})};"],
+ ["import React","import {nativeVoiceDuration} from '../features/nativeVoiceDuration';\nimport React"]
+]);
 edit('src/components/ChatWindow.tsx', [
  ["import React","import {NativeGalleryDialog} from '../features/NativeGallery';\nimport {nativeAvailable} from '../features/nativeBridge';\nimport React"],
  ["  const chooseFiles=(kind:","  const [nativeGallery,setNativeGallery]=useState(false);\n  const chooseFiles=(kind:"],
@@ -65,9 +70,11 @@ edit('src/features/push.ts',[
  ["if('serviceWorker'in navigator)void clearBackgroundNotices().catch(()=>{});};},[uid]);}", "if(nativeAvailable())void nativeRequest('notifications.clear').catch(()=>{});if('serviceWorker'in navigator)void clearBackgroundNotices().catch(()=>{});};},[uid]);}"]
 ]);
 edit('src/features/Notifications.tsx', [
+ ["reaction?:boolean;viaPush?:boolean", "reaction?:boolean;viaPush?:boolean;nativeMessageId?:string;nativeChatId?:string;nativeSenderId?:string;nativeMessageAt?:number"],
+ ["tag:'chat-'+chat.id,path:'/?chat='+encodeURIComponent(chat.id)", "tag:'chat-'+chat.id,path:'/?chat='+encodeURIComponent(chat.id),nativeMessageId:chat.lastMessage?.id,nativeChatId:chat.id,nativeSenderId:chat.lastMessage?.senderId,nativeMessageAt:timestamp"],
  ["export function notifyLocal(", "import {nativeAvailable,showNativeNotice} from './nativeBridge';\nexport function notifyLocal("],
  ["if(notice.category!=='calls'&&!notice.viaPush)playNoticeTone(notice.category);", "if(notice.category!=='calls'&&!notice.viaPush&&(!nativeAvailable()||!document.hidden))playNoticeTone(notice.category);"],
- ["if(visible){showInternal();return;}if(pushEnabled()", "if(visible){showInternal();return;}if(nativeAvailable()){if(pushEnabled())void showNativeNotice({title,body,category:notice.category,tag:notice.tag,path:notice.path}).catch(()=>{});return;}if(pushEnabled()"]
+ ["if(visible){showInternal();return;}if(pushEnabled()", "if(visible){showInternal();return;}if(nativeAvailable()){if(pushEnabled())void showNativeNotice({title,body,category:notice.category,tag:notice.tag,path:notice.path,nativeMessageId:notice.nativeMessageId,nativeChatId:notice.nativeChatId,nativeSenderId:notice.nativeSenderId,nativeMessageAt:notice.nativeMessageAt}).catch(()=>{});return;}if(pushEnabled()"]
 ]);
 // The native/web overlay supplies a read-only Android review implementation.
 edit('src/features/PermissionReview.tsx',[
@@ -221,4 +228,22 @@ edit('src/features/CameraCapture.tsx',[
 ]);
 edit('src/features/Recorder.tsx',[
  ["if(!await camera.open())return;if(!mounted.current)return;const media=camera.stream();","if(!await camera.open())return;if(!await camera.ensureAudio()){camera.release();return;}if(!mounted.current)return;const media=camera.stream();"]
+]);
+
+// Android-only incoming call UI: use native ringtone and verify notification actions against
+// this account's actual RTDB inbox. The main web source and hosting are not affected.
+edit('src/features/Sounds.tsx',[
+ ["import {getPreferences} from './preferences';","import {getPreferences} from './preferences';\nimport {nativeAvailable,nativeRequest} from './nativeBridge';"],
+ ["if(!active||!prefs.enabled||!calls.sound||!calls.tone)return;const audio=", "if(!active||!prefs.enabled||!calls.sound||!calls.tone||(nativeAvailable()&&!calls.enabled))return;if(nativeAvailable()){const sync=()=>{void nativeRequest(document.hidden?'calls.ringStop':'calls.ring',{tone:calls.tone,volume:prefs.volume}).catch(()=>{});};sync();document.addEventListener('visibilitychange',sync);window.addEventListener('nexus:native-permissions-resume',sync);return()=>{document.removeEventListener('visibilitychange',sync);window.removeEventListener('nexus:native-permissions-resume',sync);void nativeRequest('calls.ringStop').catch(()=>{});};}const audio="]
+]);
+edit('src/features/CallNotices.tsx',[
+ ["import {showBackgroundNotice,closeBackgroundNotice}","import {nativeAvailable,nativeRequest} from './nativeBridge';\nimport {showBackgroundNotice,closeBackgroundNotice}"],
+ ["if(!eligible()||!prefs.calls.enabled||!pushEnabled(uid)){clear();return;}","if(!eligible()||!prefs.calls.enabled||!pushEnabled(uid)){clear();return;}if(nativeAvailable()){void nativeRequest('calls.refresh',{uid,callId:id}).catch(()=>{});return;}"]
+]);
+edit('src/features/RealtimeProvider.tsx',[
+ ["type Room={joined?:Record<string,boolean>;","type Room={declined?:Record<string,boolean>;busy?:Record<string,boolean>;joined?:Record<string,boolean>;"],
+ ["if(!next.closed&&next.expiresAt>Date.now()&&Date.now()-data.createdAt<","if(!next.closed&&!next.declined?.[user.uid]&&!next.joined?.[user.uid]&&next.expiresAt>Date.now()&&Date.now()-data.createdAt<"],
+ ["import {releaseVoiceMediaSession}","import {nativeAvailable,nativeRequest} from './nativeBridge';\nimport {releaseVoiceMediaSession}"],
+ [" const stopScreen=()=>"," const nativeActionBusy=useRef(false);\n useEffect(()=>{if(!nativeAvailable()||!inboxOwner)return;let alive=true;const apply=async()=>{if(nativeActionBusy.current)return;nativeActionBusy.current=true;let completed:{id:string;at:number}|undefined,finish=false;try{const pending=await nativeRequest<{id?:string;action?:string;at?:number;from?:string}>('calls.takeAction',{uid:user.uid});if(!alive||!pending.id||!pending.at||!pending.from||!['accept','decline','open'].includes(pending.action||'')||!/^([a-f0-9-]{36})$/i.test(pending.id))return;const id=pending.id;completed={id,at:pending.at};const inv=(await get(ref(rtdb,'incoming/'+user.uid+'/'+id))).val(),next=(await get(ref(rtdb,'calls/'+id))).val() as Room;if(!alive||!inv||inv.from!==pending.from||inv.createdAt!==pending.at||Date.now()-inv.createdAt>=60000||inv.createdAt>Date.now()+5000||!next||next.id!==id||next.owner!==inv.from||!next.members?.[user.uid]||!next.joined?.[inv.from]||next.joined?.[user.uid]||next.declined?.[user.uid]||next.busy?.[user.uid]||next.closed||next.expiresAt<=Date.now()||!['audio','video'].includes(next.mode)||user.privacy?.blockedIds?.includes(inv.from)||(user.privacy?.silenceUnknown&&!(user.privacy?.contactIds||known.current).includes(inv.from))){finish=true;return;}if(roomRef.current){if(roomRef.current.id!==id){await set(ref(rtdb,'calls/'+id+'/busy/'+user.uid),true);await set(ref(rtdb,'calls/'+id+'/declined/'+user.uid),true);await remove(ref(rtdb,'incoming/'+user.uid+'/'+id));}finish=true;return;}const invited={...next,invitedAt:inv.createdAt};if(pending.action==='decline'){await set(ref(rtdb,'calls/'+id+'/declined/'+user.uid),true);logCall(invited,'declined');await remove(ref(rtdb,'incoming/'+user.uid+'/'+id));setInvite(current=>current?.id===id?null:current);}else if(pending.action==='accept'){setInvite(invited);try{await join(invited);}catch(error){fail(error);setInvite(invited);}}else setInvite(invited);finish=true;}catch(error){if(alive)fail(error);}finally{if(alive&&finish&&completed)void nativeRequest('calls.finishAction',{uid:user.uid,callId:completed.id,at:completed.at}).catch(()=>{});nativeActionBusy.current=false;}};void apply();window.addEventListener('nexus:native-call',apply);window.addEventListener('nexus:native-permissions-resume',apply);return()=>{alive=false;window.removeEventListener('nexus:native-call',apply);window.removeEventListener('nexus:native-permissions-resume',apply);};},[user.uid,inboxOwner,JSON.stringify(user.privacy)]);\n const stopScreen=()=>"],
+ ["users.find(person=>person.uid===invite.owner)?.nombre||invite.title||'Contacto Nexus'","users.find(person=>person.uid===invite.owner)?.nombre||'Contacto de Nexus'"]
 ]);

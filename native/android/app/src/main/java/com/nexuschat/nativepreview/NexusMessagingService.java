@@ -8,7 +8,7 @@ import java.util.Map;
 
 public final class NexusMessagingService extends FirebaseMessagingService {
     static SharedPreferences preferences(Context context) { return context.getSharedPreferences("nexus_native_notice", Context.MODE_PRIVATE); }
-    private static boolean focusActive(SharedPreferences prefs) {
+    static boolean focusActive(SharedPreferences prefs) {
         String start=prefs.getString("focus.start",""),end=prefs.getString("focus.end","");
         if(!start.matches("([01][0-9]|2[0-3]):[0-5][0-9]")||!end.matches("([01][0-9]|2[0-3]):[0-5][0-9]"))return false;
         java.util.Calendar cal=java.util.Calendar.getInstance();
@@ -25,13 +25,20 @@ public final class NexusMessagingService extends FirebaseMessagingService {
         SharedPreferences prefs = preferences(this);
         String owner = prefs.getString("uid", "");
         if (!prefs.getBoolean("enabled", false) || owner.isEmpty() || !owner.equals(data.get("uid"))) return;
+        if ("calls".equals(data.get("category"))) { if(prefs.getBoolean("category.calls",false))NativeCalls.push(this,data);return; }
         prefs.edit().putLong("receipt.lastEventAt",System.currentTimeMillis()).putString("receipt.lastStatus","received").apply();
         ReceiptEnvelope receipt=ReceiptEnvelope.parse(data,owner);
         if(receipt!=null) ReceiptWorker.enqueue(this,receipt);
-        // Never show arbitrary remote message content or user names on the lock screen.
+        // FCM carries no sender display name, avatar or message text; private details are read by the authenticated recipient.
         String category = data.get("category");
         if (category == null || !prefs.getBoolean("category."+category,false) || (!"calls".equals(category)&&focusActive(prefs))) return;
         if (MainActivity.visible) return;
+        if(receipt!=null&&MessageNoticePolicy.category(category)){
+            long at=MessageNoticePolicy.timestamp(data.get("eventAt"),System.currentTimeMillis());
+            if(MessageNotices.post(this,owner,receipt.chatId,receipt.messageId,category,at,null,null,null,null,false)
+                &&MessageNotices.preview(this,owner,receipt.chatId))ReceiptWorker.enqueueMessagePreview(this,receipt,category,at);
+            return;
+        }
         String eventId=data.get("eventId");
         if(eventId!=null && eventId.equals(prefs.getString("last-event."+category,""))) return;
         if(eventId!=null) prefs.edit().putString("last-event."+category,eventId).apply();

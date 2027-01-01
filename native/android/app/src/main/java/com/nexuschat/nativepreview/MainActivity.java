@@ -157,6 +157,7 @@ public final class MainActivity extends Activity {
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) { if (mediaRequest == request) mediaRequest = null; }
         });
+        NativeCalls.queueAction(this,getIntent());
         if (state == null || web.restoreState(state) == null) web.loadUrl(startFor(getIntent()));
     }
     private String startFor(Intent intent) {
@@ -165,6 +166,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent); setIntent(intent);
+        if(NativeCalls.queueAction(this,intent)){web.evaluateJavascript("window.dispatchEvent(new Event('nexus:native-call'))",null);return;}
         if (intent != null && intent.hasExtra(NativeNotices.EXTRA_PATH)) web.loadUrl(startFor(intent));
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -202,8 +204,8 @@ public final class MainActivity extends Activity {
             if (web == target && !isFinishing() && !isDestroyed()) target.evaluateJavascript("window.dispatchEvent(new Event('nexus:native-permissions-resume'))", null);
         });
     }
-    @Override protected void onResume() { super.onResume(); visible=true; dispatchPermissionStatusChanged(); }
-    @Override protected void onPause() { visible=false; if(bridge!=null)bridge.pauseLocation(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); visible=true; NativeCalls.clear(this);NativeCalls.restore(this);dispatchPermissionStatusChanged(); }
+    @Override protected void onPause() { visible=false; NativeCalls.stopRing();if(bridge!=null)bridge.pauseLocation(); super.onPause(); }
     @Override protected void onDestroy() {
         visible=false;
         if (fileCallback != null) fileCallback.onReceiveValue(null);

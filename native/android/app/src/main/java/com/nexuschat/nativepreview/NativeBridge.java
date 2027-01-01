@@ -60,6 +60,20 @@ final class NativeBridge {
                     String id = req.getString("id"), op = req.getString("op");
                     if (!id.matches("[a-zA-Z0-9_-]{1,80}")) return;
                     switch (op) {
+                        case "calls.backgroundStatus":
+                            result(id,reply,new JSONObject().put("available",NativeCalls.opted(activity)).put("enabled",NativeCalls.background(activity)).put("running",NativeCallListenerService.running));break;
+                        case "calls.backgroundSet":
+                            if(!NativeCalls.setBackground(activity,req.optBoolean("enabled")))error(id,reply,"No se pudo activar la recepción de llamadas.");else result(id,reply,true);break;
+                        case "calls.ring":
+                            NativeCalls.ring(activity,req.optInt("tone",1),req.optDouble("volume",0.5));result(id,reply,true);break;
+                        case "calls.ringStop":
+                            NativeCalls.stopRing();result(id,reply,true);break;
+                        case "calls.refresh":
+                            NativeCalls.refresh(activity,req.optString("uid"),req.optString("callId"));result(id,reply,true);break;
+                        case "calls.takeAction":
+                            result(id,reply,NativeCalls.takeAction(activity,req.optString("uid")));break;
+                        case "calls.finishAction":
+                            NativeCalls.finishAction(activity,req.optString("uid"),req.optString("callId"),req.optLong("at"));result(id,reply,true);break;
                         case "updates.open": updater.open(); result(id, reply, true); break;
                         case "gallery.list":
                             final String kind = req.optString("kind", "all");
@@ -129,9 +143,16 @@ final class NativeBridge {
                                     NativeSession.store(activity.getApplicationContext(),uid,refresh,apiKey);
                                     activity.runOnUiThread(() -> {
                                         if (generation != registrationGeneration) return;
-                                        android.content.SharedPreferences.Editor settings = NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true);
-                                        for (String category : new String[]{"messages","groups","statuses","calls"}) settings.putBoolean("category."+category,categories!=null&&categories.optBoolean(category,false));
-                                        settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
+                                        synchronized(MessageNotices.class){
+                                            if(!uid.equals(NexusMessagingService.preferences(activity).getString("uid",""))){
+                                                MessageNotices.clear(activity);
+                                                NativeCalls.stop(activity,true);
+                                            }
+                                            android.content.SharedPreferences.Editor settings = NexusMessagingService.preferences(activity).edit().putString("uid", uid).putBoolean("enabled", true);
+                                            for (String category : new String[]{"messages","groups","statuses","calls"}) settings.putBoolean("category."+category,categories!=null&&categories.optBoolean(category,false));
+                                            settings.putBoolean("call.sound",req.optBoolean("callSound",false)).putBoolean("call.preview",req.optBoolean("callPreview",false)).putBoolean("call.vibration",req.optBoolean("callVibration",true));
+                                            settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
+                                        }
                                         try {
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
@@ -152,11 +173,14 @@ final class NativeBridge {
                                 error(id,reply,"No se confirmó el registro de avisos.");break;
                             }
                             pendingPushUid="";pendingPushDevice="";pendingPushHash="";
-                            result(id,reply,true);break;
+                            NativeCalls.restore(activity);result(id,reply,true);break;
                         case "notifications.unregister":
-                            registrationGeneration++;
+                            NativeCalls.stop(activity,true);registrationGeneration++;
                             pendingPushUid="";pendingPushDevice="";pendingPushHash="";PushRotation.invalidate(activity);
-                            NexusMessagingService.preferences(activity).edit().clear().apply();
+                            synchronized(MessageNotices.class){
+                                NexusMessagingService.preferences(activity).edit().clear().apply();
+                                MessageNotices.clear(activity);
+                            }
                             worker.execute(() -> {
                                 NativeSession.clear(activity.getApplicationContext());
                                 try {
@@ -167,6 +191,10 @@ final class NativeBridge {
                                 } catch (Exception ignored) {}
                                 result(id,reply,true);
                             });break;
+                        case "notifications.preview":
+                            result(id,reply,MessageNotices.configure(activity,req.optString("uid"),req.optBoolean("preview",false),
+                                req.optBoolean("lockAll",true),req.optJSONArray("restrictedChats")));
+                            break;
                         case "notifications.diagnostics":
                             android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
                             result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
@@ -187,6 +215,17 @@ final class NativeBridge {
                             } else result(id, reply, noticeState());
                             break;
                         case "notifications.show":
+                            String noticeCategory=req.optString("category");
+                            String noticeChat=req.optString("nativeChatId"), noticeMessage=req.optString("nativeMessageId"),noticeSender=req.optString("nativeSenderId");
+                            String noticeUid=NexusMessagingService.preferences(activity).getString("uid","");
+                            if(MessageNoticePolicy.category(noticeCategory)&&ReceiptEnvelope.validUid(noticeUid)&&ReceiptEnvelope.validId(noticeChat,512)
+                                &&ReceiptEnvelope.validId(noticeMessage,128)&&ReceiptEnvelope.validUid(noticeSender)&&!noticeSender.equals(noticeUid)){
+                                long noticeAt=MessageNoticePolicy.timestamp(req.optString("nativeMessageAt"),System.currentTimeMillis());
+                                ReceiptEnvelope noticeEnvelope=new ReceiptEnvelope(noticeUid,noticeChat,noticeMessage,noticeSender);
+                                if(MessageNotices.post(activity,noticeUid,noticeChat,noticeMessage,noticeCategory,noticeAt,null,null,null,null,false))
+                                    ReceiptWorker.enqueueMessagePreview(activity,noticeEnvelope,noticeCategory,noticeAt);
+                                result(id,reply,true);break;
+                            }
                             NativeNotices.show(activity, req.optString("category"), req.optString("title"), req.optString("body"), req.optString("tag"), req.optString("path"));
                             result(id, reply, true); break;
                         case "notifications.clear":

@@ -13,10 +13,26 @@ let inFlight:Promise<boolean>|undefined,registeredUid='',registeredToken='',regi
 const enabled=()=>localStorage.getItem('nexus-local-notices')==='true';
 function currentPolicy(uid:string){
  const p=getPreferences(uid).notifications,alerts=p.banner!=='never';
- return {categories:{messages:alerts&&p.messages.enabled,groups:alerts&&p.groups.enabled,statuses:alerts&&p.statuses.enabled,calls:alerts&&p.calls.enabled},focus:p.focus||null};
+ return {categories:{messages:alerts&&p.messages.enabled,groups:alerts&&p.groups.enabled,statuses:alerts&&p.statuses.enabled,calls:alerts&&p.calls.enabled},focus:p.focus||null,callSound:p.calls.sound&&p.calls.tone>0,callPreview:p.preview,callVibration:p.calls.vibration!=='off'};
+}
+// Preview settings and local chat locks are device-only. Don't upload them with FCM device registration.
+async function syncPrivatePreview(uid:string){
+ if(!nativeAvailable()||auth.currentUser?.uid!==uid)return;
+ let preview=false,lockAll=true,restrictedChats:string[]=[];
+ try{
+  preview=getPreferences(uid).notifications.preview===true;
+  lockAll=!!localStorage.getItem('nexus-lock-'+uid);
+  const prefix='nexus-lock-'+uid+':chat:';
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(key?.startsWith(prefix)&&localStorage.getItem(key)){restrictedChats.push(key.slice(prefix.length));if(restrictedChats.length>256){lockAll=true;restrictedChats=[];break;}}
+  }
+ }catch{preview=false;lockAll=true;restrictedChats=[];}
+ try{await nativeRequest('notifications.preview',{uid,preview,lockAll,restrictedChats});}catch{/* fail closed until owner registers */}
 }
 export async function syncNativePush(uid:string,force=false):Promise<boolean>{
  if(!nativeAvailable()||auth.currentUser?.uid!==uid)return false;
+ await syncPrivatePreview(uid);
  if(!enabled()){update('disabled');return false;}
  if(inFlight){await inFlight.catch(()=>false);if(!force&&registeredUid===uid&&registeredPolicy===JSON.stringify(currentPolicy(uid))&&registration==='ready')return true;}
  const user=auth.currentUser;
@@ -37,6 +53,7 @@ export async function syncNativePush(uid:string,force=false):Promise<boolean>{
    await Promise.race([setDoc(doc(db,'users',uid,'private','native-push-'+registrationDevice),{kind:'native-push',platform:'android',schema:2,enabled:true,token,categories:policy.categories,updatedAt:serverTimestamp()}),new Promise<never>((_,reject)=>setTimeout(()=>reject(Error('No se confirmó el registro. Revisa tu conexión.')),18000))]);
    if(auth.currentUser?.uid!==uid||!enabled()){await nativeRequest('notifications.unregister').catch(()=>{});return false;}
    await nativeRequest('notifications.confirm',{uid,deviceId:registrationDevice,token});
+   await syncPrivatePreview(uid);
    registeredUid=uid;registeredToken=token;registeredPolicy=policyKey;registeredAt=Date.now();update('ready');return true;
   }catch(error){if(enabled()&&auth.currentUser?.uid===uid)update('error');throw error;}
  })();
@@ -58,3 +75,5 @@ const sync=()=>{const uid=auth.currentUser?.uid;if(uid)void syncNativePush(uid).
 window.addEventListener('nexus:push-preferences',sync);
 window.addEventListener('nexus:preferences',sync);
 window.addEventListener('focus',()=>{const uid=auth.currentUser?.uid;if(uid&&enabled())void syncNativePush(uid,true).catch(()=>{});});
+
+window.addEventListener('nexus:chat-locks',()=>{const uid=auth.currentUser?.uid;if(uid)void syncPrivatePreview(uid);});

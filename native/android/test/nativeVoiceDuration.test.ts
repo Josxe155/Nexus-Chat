@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {wavDurationMs} from '../web/nativeVoiceDuration.ts';
+const header=new ArrayBuffer(44),v=new DataView(header);
+for(const [offset,value] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']] as const)for(let n=0;n<value.length;n++)v.setUint8(offset+n,value.charCodeAt(n));
+v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint32(28,44100,true);v.setUint32(40,44100*65,true);
+assert.equal(wavDurationMs(header,44+44100*65),65000);
+assert.equal(wavDurationMs(header,44),undefined);
+v.setUint32(28,0,true);assert.equal(wavDurationMs(header,44+44100*65),undefined);
+assert.equal(wavDurationMs(new ArrayBuffer(12),12),undefined);
+console.log('PASS: native voice WAV duration and malformed header rejection.');

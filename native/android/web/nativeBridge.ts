@@ -27,7 +27,7 @@ let noticeState:'granted'|'denied'='denied';
 export async function refreshNativeNotice(){if(!nativeAvailable())return false;noticeState=await nativeRequest<'granted'|'denied'>('notifications.status').catch(()=> 'denied' as const);return noticeState==='granted';}
 export async function requestNativeNotice(){noticeState=await nativeRequest<'granted'|'denied'>('notifications.request');return noticeState==='granted';}
 export function nativeNoticeGranted(){return noticeState==='granted';}
-export function showNativeNotice(notice:{title:string;body:string;category:string;tag?:string;path?:string}){return nativeRequest<boolean>('notifications.show',notice);}
+export function showNativeNotice(notice:{title:string;body:string;category:string;tag?:string;path?:string;nativeMessageId?:string;nativeChatId?:string;nativeSenderId?:string;nativeMessageAt?:number}){return nativeRequest<boolean>('notifications.show',notice);}
 if(nativeAvailable()){
  const refresh=()=>void refreshNativeNotice().then(()=>window.dispatchEvent(new Event('nexus:push-state')));
  window.addEventListener('focus',refresh);window.addEventListener('nexus:native-permissions-resume',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});refresh();
