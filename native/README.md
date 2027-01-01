@@ -5,7 +5,7 @@ Android y Windows empaquetan los recursos de Nexus Chat Web en sus propios binar
 ## Base y versiones
 
 - Web incorporada: **26.146**, commit `106cd7c8df4be5472bc11c85e602a8a2e93474b4`.
-- Android: **26.146.6**, paquete `com.nexuschat.mobile`, firma persistente para instalar actualizaciones sin borrar datos.
+- Android: **26.146.7**, paquete `com.nexuschat.mobile`, firma persistente para instalar actualizaciones sin borrar datos.
 - Windows: **26.146.1 Preview**, x64, firma Authenticode con certificado propio. Windows puede mostrar advertencias de confianza.
 
 El archivo `web-base.json` fija la base; `verify-web-base.mjs` comprueba que la versión compilada coincide antes de publicar cada instalador. Los cambios nativos se aplican solo a una copia de compilación. No se modifica Firebase Hosting ni se publican reglas de seguridad desde estos flujos.

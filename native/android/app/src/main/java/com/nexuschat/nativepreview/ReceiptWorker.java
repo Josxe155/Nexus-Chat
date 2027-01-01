@@ -156,16 +156,20 @@ public final class ReceiptWorker extends Worker{
             }
             if(!noticeAllowed(c,ss,category,chat,message))return Result.success();
             Long duration=number(values,"voiceDurationMs");
-            if(duration==null&&"audio".equals(str(values,"type"))&&flag(values,"voiceNote")&&!flag(values,"viewOnce")&&!values.has("sealed")&&expires==0)
-                duration=voiceDuration(c,ss,bearer,actual,chat,message,category,str(values,"fileUrl"));
+
             String body=MessageNoticePolicy.body(str(values,"type"),str(values,"content"),flag(values,"voiceNote"),duration,
                 flag(values,"viewOnce"),values.has("sealed"),expires);
             MessageNotices.post(c,uid,chat,message,category,timestamp,name==null?"Contacto Nexus":name,title,body,null,true);
-            if(name!=null&&noticeAllowed(c,ss,category,chat,message)){
+            if(noticeAllowed(c,ss,category,chat,message)){
                 // Avatar is optional; only authorized small profile images, never arbitrary URLs or chat media.
                 android.graphics.Bitmap photo=profileAvatar(c,ss,bearer,actual,chat,message,category);
                 if(photo!=null&&noticeAllowed(c,ss,category,chat,message))
-                    MessageNotices.post(c,uid,chat,message,category,timestamp,name,title,body,photo,true);
+                    MessageNotices.post(c,uid,chat,message,category,timestamp,name==null?"Contacto Nexus":name,title,body,photo,true);
+                if(duration==null&&"audio".equals(str(values,"type"))&&flag(values,"voiceNote")&&!flag(values,"viewOnce")&&!values.has("sealed")&&expires==0){
+                    duration=voiceDuration(c,ss,bearer,actual,chat,message,category,str(values,"fileUrl"));
+                    if(duration!=null&&noticeAllowed(c,ss,category,chat,message))MessageNotices.post(c,uid,chat,message,category,timestamp,name==null?"Contacto Nexus":name,title,
+                        MessageNoticePolicy.body(str(values,"type"),str(values,"content"),true,duration,false,false,0),photo,true);
+                }
             }
             return Result.success();
         }catch(Rejected ignored){return Result.success();}
@@ -212,80 +216,12 @@ public final class ReceiptWorker extends Worker{
             return decrypt.doFinal(cipher);
         }finally{if(key!=null)java.util.Arrays.fill(key,(byte)0);if(cipher!=null)java.util.Arrays.fill(cipher,(byte)0);}
     }
-    private static final int AVATAR_MAX=256*1024;
     private android.graphics.Bitmap profileAvatar(Context c,NativeSession.Session ss,String bearer,String sender,String chat,String message,String category){
-        byte[] raw=null,key=null,cipher=null;
         try{
-            Response photo=masked(bearer,firestoreDoc("users",sender,"details","photo"),"foto");
-            if(!photo.success()||!photo.json.optString("name").equals(PREFIX+"/users/"+sender+"/details/photo"))return null;
-            String reference=str(fields(photo.json),"foto");
             if(!noticeAllowed(c,ss,category,chat,message))return null;
-            // A Google-assigned photo is visible only when the recipient was allowed to read details/photo.
-            // No Firebase credential or authentication header ever leaves the Firebase project for this fetch.
-            if(reference.startsWith("https://"))return googleAvatar(c,ss,category,chat,message,reference);
-            if(!reference.matches("/api/media/[a-f0-9-]{36}")||!noticeAllowed(c,ss,category,chat,message))return null;
-            String id=reference.substring("/api/media/".length());
-            Response manifest=masked(bearer,firestoreDoc("mediaFiles",id),"owner","scope","type","size","key","complete","chunks","expiresAt","viewOnce","sealedKey.v");
-            JSONObject meta=fields(manifest.json);Long size=number(meta,"size");
-            if(!manifest.success()||!manifest.json.optString("name").equals(PREFIX+"/mediaFiles/"+id)||!sender.equals(str(meta,"owner"))
-                ||!"profile".equals(str(meta,"scope"))||!str(meta,"type").matches("image/(jpeg|png|webp|avif)")||size==null||size<=0||size>AVATAR_MAX
-                ||!Long.valueOf(1).equals(number(meta,"chunks"))||!Long.valueOf(0).equals(number(meta,"expiresAt"))||!flag(meta,"complete")
-                ||flag(meta,"viewOnce")||meta.has("sealedKey")||!noticeAllowed(c,ss,category,chat,message))return null;
-            String encodedKey=str(meta,"key");if(encodedKey.length()!=44)return null;
-            key=Base64.decode(encodedKey,Base64.DEFAULT);if(key.length!=32)return null;
-            // RTDB REST uses the Firebase ID token for the same recipient. Fixed first-party host and path, no redirects/logs.
-            Uri url=new Uri.Builder().scheme("https").authority("nexus-chat-56d9d-default-rtdb.firebaseio.com")
-                .appendPath("clientMedia").appendPath(id).appendPath("chunks").appendPath("0.json").appendQueryParameter("auth",bearer).build();
-            HttpsURLConnection connection=(HttpsURLConnection)new URL(url.toString()).openConnection();
-            JSONObject chunk;
-            try{
-                connection.setInstanceFollowRedirects(false);connection.setUseCaches(false);connection.setConnectTimeout(4000);connection.setReadTimeout(4000);
-                if(connection.getResponseCode()!=200)return null;
-                try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                    byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>AVATAR_MAX*2)return null;out.write(buf,0,n);}
-                    chunk=new JSONObject(new String(out.toByteArray(),StandardCharsets.UTF_8));
-                }
-            }finally{connection.disconnect();}
-            if(chunk.optString("iv").length()>32||chunk.optString("cipher").length()>AVATAR_MAX*2)return null;
-            byte[] iv=Base64.decode(chunk.optString("iv"),Base64.DEFAULT);cipher=Base64.decode(chunk.optString("cipher"),Base64.DEFAULT);
-            if(iv.length!=12||cipher.length!=size+16)return null;
-            javax.crypto.Cipher decrypt=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-            decrypt.init(javax.crypto.Cipher.DECRYPT_MODE,new javax.crypto.spec.SecretKeySpec(key,"AES"),new javax.crypto.spec.GCMParameterSpec(128,iv));
-            raw=decrypt.doFinal(cipher);if(raw.length!=size||!noticeAllowed(c,ss,category,chat,message))return null;
-            return decodeAvatar(raw);
+            android.graphics.Bitmap bitmap=NativeCalls.profilePhoto(sender,bearer,()->noticeAllowed(c,ss,category,chat,message));
+            return noticeAllowed(c,ss,category,chat,message)?bitmap:null;
         }catch(Exception ignored){return null;}
-        finally{if(raw!=null)java.util.Arrays.fill(raw,(byte)0);if(key!=null)java.util.Arrays.fill(key,(byte)0);if(cipher!=null)java.util.Arrays.fill(cipher,(byte)0);}
-    }
-    private android.graphics.Bitmap googleAvatar(Context c,NativeSession.Session ss,String category,String chat,String message,String reference){
-        byte[] bytes=null;
-        try{
-            if(reference.length()>2048)return null;
-            URL url=new URL(reference);
-            String host=url.getHost();
-            if(!"https".equals(url.getProtocol())||(!"lh3.googleusercontent.com".equals(host)&&!"lh4.googleusercontent.com".equals(host)&&!"lh5.googleusercontent.com".equals(host)&&!"lh6.googleusercontent.com".equals(host))
-                ||url.getUserInfo()!=null||url.getPort()!=-1||url.getRef()!=null||!noticeAllowed(c,ss,category,chat,message))return null;
-            HttpsURLConnection connection=(HttpsURLConnection)url.openConnection();
-            try{
-                connection.setInstanceFollowRedirects(false);connection.setUseCaches(false);connection.setConnectTimeout(3500);connection.setReadTimeout(3500);
-                if(connection.getResponseCode()!=200)return null;
-                String mime=connection.getContentType();
-                if(mime==null||!mime.matches("image/(jpeg|png|webp|avif)(;.*)?"))return null;
-                try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                    byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>AVATAR_MAX)return null;out.write(buf,0,n);}
-                    bytes=out.toByteArray();
-                }
-            }finally{connection.disconnect();}
-            return noticeAllowed(c,ss,category,chat,message)?decodeAvatar(bytes):null;
-        }catch(Exception ignored){return null;}
-        finally{if(bytes!=null)java.util.Arrays.fill(bytes,(byte)0);}
-    }
-    private static android.graphics.Bitmap decodeAvatar(byte[] raw){
-        android.graphics.BitmapFactory.Options options=new android.graphics.BitmapFactory.Options();options.inJustDecodeBounds=true;
-        android.graphics.BitmapFactory.decodeByteArray(raw,0,raw.length,options);
-        if(options.outWidth<=0||options.outHeight<=0||options.outWidth>4096||options.outHeight>4096)return null;
-        options.inJustDecodeBounds=false;options.inSampleSize=1;
-        while(Math.max(options.outWidth,options.outHeight)/options.inSampleSize>256)options.inSampleSize*=2;
-        return android.graphics.BitmapFactory.decodeByteArray(raw,0,raw.length,options);
     }
     /** The FCM service may renew an already-confirmed device while WebView is closed. */
     static void enqueueRotation(Context context){

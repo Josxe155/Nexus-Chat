@@ -17,8 +17,8 @@ test('native call listener is registered before remote FCM confirmation and star
 test('authenticated RTDB reads retry across allowed redirects and recover after SSE failure',()=>{
  assert.match(calls,/rtdbConnection\(path\+"\.json",token/);
  assert.match(calls,/rtdbConnection\(path,bearer,"text\/event-stream"/);
- assert.match(calls,/!path\.equals\(uri\.getRawPath\(\)\)/);
- assert.match(calls,/catch\(Exception ignored\)\{if\(live\(c,uid,generation\)\)refreshInbox\(c\)/);
+ assert.match(read(java+'NativeRtdbRedirect.java'),/!path\.equals\(uri\.getRawPath\(\)\)/);
+ assert.match(calls,/diagnostic\(c,uid,"reconnecting"\);refreshInbox\(c\)/);
 });
 test('native CallStyle states use Nexus icon and actual connected timestamp; no call media opened by listener',()=>{
  assert.match(calls,/setSmallIcon\(R\.drawable\.ic_notification\)/);

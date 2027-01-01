@@ -25,7 +25,7 @@ final class NativeCalls {
     static final String EXTRA="nexus.native.call.ticket", ACTION="nexus.native.call.action";
     private static final String RTDB="https://nexus-chat-56d9d-default-rtdb.firebaseio.com", FS="https://firestore.googleapis.com/v1/projects/nexus-chat-56d9d/databases/(default)/documents/";
     private static final String STORE="nexus_native_calls";
-    private static final int ONGOING=0x4e5803, NOTIFICATION=0x4e5801, MAX_JSON=512*1024, MAX_PHOTO=2*1024*1024;
+    private static final int ONGOING=0x4e5803, NOTIFICATION=0x4e5801, MAX_JSON=512*1024, MAX_PHOTO=5*1024*1024;
     private static final ScheduledExecutorService work=Executors.newScheduledThreadPool(2);
     private static volatile Thread listener;
     private static volatile HttpsURLConnection stream;
@@ -56,7 +56,7 @@ final class NativeCalls {
         String uid=notice(c).getString("uid","");
         if(listener!=null&&listener.isAlive()&&uid.equals(listenerUid))return;
         stopListener();listenerUid=uid;int generation=++epoch;
-        listener=new Thread(()->listen(c,uid,generation),"nexus-call-inbox");listener.setDaemon(true);listener.start();
+        listener=new Thread(()->listen(c,uid,generation),"nexus-call-inbox");listener.setDaemon(true);listener.start();refreshInbox(c);
     }
     static void restore(Context c){
         start(c);
@@ -95,17 +95,19 @@ final class NativeCalls {
         }finally{con.disconnect();}
     }
     private static JSONObject obj(Object x){return x instanceof JSONObject?(JSONObject)x:new JSONObject();}
-    private static HttpsURLConnection rtdbConnection(String path,String token,String accept,int timeout)throws Exception{
-        HttpsURLConnection con=connect(RTDB+path+"?auth="+auth(token),accept,timeout);
-        try{
-            int response=con.getResponseCode();
-            if(response!=307&&response!=308)return con;
-            String target=con.getHeaderField("Location");con.disconnect();
-            URI uri=new URI(target);String host=uri.getHost();
-            if(!"https".equals(uri.getScheme())||uri.getRawUserInfo()!=null||uri.getFragment()!=null||(uri.getPort()!=-1&&uri.getPort()!=443)||!path.equals(uri.getRawPath())||host==null||
-                !(host.equals("nexus-chat-56d9d-default-rtdb.firebaseio.com")||host.matches("s-[a-z0-9-]+\\.firebaseio\\.com")))throw new IOException("RTDB redirect");
-            return connect("https://"+host+path+"?auth="+auth(token),accept,timeout);
-        }catch(Exception e){con.disconnect();throw e;}
+    static HttpsURLConnection rtdbConnection(String path,String token,String accept,int timeout)throws Exception{
+        String origin=RTDB+path+"?auth="+auth(token);
+        HttpsURLConnection con=connect(origin,accept,timeout);
+        for(int redirects=0;redirects<3;redirects++){
+            try{
+                int response=con.getResponseCode();
+                if(response!=307&&response!=308)return con;
+                String target=con.getHeaderField("Location");con.disconnect();
+                String next=NativeRtdbRedirect.endpoint(target,path,auth(token));
+                con=connect(next,accept,timeout);
+            }catch(Exception e){con.disconnect();throw e;}
+        }
+        con.disconnect();throw new IOException("RTDB redirect limit");
     }
     private static JSONObject firebase(String path,String token,int max)throws Exception{
         return obj(readJson(rtdbConnection(path+".json",token,"application/json",4000),max));
@@ -116,14 +118,14 @@ final class NativeCalls {
         work.execute(()->{try{
             JSONObject entries=firebase("/incoming/"+uid,token(c,uid),MAX_JSON);
             Iterator<String> ids=entries.keys();int count=0;
-            while(ids.hasNext()&&count++<12){String id=ids.next();if(NativeCallPolicy.callId(id))receive(c,uid,id,0);}
+            while(ids.hasNext()&&count++<12){String id=ids.next();if(NativeCallPolicy.callId(id))receive(c,uid,id,0,obj(entries.opt(id)));}
         }catch(Exception ignored){}});
     }
     private static JSONObject firestore(String path,String token,String... fields)throws Exception{
         StringBuilder url=new StringBuilder(FS+path);for(String f:fields)url.append(url.indexOf("?")<0?"?":"&").append("mask.fieldPaths=").append(URLEncoder.encode(f,"UTF-8"));
         HttpsURLConnection con=connect(url.toString(),"application/json",4000);
         con.setRequestProperty("Authorization","Bearer "+token);
-        return obj(readJson(con,MAX_JSON)).optJSONObject("fields");
+        return obj(readJson(con,path.endsWith("/details/photo")?MAX_PHOTO*2:MAX_JSON)).optJSONObject("fields");
     }
     private static JSONObject field(JSONObject fields,String key){return fields==null?new JSONObject():obj(fields.opt(key));}
     private static String text(JSONObject fields,String key){return field(fields,key).optString("stringValue","");}
@@ -135,7 +137,9 @@ final class NativeCalls {
         return false;
     }
     private static JSONObject pending(String uid,String id,String bearer)throws Exception{
-        JSONObject invite=firebase("/incoming/"+uid+"/"+id,bearer,MAX_JSON);
+        return pending(uid,id,bearer,firebase("/incoming/"+uid+"/"+id,bearer,MAX_JSON));
+    }
+    private static JSONObject pending(String uid,String id,String bearer,JSONObject invite)throws Exception{
         String from=invite.optString("from");long at=invite.optLong("createdAt",0);
         if(!NativeCallPolicy.uid(from)||!NativeCallPolicy.recent(at,System.currentTimeMillis()))return null;
         JSONObject room=firebase("/calls/"+id,bearer,MAX_JSON);
@@ -164,28 +168,35 @@ final class NativeCalls {
         if(NativeCallPolicy.uid(uid)&&NativeCallPolicy.callId(id)&&session(c,uid)!=null)
             work.execute(()->receive(c,uid,id,0));
     }
-    private static void receive(Context c,String uid,String id,long expectedAt){
+    private static void diagnostic(Context c,String uid,String status){
+        if(uid.equals(notice(c).getString("uid","")))notice(c).edit().putString("call.listenerStatus",status).apply();
+    }
+    private static void receive(Context c,String uid,String id,long expectedAt){receive(c,uid,id,expectedAt,null);}
+    private static void receive(Context c,String uid,String id,long expectedAt,JSONObject known){
         try{
-            String bearer=token(c,uid);JSONObject invitation=pending(uid,id,bearer);
+            String bearer=token(c,uid);JSONObject invitation=known==null?pending(uid,id,bearer):pending(uid,id,bearer,known);
             if(invitation==null||expectedAt>0&&invitation.optLong("at")!=expectedAt){clearIf(c,id);return;}
             long at=invitation.optLong("at");String from=invitation.optString("from");
             if(!privacyAllows(uid,from,bearer)||session(c,uid)==null){clearIf(c,id);return;}
             // Always show a native card. While visible the in-app call renderer owns the audible ringtone.
             if(!NativeCallPolicy.recent(at,System.currentTimeMillis()))return;
-            String name="Contacto de Nexus";
-            if(notice(c).getBoolean("call.preview",false))try{name=NativeCallPolicy.name(text(firestore("users/"+from,bearer,"nombre"),"nombre"));}catch(Exception ignored){}
-            if(show(c,uid,id,from,at,invitation.optString("mode"),name,null)){
-                final String display=name;
+            if(show(c,uid,id,from,at,invitation.optString("mode"),"Contacto de Nexus",null)){
+                diagnostic(c,uid,"incoming");
                 work.execute(()->{
                     try{
-                        if(session(c,uid)==null||!notice(c).getBoolean("call.preview",false))return;Bitmap photo=profilePhoto(from,bearer);
+                        if(session(c,uid)==null||!notice(c).getBoolean("call.preview",false))return;
+                        String display="Contacto de Nexus";
+                        try{display=NativeCallPolicy.name(text(firestore("users/"+from,bearer,"nombre"),"nombre"));}catch(Exception ignored){}
+                        if(session(c,uid)!=null&&NativeCallPolicy.recent(at,System.currentTimeMillis()))
+                            updatePhoto(c,uid,id,from,at,invitation.optString("mode"),display,null);
+                        Bitmap photo=profilePhoto(from,bearer,()->session(c,uid)!=null&&notice(c).getBoolean("call.preview",false)&&NativeCallPolicy.recent(at,System.currentTimeMillis()));
                         if(photo!=null&&session(c,uid)!=null&&NativeCallPolicy.recent(at,System.currentTimeMillis()))
                             updatePhoto(c,uid,id,from,at,invitation.optString("mode"),display,photo);
                     }catch(Exception ignored){}
                 });
                 watch(c,uid,id,at);
             }
-        }catch(Exception ignored){}
+        }catch(Exception ignored){diagnostic(c,uid,"validation_unavailable");}
     }
     private static void listen(Context c,String uid,int generation){
         long delay=1000;
@@ -197,7 +208,7 @@ final class NativeCalls {
                 int response=con.getResponseCode();
                 if(response!=200)throw new IOException("stream");
                 synchronized(NativeCalls.class){if(!live(c,uid,generation))return;stream=con;}
-                delay=1000;
+                delay=1000; diagnostic(c,uid,"connected");
                 try(BufferedReader reader=new BufferedReader(new InputStreamReader(con.getInputStream(),StandardCharsets.UTF_8))){
                     String line,event="";while(live(c,uid,generation)&&(line=reader.readLine())!=null){
                         if(line.length()>MAX_JSON)throw new IOException("event size");
@@ -206,7 +217,7 @@ final class NativeCalls {
                             JSONObject packet=new JSONObject(line.substring(5).trim());String changed=packet.optString("path","");Object data=packet.opt("data");
                             if("/".equals(changed)){
                                 JSONObject entries=obj(data);Iterator<String> ids=entries.keys();int count=0;
-                                while(ids.hasNext()&&count++<12){String id=ids.next();if(NativeCallPolicy.callId(id))refresh(c,uid,id);}
+                                while(ids.hasNext()&&count++<12){String id=ids.next();if(NativeCallPolicy.callId(id)){JSONObject invitation=obj(entries.opt(id));work.execute(()->receive(c,uid,id,0,invitation));}}
                                 String current=prefs(c).getString("id","");if(NativeCallPolicy.callId(current)&&(!entries.has(current)||entries.isNull(current))&&"put".equals(event))clearIf(c,current);
                             }else if(changed.startsWith("/")){
                                 String id=changed.substring(1).split("/",2)[0];if(NativeCallPolicy.callId(id))refresh(c,uid,id);
@@ -214,9 +225,10 @@ final class NativeCalls {
                         }
                     }
                 }
-            }catch(Exception ignored){if(live(c,uid,generation))refreshInbox(c);}finally{if(con!=null)con.disconnect();synchronized(NativeCalls.class){if(stream==con)stream=null;}}
+            }catch(Exception ignored){/* reconnect and scan below */}finally{if(con!=null)con.disconnect();synchronized(NativeCalls.class){if(stream==con)stream=null;}}
             if(!live(c,uid,generation))break;
-            try{Thread.sleep(delay);}catch(InterruptedException interrupted){break;}delay=Math.min(30000,delay*2);
+            diagnostic(c,uid,"reconnecting");refreshInbox(c);
+            try{Thread.sleep(delay);}catch(InterruptedException interrupted){break;}delay=Math.min(8000,delay*2);
         }
         synchronized(NativeCalls.class){if(generation==epoch){listener=null;listenerUid="";}}
     }
@@ -231,33 +243,43 @@ final class NativeCalls {
         options.inSampleSize=1;while(Math.max(options.outWidth,options.outHeight)/options.inSampleSize>256)options.inSampleSize*=2;
         options.inJustDecodeBounds=false;return BitmapFactory.decodeByteArray(bytes,0,bytes.length,options);
     }
-    private static Bitmap profilePhoto(String from,String bearer)throws Exception{
+    static Bitmap profilePhoto(String from,String bearer,java.util.function.BooleanSupplier permitted)throws Exception{
+        if(!permitted.getAsBoolean())return null;
         // Read using recipient identity so Firestore photo audience and media ACLs apply.
         String photo=text(firestore("users/"+from+"/details/photo",bearer,"foto"),"foto");
-        if(photo.matches("^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$"))
+        if(!permitted.getAsBoolean())return null;
+        if(photo.matches("^data:image/(png|jpeg|webp|avif);base64,[A-Za-z0-9+/=]+$"))
             return bitmap(Base64.decode(photo.substring(photo.indexOf(',')+1),Base64.DEFAULT));
-        if(photo.startsWith("https://")){
+        if(photo.startsWith("https://")&&photo.length()<=2048){
             // Authorized public Google profile image only; no token or cross-host redirects.
             URI url=new URI(photo);String host=url.getHost();
             if(host==null||!host.matches("lh[3-6]\\.googleusercontent\\.com")||url.getRawUserInfo()!=null||url.getFragment()!=null||
                 (url.getPort()!=-1&&url.getPort()!=443))return null;
-            HttpsURLConnection con=connect(photo,"image/*",4000);
+            HttpsURLConnection con=connect(photo,"image/*",3500);
+            for(int hops=0;hops<2;hops++){
+                if(!permitted.getAsBoolean()){con.disconnect();return null;}
+                int status=con.getResponseCode();if(status!=301&&status!=302&&status!=307&&status!=308)break;
+                URI next=new URI(photo).resolve(con.getHeaderField("Location"));con.disconnect();
+                if(!"https".equals(next.getScheme())||next.getHost()==null||!next.getHost().matches("lh[3-6]\\.googleusercontent\\.com")||next.getRawUserInfo()!=null||next.getFragment()!=null||(next.getPort()!=-1&&next.getPort()!=443))return null;
+                photo=next.toString();con=connect(photo,"image/*",3500);
+            }
             try{
-                if(con.getResponseCode()!=200||con.getContentType()==null||!con.getContentType().toLowerCase(Locale.ROOT).matches("image/(jpeg|png|webp)(;.*)?"))return null;
+                if(con.getResponseCode()!=200||con.getContentType()==null||!con.getContentType().toLowerCase(Locale.ROOT).matches("image/(jpeg|png|webp|avif)(;.*)?"))return null;
                 try(InputStream in=con.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
-                    byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){if(out.size()+n>MAX_PHOTO)return null;out.write(buffer,0,n);}return bitmap(out.toByteArray());
+                    byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){if(out.size()+n>MAX_PHOTO)return null;out.write(buffer,0,n);}return permitted.getAsBoolean()?bitmap(out.toByteArray()):null;
                 }
             }finally{con.disconnect();}
         }
-        if(!photo.matches("/api/media/[a-f0-9-]{36}"))return null;
-        String id=photo.substring("/api/media/".length());JSONObject f=firestore("mediaFiles/"+id,bearer,"owner","scope","type","complete","size","chunks","key");
+        if(!photo.matches("/api/media/[a-f0-9-]{36}")||!permitted.getAsBoolean())return null;
+        String id=photo.substring("/api/media/".length());JSONObject f=firestore("mediaFiles/"+id,bearer,"owner","scope","type","complete","size","chunks","key","expiresAt","viewOnce","sealedKey.v");
         int size=number(f,"size"),chunks=number(f,"chunks");
-        if(!from.equals(text(f,"owner"))||!"profile".equals(text(f,"scope"))||!bool(f,"complete")||!text(f,"type").matches("image/(jpeg|png|webp)")||
-            size<1||size>MAX_PHOTO||chunks!=((size+1048575)/1048576))return null;
+        if(!from.equals(text(f,"owner"))||!"profile".equals(text(f,"scope"))||!bool(f,"complete")||!text(f,"type").matches("image/(jpeg|png|webp|avif)")||
+            size<1||size>MAX_PHOTO||chunks!=((size+1048575)/1048576)||number(f,"expiresAt")!=0||bool(f,"viewOnce")||f.has("sealedKey")||!permitted.getAsBoolean())return null;
         byte[] key=Base64.decode(text(f,"key"),Base64.DEFAULT);
         if(key.length!=32)return null;
         try(ByteArrayOutputStream result=new ByteArrayOutputStream()){
             for(int i=0;i<chunks;i++){
+                if(!permitted.getAsBoolean())return null;
                 JSONObject part=firebase("/clientMedia/"+id+"/chunks/"+i,bearer,1500000);
                 byte[] iv=Base64.decode(part.optString("iv"),Base64.DEFAULT),encrypted=Base64.decode(part.optString("cipher"),Base64.DEFAULT);
                 if(iv.length!=12||encrypted.length>1048576+16)return null;
@@ -265,7 +287,7 @@ final class NativeCalls {
                 byte[] decoded=cipher.doFinal(encrypted);result.write(decoded);Arrays.fill(decoded,(byte)0);
                 if(result.size()>MAX_PHOTO)return null;
             }
-            if(result.size()!=size)return null;return bitmap(result.toByteArray());
+            if(result.size()!=size||!permitted.getAsBoolean())return null;return bitmap(result.toByteArray());
         }finally{Arrays.fill(key,(byte)0);}
     }
     private static NotificationManager manager(Context c){return (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);}
@@ -348,7 +370,7 @@ final class NativeCalls {
         final String ticket=activeNonce;
         work.execute(()->{try{
             if(!notice(c).getBoolean("call.preview",false)||session(c,uid)==null)return;
-            String bearer=token(c,uid);Bitmap photo=profilePhoto(peer,bearer);
+            String bearer=token(c,uid);Bitmap photo=profilePhoto(peer,bearer,()->session(c,uid)!=null&&notice(c).getBoolean("call.preview",false));
             synchronized(NativeCalls.class){if(ticket.equals(activeNonce)&&session(c,uid)!=null)postOngoing(c,photo);}
         }catch(Exception ignored){}});
     }

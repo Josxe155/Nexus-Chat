@@ -9,7 +9,7 @@ const receipt=readFileSync(new URL('java/com/nexuschat/nativepreview/ReceiptWork
 
 test('real incoming message posts native Nexus MessagingStyle with timestamp and optional portrait',()=>{
   assert.match(messaging,/MessageNotices\.post\(this,owner,receipt\.chatId/);
-  assert.match(receipt,/MessageNotices\.post\(c,uid,chat,message,category,timestamp,name,title,body,photo,true\)/);
+  assert.match(receipt,/MessageNotices\.post\(c,uid,chat,message,category,timestamp,name==null\?"Contacto Nexus":name,title,body,photo,true\)/);
   assert.match(java,/\.setSmallIcon\(R\.drawable\.ic_notification\)/);
   assert.match(manifest,/android:icon="@mipmap\/ic_launcher"/);
   assert.match(java,/new NotificationCompat\.MessagingStyle/);
@@ -18,16 +18,17 @@ test('real incoming message posts native Nexus MessagingStyle with timestamp and
   assert.match(java,/who\.setIcon\(IconCompat\.createWithBitmap\(portrait!=null\?portrait:fallback\(name\)\)\)/);
   assert.match(java,/builder\.setLargeIcon\(latest\.getPerson\(\)\.getIcon\(\)\.getBitmap\(\)\)/);
 });
-test('conversation shortcut links stable hashed tag without private text, name or portrait',()=>{
+test('conversation shortcut links stable hashed tag with the authorized portrait and no private name or text',()=>{
   assert.match(java,/tag=MessageNoticePolicy\.tag\(uid,chat\)/);
   const shortcut=java.slice(java.indexOf('private static boolean publishShortcut'),java.indexOf('private static void forgetShortcuts'));
   assert.match(shortcut,/\.setShortLabel\(MessageNoticePolicy\.APP\)/);
   assert.match(shortcut,/\.setLongLived\(true\)\.setPerson\(person\)/);
-  assert.match(shortcut,/Icon\.createWithBitmap\(fallback\(MessageNoticePolicy\.APP\)\)/);
+  assert.match(shortcut,/Icon\.createWithBitmap\(portrait\)/);
   assert.match(shortcut,/pushDynamicShortcut\(shortcut\)/);
   assert.doesNotMatch(shortcut,/EXTRA_PATH|putExtra|\?chat=/);
   assert.match(java,/if\(rich&&latest\.getPerson\(\)!=null&&latest\.getPerson\(\)\.getIcon\(\)!=null\)/);
-  assert.match(java,/if\(publishShortcut\(c,tag\)\)builder\.setShortcutId\(tag\)/);
+  assert.match(java,/if\(publishShortcut\(c,tag,latest\.getPerson\(\)\.getIcon\(\)\.getBitmap\(\)\)\)builder\.setShortcutId\(tag\)/);
+  assert.match(java,/manager\.notify\(tag,tag\.hashCode\(\),builder\.build\(\)\);unpublishShortcut\(c,tag\)/);
   assert.match(java,/if\(changed\)clear\(c\)/);
   assert.match(java,/forgetShortcuts\(c\)/);
   assert.match(java,/removeLongLivedShortcuts\(ours\)/);

@@ -58,7 +58,7 @@ jobs:
       - name: Check native settings are not web update settings
         run: |
           grep -R -q 'Acerca de Nexus Chat' dist/assets
-          grep -R -q '26.146.6' dist/assets
+          grep -R -q '26.146.7' dist/assets
           if grep -R -E 'Recibir llamadas en segundo plano|Actualizaciones de la aplicación|Buscar actualizaciones|Acerca de la web' dist/assets; then
             echo 'El actualizador web no debe incluirse en la APK'; exit 1
           fi
@@ -74,9 +74,10 @@ jobs:
       - name: Test Android message and call notification policies
         run: |
           mkdir -p "$RUNNER_TEMP/notice-test"
-          javac -d "$RUNNER_TEMP/notice-test" native/android/app/src/main/java/com/nexuschat/nativepreview/MessageNoticePolicy.java native/android/test/MessageNoticePolicyTest.java native/android/app/src/main/java/com/nexuschat/nativepreview/NativeCallPolicy.java native/android/test/NativeCallPolicyTest.java
+          javac -d "$RUNNER_TEMP/notice-test" native/android/app/src/main/java/com/nexuschat/nativepreview/MessageNoticePolicy.java native/android/test/MessageNoticePolicyTest.java native/android/app/src/main/java/com/nexuschat/nativepreview/NativeCallPolicy.java native/android/test/NativeCallPolicyTest.java native/android/app/src/main/java/com/nexuschat/nativepreview/NativeRtdbRedirect.java native/android/test/NativeRtdbRedirectTest.java
           java -cp "$RUNNER_TEMP/notice-test" com.nexuschat.nativepreview.MessageNoticePolicyTest
           java -cp "$RUNNER_TEMP/notice-test" com.nexuschat.nativepreview.NativeCallPolicyTest
+          java -cp "$RUNNER_TEMP/notice-test" com.nexuschat.nativepreview.NativeRtdbRedirectTest
       - name: Test native receipt envelope
         run: |
           mkdir -p "$RUNNER_TEMP/receipt-test"
@@ -134,21 +135,21 @@ jobs:
           printf '%s' "$NEXUS_RELEASE_KEYSTORE_B64" | base64 --decode > "$NEXUS_RELEASE_KEYSTORE"
           gradle -p native/android --no-daemon assembleRelease
           mkdir -p output
-          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.146.6.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.146.6.apk | tee "$RUNNER_TEMP/apk-signature.txt"
+          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.146.7.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.146.7.apk | tee "$RUNNER_TEMP/apk-signature.txt"
           grep -iq '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3' "$RUNNER_TEMP/apk-signature.txt"
-          unzip -t output/Nexus-Chat-26.146.6.apk
-          unzip -p output/Nexus-Chat-26.146.6.apk assets/index.html | grep -q 'Nexus Chat'
-          unzip -Z1 output/Nexus-Chat-26.146.6.apk | grep -q '^assets/assets/app-.*\.js$'
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.146.6.apk | grep -E "package: name='com.nexuschat.mobile' versionCode='261466' versionName='26.146.6'"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree output/Nexus-Chat-26.146.6.apk AndroidManifest.xml > "$RUNNER_TEMP/nexus-manifest.txt"
+          unzip -t output/Nexus-Chat-26.146.7.apk
+          unzip -p output/Nexus-Chat-26.146.7.apk assets/index.html | grep -q 'Nexus Chat'
+          unzip -Z1 output/Nexus-Chat-26.146.7.apk | grep -q '^assets/assets/app-.*\.js$'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.146.7.apk | grep -E "package: name='com.nexuschat.mobile' versionCode='261467' versionName='26.146.7'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree output/Nexus-Chat-26.146.7.apk AndroidManifest.xml > "$RUNNER_TEMP/nexus-manifest.txt"
           grep -E 'android:hasFragileUserData.*0xffffffff' "$RUNNER_TEMP/nexus-manifest.txt"
           grep -F 'android.permission.REQUEST_INSTALL_PACKAGES' "$RUNNER_TEMP/nexus-manifest.txt"
           # Verify compatibility with the previously published APK using Android SDK tools.
-          gh release download android-26.146.5-candidate-18 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.5.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
-          echo '61f2d2b633924e0052146290bb46daa992b70b9c8d35ede7437f104854f2efe4  '"$RUNNER_TEMP/nexus-previous.apk" | sha256sum -c -
+          gh release download android-26.146.6-candidate-20 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.6.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
+          echo 'fc95338e65cf2bc533d6e6a88e877ad5d8df88ca6a00f8e813859a34985ae100  '"$RUNNER_TEMP/nexus-previous.apk" | sha256sum -c -
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/nexus-previous.apk" | grep -i '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3'
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/nexus-previous.apk" | grep -E "package: name='com.nexuschat.mobile' versionCode='261465' versionName='26.146.5'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/nexus-previous.apk" | grep -E "package: name='com.nexuschat.mobile' versionCode='261466' versionName='26.146.6'"
           cd output && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -200,13 +201,13 @@ jobs:
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
-          gh release download android-26.146.5-candidate-18 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.5.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
+          gh release download android-26.146.6-candidate-20 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.6.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
           adb install "$RUNNER_TEMP/nexus-previous.apk"
           adb shell dumpsys package com.nexuschat.mobile > "$RUNNER_TEMP/nexus-previous-package.txt"
-          grep -q 'versionCode=261465' "$RUNNER_TEMP/nexus-previous-package.txt"
-          adb install -r output/Nexus-Chat-26.146.6.apk
+          grep -q 'versionCode=261466' "$RUNNER_TEMP/nexus-previous-package.txt"
+          adb install -r output/Nexus-Chat-26.146.7.apk
           adb shell dumpsys package com.nexuschat.mobile > "$RUNNER_TEMP/nexus-updated-package.txt"
-          grep -q 'versionCode=261466' "$RUNNER_TEMP/nexus-updated-package.txt"
+          grep -q 'versionCode=261467' "$RUNNER_TEMP/nexus-updated-package.txt"
           echo 'Actualización sobre la versión anterior completada sin desinstalar.' >> "$GITHUB_STEP_SUMMARY"
           adb logcat -c
           adb shell am start -W -n com.nexuschat.mobile/com.nexuschat.nativepreview.MainActivity
@@ -242,4 +243,4 @@ jobs:
         run: |
           cd output
           sha256sum -c SHA256SUMS.txt
-          gh release create "android-26.146.6-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.146.6 · candidato" --notes "Notificaciones nativas de conversación con logotipo Nexus Chat, remitente, foto autorizada, hora y etiquetas de medios. Mejora de recepción de llamadas entrantes, cambio entre primer y segundo plano y aviso de llamada activa con duración real. Respeta privacidad y permisos Android. Base web Nexus Chat 26.146, conserva firma y actualizador. Candidato: falta prueba física de esta versión y de llamadas; el sondeo FCM por minuto solo es respaldo. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt
+          gh release create "android-26.146.7-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.146.7 · candidato" --notes "Corrige retratos de conversación, recuperación autorizada de fotos Google y medios, redirecciones de Firebase RTDB y reconexión del receptor de llamadas. Avisa antes de descargar la foto y agrega diagnóstico del receptor nativo. Respeta privacidad y permisos Android. Base web Nexus Chat 26.146, conserva firma y actualizador. Candidato: falta prueba física de esta versión y de llamadas; el sondeo FCM por minuto solo es respaldo. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt

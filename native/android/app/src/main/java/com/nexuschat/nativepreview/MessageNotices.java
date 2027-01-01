@@ -78,14 +78,15 @@ final class MessageNotices {
     }
     /**
      * Use Android's conversation surface without putting private text, photos or contact names
-     * in persistent launcher shortcuts. MessagingStyle still holds the authorized sender avatar.
+     * in persistent launcher labels. Android uses the authorized contact portrait as the conversation icon;
+     * remove shortcuts on privacy/account changes and unpublish from the launcher after posting.
      */
-    private static boolean publishShortcut(Context c,String tag){
+    private static boolean publishShortcut(Context c,String tag,Bitmap portrait){
         if(Build.VERSION.SDK_INT<30)return false;
         ShortcutManager shortcuts=c.getSystemService(ShortcutManager.class);
         if(shortcuts==null)return false;
         try{
-            // Stable opaque ID; generic shortcut metadata is intentional (launcher is a separate surface).
+            // Stable opaque ID; generic label intentionally avoids putting names into the launcher.
             Intent intent=new Intent(c,MainActivity.class).setAction(Intent.ACTION_VIEW)
                 .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
             intent.setData(Uri.parse("nexus-internal://conversation/"+Uri.encode(tag)));
@@ -93,7 +94,7 @@ final class MessageNotices {
                 .setKey(tag).build();
             ShortcutInfo shortcut=new ShortcutInfo.Builder(c,tag)
                 .setShortLabel(MessageNoticePolicy.APP).setLongLived(true).setPerson(person)
-                .setIcon(Icon.createWithBitmap(fallback(MessageNoticePolicy.APP)))
+                .setIcon(Icon.createWithBitmap(portrait))
                 .setIntent(intent).build();
             shortcuts.pushDynamicShortcut(shortcut);
             // A rate-limited OEM may decline publication. Keep the regular notification in that case.
@@ -101,6 +102,9 @@ final class MessageNotices {
                 if(tag.equals(item.getId())&&item.isEnabled())return true;
         }catch(RuntimeException ignored){}
         return false;
+    }
+    private static void unpublishShortcut(Context c,String tag){
+        if(Build.VERSION.SDK_INT>=30)try{ShortcutManager m=c.getSystemService(ShortcutManager.class);if(m!=null)m.removeDynamicShortcuts(Collections.singletonList(tag));}catch(RuntimeException ignored){}
     }
     private static void forgetShortcuts(Context c){
         if(Build.VERSION.SDK_INT<30)return;
@@ -211,11 +215,11 @@ final class MessageNotices {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE).setGroup(groupKey).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).addExtras(extras);
         if(rich&&latest.getPerson()!=null&&latest.getPerson().getIcon()!=null){
             try{builder.setLargeIcon(latest.getPerson().getIcon().getBitmap());}catch(RuntimeException ignored){} // legacy/OEM card fallback
-            if(publishShortcut(c,tag))builder.setShortcutId(tag);
+            try{if(publishShortcut(c,tag,latest.getPerson().getIcon().getBitmap()))builder.setShortcutId(tag);}catch(RuntimeException ignored){}
         }
         if(Build.VERSION.SDK_INT<26)builder.setDefaults(Notification.DEFAULT_ALL).setPriority(NotificationCompat.PRIORITY_DEFAULT);
         // Preview opt-in and account are rechecked within this synchronized operation just before posting.
         if(!allowed(c,uid,category)||(rich&&!preview(c,uid,chat)))return false;
-        try{manager.cancel("chat-"+chat,("chat-"+chat).hashCode());manager.notify(tag,tag.hashCode(),builder.build());summarize(c,manager,groupKey,category);return true;}catch(SecurityException denied){return false;}
+        try{manager.cancel("chat-"+chat,("chat-"+chat).hashCode());manager.notify(tag,tag.hashCode(),builder.build());unpublishShortcut(c,tag);summarize(c,manager,groupKey,category);return true;}catch(SecurityException denied){return false;}
     }
 }

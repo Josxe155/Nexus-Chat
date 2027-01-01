@@ -200,7 +200,7 @@ final class NativeBridge {
                             break;
                         case "notifications.diagnostics":
                             android.content.SharedPreferences diagnosticPrefs=NexusMessagingService.preferences(activity);
-                            result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)));break;
+                            result(id,reply,new JSONObject().put("lastEventAt",diagnosticPrefs.getLong("receipt.lastEventAt",0)).put("lastStatus",diagnosticPrefs.getString("receipt.lastStatus","none")).put("tokenDirty",diagnosticPrefs.getBoolean("fcm.tokenDirty",false)).put("callStatus",diagnosticPrefs.getBoolean("category.calls",false)?diagnosticPrefs.getString("call.listenerStatus","starting"):"disabled"));break;
                         case "location.current":
                             location.current(req.optString("key"),req.optBoolean("high"),req.optInt("timeout",15000),req.optInt("maximumAge",0),value->result(id,reply,value)); break;
                         case "location.cancel":
