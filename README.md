@@ -279,6 +279,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.150** reemplaza la ficha móvil de contactos individuales. Muestra el número guardado o el nombre de usuario, la presencia permitida y las vistas previas disponibles. El tono y la vibración por chat se guardan en el navegador. La web no guarda automáticamente archivos en la galería del teléfono.
+
 La **26.149** actualiza el perfil personal y la información de grupos en la web móvil. La portada se guarda en este navegador. Las pestañas de miembros, multimedia y ajustes respetan los permisos del grupo. El almacenamiento del grupo solo muestra copias locales asociadas a mensajes cargados. Al añadir miembros se selecciona por defecto compartir solo los mensajes nuevos.
 
 La **26.148** renueva Nexus AI en la web móvil con sugerencias, ficha, favoritos, búsqueda, conversaciones separadas y chat incógnito. Los favoritos, las listas y el silencio de avisos de consultas se aplican en este navegador. La agenda guarda recordatorios en el navegador y cada envío requiere tu intervención. El historial habitual conserva hasta 100 mensajes locales y cada consulta incluye hasta 20 mensajes del chat seleccionado. El modo incógnito usa memoria temporal y también procesa las consultas con el proveedor de IA. El dictado depende del navegador.

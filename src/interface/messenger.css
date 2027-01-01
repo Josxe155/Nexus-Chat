@@ -88,14 +88,6 @@ html:root[data-nexus-mode][data-nexus-palette][data-nexus-surface=workspace] {
   & .profile-quick-card>nav>button{flex:1;min-width:0;font:500 12px/1.35 system-ui!important;color:var(--ui-ink)!important;gap:6px}
   & .profile-quick-card>nav svg{width:44px!important;height:44px!important;padding:11px;box-sizing:border-box;background:var(--ui-wash);border-radius:50%;color:var(--ui-positive)!important}
  }
- & .phone-contact-reference .pci-scroll{
-  background:var(--ui-soft)!important;
-  & .pci-identity{background:var(--ui-panel)!important;padding:16px 14px 20px!important}
-  & .pci-identity h2{font:700 22px/1.35 var(--title-face)!important;letter-spacing:-.55px}
-  & .pci-quick button{border:none!important;border-radius:16px!important;gap:6px!important;color:var(--ui-positive)!important;background:var(--ui-wash)!important;min-height:72px}
-  & .pci-row{border-color:var(--ui-line)!important;min-height:56px!important}
-  & .pci-row>svg:first-child{stroke-width:1.8!important;color:var(--ui-muted)}
- }
  & .pcm-page .pcm-shortcuts{padding:6px 0 10px!important;border-bottom:1px solid var(--ui-line)!important}
  & .pcm-page .pcm-shortcut-row button:first-child>i,
  & .pcm-page .pcm-group-members button i,
