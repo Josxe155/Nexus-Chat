@@ -4,6 +4,9 @@ import android.Manifest;
 import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
+import android.graphics.drawable.Icon;
 import android.graphics.*;
 import android.net.Uri;
 import android.os.Build;
@@ -54,6 +57,7 @@ final class MessageNotices {
     static synchronized void clear(Context c){
         NotificationManager m=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
         if(m==null)return;
+        forgetShortcuts(c);
         try{for(StatusBarNotification n:m.getActiveNotifications())if(n.getTag()!=null&&(n.getTag().startsWith(PREFIX)||n.getTag().startsWith("chat-")||n.getTag().startsWith(SUMMARY)))m.cancel(n.getTag(),n.getId());}catch(Exception ignored){}
     }
     private static Notification existing(NotificationManager m,String tag){
@@ -71,6 +75,59 @@ final class MessageNotices {
         Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);paint.setColor(Color.rgb(111,117,123));canvas.drawCircle(48,48,48,paint);
         paint.setColor(Color.rgb(218,220,223));canvas.drawCircle(48,34,15,paint);
         canvas.drawRoundRect(new RectF(22,53,74,80),14,14,paint);return result;
+    }
+    /**
+     * Use Android's conversation surface without putting private text, photos or contact names
+     * in persistent launcher shortcuts. MessagingStyle still holds the authorized sender avatar.
+     */
+    private static boolean publishShortcut(Context c,String tag){
+        if(Build.VERSION.SDK_INT<30)return false;
+        ShortcutManager shortcuts=c.getSystemService(ShortcutManager.class);
+        if(shortcuts==null)return false;
+        try{
+            // Stable opaque ID; generic shortcut metadata is intentional (launcher is a separate surface).
+            Intent intent=new Intent(c,MainActivity.class).setAction(Intent.ACTION_VIEW)
+                .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            intent.setData(Uri.parse("nexus-internal://conversation/"+Uri.encode(tag)));
+            android.app.Person person=new android.app.Person.Builder().setName(MessageNoticePolicy.APP)
+                .setKey(tag).build();
+            ShortcutInfo shortcut=new ShortcutInfo.Builder(c,tag)
+                .setShortLabel(MessageNoticePolicy.APP).setLongLived(true).setPerson(person)
+                .setIcon(Icon.createWithBitmap(fallback(MessageNoticePolicy.APP)))
+                .setIntent(intent).build();
+            shortcuts.pushDynamicShortcut(shortcut);
+            // A rate-limited OEM may decline publication. Keep the regular notification in that case.
+            for(ShortcutInfo item:shortcuts.getShortcuts(ShortcutManager.FLAG_MATCH_DYNAMIC|ShortcutManager.FLAG_MATCH_CACHED))
+                if(tag.equals(item.getId())&&item.isLongLived()&&item.isEnabled())return true;
+        }catch(RuntimeException ignored){}
+        return false;
+    }
+    private static void forgetShortcuts(Context c){
+        if(Build.VERSION.SDK_INT<30)return;
+        ShortcutManager shortcuts=c.getSystemService(ShortcutManager.class);
+        if(shortcuts==null)return;
+        try{
+            ArrayList<String> ours=new ArrayList<>();
+            for(ShortcutInfo item:shortcuts.getShortcuts(ShortcutManager.FLAG_MATCH_DYNAMIC|ShortcutManager.FLAG_MATCH_CACHED|ShortcutManager.FLAG_MATCH_PINNED))
+                if(item.getId().startsWith(PREFIX))ours.add(item.getId());
+            if(!ours.isEmpty()){
+                // Privacy/account transition: invalidate pinned entry points as well as cached cards.
+                shortcuts.disableShortcuts(ours);
+                shortcuts.removeDynamicShortcuts(ours);
+                shortcuts.removeLongLivedShortcuts(ours);
+            }
+        }catch(RuntimeException ignored){}
+    }
+    private static Bitmap roundAvatar(Bitmap source){
+        Bitmap bitmap=Bitmap.createBitmap(96,96,Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(bitmap);
+        Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        BitmapShader shader=new BitmapShader(source,Shader.TileMode.CLAMP,Shader.TileMode.CLAMP);
+        float scale=96f/Math.min(source.getWidth(),source.getHeight());
+        Matrix matrix=new Matrix();matrix.setScale(scale,scale);
+        matrix.postTranslate((96-source.getWidth()*scale)/2f,(96-source.getHeight()*scale)/2f);
+        shader.setLocalMatrix(matrix);paint.setShader(shader);canvas.drawCircle(48,48,48,paint);
+        return bitmap;
     }
     private static void summarize(Context c,NotificationManager manager,String groupKey,String category){
         int count=0;
@@ -113,7 +170,16 @@ final class MessageNotices {
         String content=rich&&body!=null?MessageNoticePolicy.text(body,250):MessageNoticePolicy.GENERIC;
         if(content.isEmpty())content=MessageNoticePolicy.GENERIC;
         Person.Builder who=new Person.Builder().setName(name);
-        if(rich&&sender!=null)who.setIcon(IconCompat.createWithBitmap(avatar!=null?avatar:fallback(name)));
+        if(rich&&sender!=null){
+            who.setKey(group?MessageNoticePolicy.hash(tag+"\n"+name):tag);
+            Bitmap portrait=avatar!=null?roundAvatar(avatar):null;
+            // The initial authenticated text update may arrive before another avatar fetch.
+            if(portrait==null&&index>=0){
+                Person prior=entries.get(index).getPerson();
+                if(prior!=null&&name.contentEquals(prior.getName())&&prior.getIcon()!=null)who.setIcon(prior.getIcon());
+                else who.setIcon(IconCompat.createWithBitmap(fallback(name)));
+            }else who.setIcon(IconCompat.createWithBitmap(portrait!=null?portrait:fallback(name)));
+        }
         NotificationCompat.MessagingStyle.Message current=new NotificationCompat.MessagingStyle.Message(content,at,who.build());
         if(index>=0)entries.set(index,current);
         else{
@@ -143,6 +209,10 @@ final class MessageNotices {
             .setStyle(style).setContentIntent(click).setAutoCancel(true).setOnlyAlertOnce(updateOnly).setWhen(latest.getTimestamp())
             .setShowWhen(true).setNumber(entries.size()).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicNotice)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE).setGroup(groupKey).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).addExtras(extras);
+        if(rich&&latest.getPerson()!=null&&latest.getPerson().getIcon()!=null){
+            try{builder.setLargeIcon(latest.getPerson().getIcon().getBitmap());}catch(RuntimeException ignored){} // legacy/OEM card fallback
+            if(publishShortcut(c,tag))builder.setShortcutId(tag);
+        }
         if(Build.VERSION.SDK_INT<26)builder.setDefaults(Notification.DEFAULT_ALL).setPriority(NotificationCompat.PRIORITY_DEFAULT);
         // Preview opt-in and account are rechecked within this synchronized operation just before posting.
         if(!allowed(c,uid,category)||(rich&&!preview(c,uid,chat)))return false;

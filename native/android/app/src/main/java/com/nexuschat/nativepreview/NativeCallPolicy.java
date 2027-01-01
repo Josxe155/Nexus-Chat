@@ -7,6 +7,7 @@ final class NativeCallPolicy {
     static boolean backgroundAllowed(boolean noticesEnabled,String registeredUid,String sessionUid){
         return noticesEnabled&&uid(registeredUid)&&registeredUid.equals(sessionUid);
     }
+    static boolean connected(long at,long now){return at>0&&at<=now+5000&&now-at<86_400_000L;}
     static boolean recent(long invited,long now){return invited>0&&invited<=now+5000&&now-invited<WINDOW;}
     static boolean active(String own,String from,String mode,long invited,long expires,long now,
             boolean ownerMatches,boolean recipientMember,boolean ownerJoined,boolean recipientJoined,boolean declined,boolean closed) {

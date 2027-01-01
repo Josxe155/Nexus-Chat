@@ -204,8 +204,8 @@ public final class MainActivity extends Activity {
             if (web == target && !isFinishing() && !isDestroyed()) target.evaluateJavascript("window.dispatchEvent(new Event('nexus:native-permissions-resume'))", null);
         });
     }
-    @Override protected void onResume() { super.onResume(); visible=true; NativeCalls.clear(this);NativeCalls.restore(this);dispatchPermissionStatusChanged(); }
-    @Override protected void onPause() { visible=false; NativeCalls.stopRing();if(bridge!=null)bridge.pauseLocation(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); visible=true; NativeCalls.clear(this);NativeCalls.restore(this);NativeCalls.refreshInbox(this);dispatchPermissionStatusChanged(); }
+    @Override protected void onPause() { NativeCalls.activityPausing(this);visible=false;NativeCalls.clear(this);NativeCalls.refreshInbox(this);NativeCalls.stopRing();if(bridge!=null)bridge.pauseLocation(); super.onPause(); }
     @Override protected void onDestroy() {
         visible=false;
         if (fileCallback != null) fileCallback.onReceiveValue(null);

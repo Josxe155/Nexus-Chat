@@ -62,6 +62,12 @@ final class NativeBridge {
                     switch (op) {
                         case "calls.ring":
                             NativeCalls.ring(activity,req.optInt("tone",1),req.optDouble("volume",0.5));result(id,reply,true);break;
+                        case "calls.ongoing":
+                            NativeCalls.ongoing(activity,req.optString("uid"),req.optString("callId"),req.optString("peer"),req.optString("mode"),req.optString("name"),req.optLong("since"));result(id,reply,true);break;
+                        case "calls.ongoingEnd":
+                            NativeCalls.finishOngoing(activity,req.optString("uid"),req.optString("callId"));result(id,reply,true);break;
+                        case "calls.takeHangup":
+                            result(id,reply,NativeCalls.takeHangup(activity,req.optString("uid"),req.optString("callId")));break;
                         case "calls.ringStop":
                             NativeCalls.stopRing();result(id,reply,true);break;
                         case "calls.refresh":
@@ -149,6 +155,7 @@ final class NativeBridge {
                                             settings.putBoolean("call.sound",req.optBoolean("callSound",false)).putBoolean("call.preview",req.optBoolean("callPreview",false)).putBoolean("call.vibration",req.optBoolean("callVibration",true));
                                             settings.putString("focus.start",focus==null?"":focus.optString("start","")).putString("focus.end",focus==null?"":focus.optString("end","")).apply();
                                         }
+                                        NativeCalls.restore(activity);
                                         try {
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().setAutoInitEnabled(true);
                                             com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {

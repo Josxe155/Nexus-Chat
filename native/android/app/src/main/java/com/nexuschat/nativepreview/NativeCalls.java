@@ -25,13 +25,16 @@ final class NativeCalls {
     static final String EXTRA="nexus.native.call.ticket", ACTION="nexus.native.call.action";
     private static final String RTDB="https://nexus-chat-56d9d-default-rtdb.firebaseio.com", FS="https://firestore.googleapis.com/v1/projects/nexus-chat-56d9d/databases/(default)/documents/";
     private static final String STORE="nexus_native_calls";
-    private static final int NOTIFICATION=0x4e5801, MAX_JSON=512*1024, MAX_PHOTO=2*1024*1024;
+    private static final int ONGOING=0x4e5803, NOTIFICATION=0x4e5801, MAX_JSON=512*1024, MAX_PHOTO=2*1024*1024;
     private static final ScheduledExecutorService work=Executors.newScheduledThreadPool(2);
     private static volatile Thread listener;
     private static volatile HttpsURLConnection stream;
     private static volatile int epoch;
     private static volatile String listenerUid="";
     private static MediaPlayer foregroundRing;
+    private static String activeId="", activeUid="", activeNonce="", activePeer="", activeName="", activeMode="";
+    private static long activeSince;
+    private static boolean hangupRequested;
     static SharedPreferences prefs(Context c){return c.getSharedPreferences(STORE,Context.MODE_PRIVATE);}
     private static SharedPreferences notice(Context c){return NexusMessagingService.preferences(c);}
     static boolean opted(Context c){return notice(c).getBoolean("enabled",false)&&notice(c).getBoolean("category.calls",false)&&NativeCallPolicy.uid(notice(c).getString("uid",""))&&canNotify(c);}
@@ -49,7 +52,7 @@ final class NativeCalls {
     }
     static synchronized void start(Context context){
         Context c=context.getApplicationContext();
-        if(!opted(c)){stop(c,false);return;}
+        if(!background(c)){stop(c,false);return;}
         String uid=notice(c).getString("uid","");
         if(listener!=null&&listener.isAlive()&&uid.equals(listenerUid))return;
         stopListener();listenerUid=uid;int generation=++epoch;
@@ -65,9 +68,9 @@ final class NativeCalls {
         HttpsURLConnection conn=stream;stream=null;
         if(conn!=null)conn.disconnect();if(t!=null)t.interrupt();
     }
-    static synchronized void serviceDestroyed(Context c){clear(c);stopRing();if(!MainActivity.visible)stopListener();}
+    static synchronized void serviceDestroyed(Context c){clear(c);clearOngoing(c);stopRing();if(!MainActivity.visible)stopListener();}
     static synchronized void stop(Context c,boolean clearOptIn){
-        stopListener();clear(c);stopRing();
+        stopListener();clear(c);clearOngoing(c);stopRing();
         try{c.stopService(new Intent(c,NativeCallListenerService.class));}catch(Exception ignored){}
         if(clearOptIn)prefs(c).edit().clear().apply();
     }
@@ -92,8 +95,29 @@ final class NativeCalls {
         }finally{con.disconnect();}
     }
     private static JSONObject obj(Object x){return x instanceof JSONObject?(JSONObject)x:new JSONObject();}
+    private static HttpsURLConnection rtdbConnection(String path,String token,String accept,int timeout)throws Exception{
+        HttpsURLConnection con=connect(RTDB+path+"?auth="+auth(token),accept,timeout);
+        try{
+            int response=con.getResponseCode();
+            if(response!=307&&response!=308)return con;
+            String target=con.getHeaderField("Location");con.disconnect();
+            URI uri=new URI(target);String host=uri.getHost();
+            if(!"https".equals(uri.getScheme())||uri.getRawUserInfo()!=null||uri.getFragment()!=null||(uri.getPort()!=-1&&uri.getPort()!=443)||!path.equals(uri.getRawPath())||host==null||
+                !(host.equals("nexus-chat-56d9d-default-rtdb.firebaseio.com")||host.matches("s-[a-z0-9-]+\\.firebaseio\\.com")))throw new IOException("RTDB redirect");
+            return connect("https://"+host+path+"?auth="+auth(token),accept,timeout);
+        }catch(Exception e){con.disconnect();throw e;}
+    }
     private static JSONObject firebase(String path,String token,int max)throws Exception{
-        return obj(readJson(connect(RTDB+path+".json?auth="+auth(token),"application/json",4000),max));
+        return obj(readJson(rtdbConnection(path+".json",token,"application/json",4000),max));
+    }
+    static void refreshInbox(Context context){
+        Context c=context.getApplicationContext();String uid=notice(c).getString("uid","");
+        if(session(c,uid)==null)return;
+        work.execute(()->{try{
+            JSONObject entries=firebase("/incoming/"+uid,token(c,uid),MAX_JSON);
+            Iterator<String> ids=entries.keys();int count=0;
+            while(ids.hasNext()&&count++<12){String id=ids.next();if(NativeCallPolicy.callId(id))receive(c,uid,id,0);}
+        }catch(Exception ignored){}});
     }
     private static JSONObject firestore(String path,String token,String... fields)throws Exception{
         StringBuilder url=new StringBuilder(FS+path);for(String f:fields)url.append(url.indexOf("?")<0?"?":"&").append("mask.fieldPaths=").append(URLEncoder.encode(f,"UTF-8"));
@@ -146,7 +170,7 @@ final class NativeCalls {
             if(invitation==null||expectedAt>0&&invitation.optLong("at")!=expectedAt){clearIf(c,id);return;}
             long at=invitation.optLong("at");String from=invitation.optString("from");
             if(!privacyAllows(uid,from,bearer)||session(c,uid)==null){clearIf(c,id);return;}
-            if(MainActivity.visible){clearIf(c,id);return;} // Existing in-app UI handles the call and foreground ring.
+            // Always show a native card. While visible the in-app call renderer owns the audible ringtone.
             if(!NativeCallPolicy.recent(at,System.currentTimeMillis()))return;
             String name="Contacto de Nexus";
             if(notice(c).getBoolean("call.preview",false))try{name=NativeCallPolicy.name(text(firestore("users/"+from,bearer,"nombre"),"nombre"));}catch(Exception ignored){}
@@ -155,7 +179,7 @@ final class NativeCalls {
                 work.execute(()->{
                     try{
                         if(session(c,uid)==null||!notice(c).getBoolean("call.preview",false))return;Bitmap photo=profilePhoto(from,bearer);
-                        if(photo!=null&&!MainActivity.visible&&session(c,uid)!=null&&NativeCallPolicy.recent(at,System.currentTimeMillis()))
+                        if(photo!=null&&session(c,uid)!=null&&NativeCallPolicy.recent(at,System.currentTimeMillis()))
                             updatePhoto(c,uid,id,from,at,invitation.optString("mode"),display,photo);
                     }catch(Exception ignored){}
                 });
@@ -169,15 +193,8 @@ final class NativeCalls {
             HttpsURLConnection con=null;
             try{
                 String bearer=token(c,uid),path="/incoming/"+uid+".json";
-                con=connect(RTDB+path+"?auth="+auth(bearer),"text/event-stream",50000);
+                con=rtdbConnection(path,bearer,"text/event-stream",50000);
                 int response=con.getResponseCode();
-                if(response==307){
-                    String target=con.getHeaderField("Location");con.disconnect();
-                    URI uri=new URI(target);
-                    String host=uri.getHost();if(!"https".equals(uri.getScheme())||uri.getRawUserInfo()!=null||uri.getFragment()!=null||(uri.getPort()!=-1&&uri.getPort()!=443)||!path.equals(uri.getRawPath())||host==null||
-                        !(host.equals("nexus-chat-56d9d-default-rtdb.firebaseio.com")||host.matches("s-[a-z0-9-]+\\.firebaseio\\.com")))throw new IOException("stream redirect");
-                    con=connect("https://"+host+path+"?auth="+auth(bearer),"text/event-stream",50000);response=con.getResponseCode();
-                }
                 if(response!=200)throw new IOException("stream");
                 synchronized(NativeCalls.class){if(!live(c,uid,generation))return;stream=con;}
                 delay=1000;
@@ -197,7 +214,7 @@ final class NativeCalls {
                         }
                     }
                 }
-            }catch(Exception ignored){}finally{if(con!=null)con.disconnect();synchronized(NativeCalls.class){if(stream==con)stream=null;}}
+            }catch(Exception ignored){if(live(c,uid,generation))refreshInbox(c);}finally{if(con!=null)con.disconnect();synchronized(NativeCalls.class){if(stream==con)stream=null;}}
             if(!live(c,uid,generation))break;
             try{Thread.sleep(delay);}catch(InterruptedException interrupted){break;}delay=Math.min(30000,delay*2);
         }
@@ -254,7 +271,7 @@ final class NativeCalls {
     private static NotificationManager manager(Context c){return (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);}
     private static boolean canNotify(Context c){return manager(c).areNotificationsEnabled()&&(Build.VERSION.SDK_INT<33||c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED);}
     private static String channel(Context c){
-        boolean sound=notice(c).getBoolean("call.sound",true);String id=sound?"nexus.call.incoming.sound":"nexus.call.incoming.silent";
+        boolean sound=!MainActivity.visible&&notice(c).getBoolean("call.sound",true);String id=sound?"nexus.call.incoming.sound":"nexus.call.incoming.silent";
         if(Build.VERSION.SDK_INT>=26){
             NotificationChannel ch=new NotificationChannel(id,sound?"Llamadas entrantes":"Llamadas entrantes silenciosas",NotificationManager.IMPORTANCE_HIGH);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);
@@ -269,7 +286,7 @@ final class NativeCalls {
         return PendingIntent.getActivity(c,(nonce+command).hashCode(),intent,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     }
     private static synchronized boolean show(Context c,String uid,String id,String from,long at,String mode,String caller,Bitmap photo){
-        if(!canNotify(c)||session(c,uid)==null||MainActivity.visible||!NativeCallPolicy.recent(at,System.currentTimeMillis()))return false;
+        if(!canNotify(c)||session(c,uid)==null||!NativeCallPolicy.recent(at,System.currentTimeMillis()))return false;
         SharedPreferences store=prefs(c);
         if((id+":"+at).equals(store.getString("handled","")))return false;
         long previous=store.getLong("at",0);String previousId=store.getString("id","");
@@ -294,25 +311,72 @@ final class NativeCalls {
             .setSmallIcon(R.drawable.ic_notification).setContentTitle(name).setContentText(type).setLargeIcon(image)
             .setContentIntent(open).setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true).setOngoing(true).setAutoCancel(false);
-        if(Build.VERSION.SDK_INT>=31)builder.setStyle(Notification.CallStyle.forIncomingCall(new Person.Builder().setName(name).setIcon(Icon.createWithBitmap(image)).build(),decline,answer));
-        else builder.addAction(new Notification.Action.Builder(0,"Rechazar",decline).build()).addAction(new Notification.Action.Builder(0,"Aceptar",answer).build());
+        if(Build.VERSION.SDK_INT>=31)builder.setStyle(Notification.CallStyle.forIncomingCall(new Person.Builder().setName(name).setIcon(Icon.createWithBitmap(image)).build(),decline,answer).setIsVideo("video".equals(mode)));
+        // High-importance CallStyle supplies the native incoming heads-up card without exposing the app on lock screen.
+        if(Build.VERSION.SDK_INT<31)builder.addAction(new Notification.Action.Builder(0,"Rechazar",decline).build()).addAction(new Notification.Action.Builder(0,"Aceptar",answer).build());
         if(Build.VERSION.SDK_INT>=26)builder.setTimeoutAfter(duration);
-        else{builder.setPriority(Notification.PRIORITY_HIGH);if(notice(c).getBoolean("call.sound",true))builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));}
-        Notification n=builder.build();if(notice(c).getBoolean("call.sound",true)&&Build.VERSION.SDK_INT>=26)n.flags|=Notification.FLAG_INSISTENT;
+        else{builder.setPriority(Notification.PRIORITY_HIGH);if(!MainActivity.visible&&notice(c).getBoolean("call.sound",true))builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));}
+        Notification n=builder.build();if(!MainActivity.visible&&notice(c).getBoolean("call.sound",true)&&Build.VERSION.SDK_INT>=26)n.flags|=Notification.FLAG_INSISTENT;
         try{manager(c).notify(NOTIFICATION,n);}catch(SecurityException ignored){}
     }
     private static void watch(Context c,String uid,String id,long at){
         work.schedule(()->{
             if(!id.equals(prefs(c).getString("id",""))||prefs(c).getLong("at",0)!=at)return;
-            if(!NativeCallPolicy.recent(at,System.currentTimeMillis())||MainActivity.visible||session(c,uid)==null){clearIf(c,id);return;}
+            if(!NativeCallPolicy.recent(at,System.currentTimeMillis())||session(c,uid)==null){clearIf(c,id);return;}
             try{String bearer=token(c,uid);JSONObject p=pending(uid,id,bearer);if(p==null||p.optLong("at")!=at||!privacyAllows(uid,p.optString("from"),bearer)){clearIf(c,id);return;}}catch(Exception ignored){}
             watch(c,uid,id,at);
         },3,TimeUnit.SECONDS);
+    }
+    static void activityPausing(Context c){
+        // Called before the Activity loses visibility so Android allows the foreground service.
+        restore(c);
     }
     static synchronized void clearIf(Context c,String id){if(id.equals(prefs(c).getString("id","")))clear(c);}
     static synchronized void clear(Context c){
         manager(c).cancel(NOTIFICATION);
         prefs(c).edit().remove("uid").remove("id").remove("from").remove("at").remove("nonce").apply();
+    }
+    static synchronized void clearOngoing(Context c){
+        manager(c).cancel(ONGOING);activeId="";activeUid="";activeNonce="";activePeer="";activeName="";activeMode="";activeSince=0;hangupRequested=false;
+    }
+    static synchronized void ongoing(Context context,String uid,String id,String peer,String mode,String display,long since){
+        final Context c=context.getApplicationContext();
+        if(session(c,uid)==null||!NativeCallPolicy.callId(id)||!NativeCallPolicy.uid(peer)||uid.equals(peer)||!NativeCallPolicy.connected(since,System.currentTimeMillis())||!("audio".equals(mode)||"video".equals(mode)))return;
+        if(id.equals(activeId)&&uid.equals(activeUid)&&since==activeSince)return;
+        activeId=id;activeUid=uid;activeNonce=UUID.randomUUID().toString();activePeer=peer;activeSince=since;activeMode=mode;activeName=NativeCallPolicy.name(display);hangupRequested=false;
+        clearIf(c,id);postOngoing(c,null);
+        final String ticket=activeNonce;
+        work.execute(()->{try{
+            if(!notice(c).getBoolean("call.preview",false)||session(c,uid)==null)return;
+            String bearer=token(c,uid);Bitmap photo=profilePhoto(peer,bearer);
+            synchronized(NativeCalls.class){if(ticket.equals(activeNonce)&&session(c,uid)!=null)postOngoing(c,photo);}
+        }catch(Exception ignored){}});
+    }
+    private static void postOngoing(Context c,Bitmap photo){
+        if(activeId.isEmpty()||session(c,activeUid)==null)return;
+        String channel="nexus.call.ongoing";
+        if(Build.VERSION.SDK_INT>=26){
+            NotificationChannel ch=new NotificationChannel(channel,"Llamadas en curso",NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PRIVATE);ch.setSound(null,null);ch.enableVibration(false);manager(c).createNotificationChannel(ch);
+        }
+        boolean preview=notice(c).getBoolean("call.preview",false);
+        String name=preview?activeName:"Contacto de Nexus";
+        Bitmap picture=preview&&photo!=null?photo:defaultPhoto();
+        PendingIntent open=action(c,activeNonce,"return"),end=action(c,activeNonce,"hangup");
+        Notification.Builder b=(Build.VERSION.SDK_INT>=26?new Notification.Builder(c,channel):new Notification.Builder(c))
+            .setSmallIcon(R.drawable.ic_notification).setLargeIcon(picture).setContentTitle(name).setContentText("Llamada en curso")
+            .setWhen(activeSince).setShowWhen(true).setUsesChronometer(true).setOngoing(true).setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_CALL).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open);
+        if(Build.VERSION.SDK_INT>=31)b.setStyle(Notification.CallStyle.forOngoingCall(new Person.Builder().setName(name).setIcon(Icon.createWithBitmap(picture)).build(),end).setIsVideo("video".equals(activeMode)));
+        else b.addAction(new Notification.Action.Builder(0,"Colgar",end).build());
+        try{manager(c).notify(ONGOING,b.build());}catch(SecurityException ignored){}
+    }
+    static synchronized boolean takeHangup(Context c,String uid,String id){
+        if(!hangupRequested||!uid.equals(activeUid)||!id.equals(activeId)||session(c,uid)==null)return false;
+        hangupRequested=false;return true;
+    }
+    static synchronized void finishOngoing(Context c,String uid,String id){
+        if(uid.equals(activeUid)&&id.equals(activeId))clearOngoing(c);
     }
     static synchronized JSONObject consume(Context c,Intent intent){
         if(intent==null)return null;String nonce=intent.getStringExtra(EXTRA),command=intent.getStringExtra(ACTION);
@@ -323,6 +387,11 @@ final class NativeCalls {
         try{return new JSONObject().put("id",id).put("action",command).put("at",at).put("from",from).put("uid",uid);}catch(Exception ignored){return null;}
     }
     static synchronized boolean queueAction(Context c,Intent intent){
+        if(intent!=null&&intent.getStringExtra(EXTRA)!=null&&intent.getStringExtra(EXTRA).equals(activeNonce)&&!activeId.isEmpty()&&session(c,activeUid)!=null){
+            String command=intent.getStringExtra(ACTION);
+            if("hangup".equals(command)){hangupRequested=true;return true;}
+            if("return".equals(command))return true;
+        }
         JSONObject action=consume(c,intent);if(action==null)return false;
         prefs(c).edit().putString("pendingAction",action.toString()).commit();return true;
     }

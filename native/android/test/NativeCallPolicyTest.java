@@ -7,6 +7,9 @@ final class NativeCallPolicyTest{
   check(!NativeCallPolicy.backgroundAllowed(false,"recipient","recipient"));
   check(!NativeCallPolicy.backgroundAllowed(true,"recipient","other"));
   check(!NativeCallPolicy.backgroundAllowed(true,"",""));
+  check(NativeCallPolicy.connected(now-1000,now));
+  check(!NativeCallPolicy.connected(0,now));
+  check(!NativeCallPolicy.connected(now+5001,now));
   check(NativeCallPolicy.callId("12345678-1234-4123-8123-123456789012"));
   check(!NativeCallPolicy.callId("../other"));
   check(NativeCallPolicy.active("recipient","caller","audio",at,expires,now,true,true,true,false,false,false));
