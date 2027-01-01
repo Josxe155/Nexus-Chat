@@ -279,6 +279,15 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.151** reemplaza «Info. del grupo» en la web móvil. Las pestañas Miembros,
+Contenido multimedia y Ajustes siguen las capturas 306–318 y la
+[guía oficial de grupos de WhatsApp](https://www.whatsapp.com/groups?lang=es).
+Puedes buscar miembros, editar tu etiqueta por grupo y, según tus permisos,
+cambiar el nombre, la descripción y la imagen. La exportación ofrece texto o
+un ZIP con hasta 48 MB de adjuntos disponibles localmente. Excluye los archivos
+de una sola visualización. El navegador no guarda automáticamente en la galería.
+Chat limitado y las reacciones personalizadas del grupo son opciones informativas.
+
 La **26.150** reemplaza la ficha móvil de contactos individuales. Muestra el número guardado o el nombre de usuario, la presencia permitida y las vistas previas disponibles. El tono y la vibración por chat se guardan en el navegador. La web no guarda automáticamente archivos en la galería del teléfono.
 
 La **26.149** actualiza el perfil personal y la información de grupos en la web móvil. La portada se guarda en este navegador. Las pestañas de miembros, multimedia y ajustes respetan los permisos del grupo. El almacenamiento del grupo solo muestra copias locales asociadas a mensajes cargados. Al añadir miembros se selecciona por defecto compartir solo los mensajes nuevos.
