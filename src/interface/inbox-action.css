@@ -1,0 +1,276 @@
+html:root[data-nexus-surface='workspace'] dialog.ia-prompt {
+  --sheet: #fff;
+  --ink: #101719;
+  --muted: #5d696c;
+  --green: #008345;
+  --line: #89949842;
+  --red: #bd283e;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(calc(100% - 64px), 380px);
+  max-width: none;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--sheet);
+  color: var(--ink);
+  border: none;
+  border-radius: 26px;
+  box-shadow: 0 9px 38px #0002;
+  font:
+    400 16px/1.42 Roboto,
+    Arial,
+    sans-serif;
+  text-align: left;
+  color-scheme: light;
+  &::backdrop {
+    background: #0008;
+  }
+  & fieldset {
+    margin: 0;
+    padding: 24px 23px 14px;
+    min-width: 0;
+    border: 0;
+  }
+  & header {
+    display: flex;
+    align-items: center;
+    position: relative;
+    background: none;
+    padding: 0;
+    margin: 0 0 14px;
+    border: 0;
+  }
+  & h2 {
+    margin: 0;
+    font:
+      400 23px/1.23 Roboto,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.4px;
+    overflow-wrap: anywhere;
+    color: inherit;
+  }
+  & p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 12px 0 17px;
+    line-height: 1.48;
+  }
+  & p[role='alert'] {
+    color: var(--red);
+  }
+  & button,
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+    font: inherit;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    min-height: 50px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  & button {
+    color: var(--green);
+    font-weight: 500;
+  }
+  & button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  & button:focus-visible,
+  & input:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  & input:is([type='radio'], [type='checkbox']),
+  & i {
+    appearance: none;
+    box-sizing: border-box;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+    min-height: 19px;
+    padding: 0;
+    margin: 0;
+    border-radius: 3px;
+    background: none;
+    border: 2px solid var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  & input[type='radio'],
+  & i {
+    border-radius: 50%;
+  }
+  & input:checked {
+    border-color: var(--green);
+  }
+  & input[type='radio']:checked:after {
+    content: '';
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  & input[type='checkbox']:checked {
+    background: var(--green);
+  }
+  & input[type='checkbox']:checked:after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    transform: translateY(-1px) rotate(45deg);
+    border: solid var(--sheet);
+    border-width: 0 2px 2px 0;
+  }
+  & footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 14px;
+    background: none;
+    padding: 0;
+    border: 0;
+  }
+  & footer button {
+    font-size: 15px;
+    min-height: 46px;
+  }
+  & .ia-column {
+    flex-direction: column;
+    align-items: end;
+  }
+  & .ia-danger {
+    color: var(--red);
+  }
+  & .ia-admin {
+    display: grid;
+    gap: 5px;
+    font-size: 14px;
+  }
+  & select,
+  & input[type='text'] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    font: inherit;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: inherit;
+  }
+  &[data-sheet='true'] {
+    width: min(100%, 580px);
+    margin: auto auto 0;
+    border-radius: 28px 28px 0 0;
+  }
+  &[data-sheet='true'] fieldset {
+    padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+  &[data-sheet='true'] fieldset:before {
+    display: block;
+    content: '';
+    width: 35px;
+    height: 4px;
+    border-radius: 3px;
+    background: var(--muted);
+    margin: 0 auto 9px;
+  }
+  &[data-sheet='true'] header {
+    justify-content: center;
+    min-height: 48px;
+    margin-bottom: 8px;
+  }
+  & header button {
+    position: absolute;
+    left: -8px;
+    justify-content: center;
+    width: 44px;
+    color: inherit;
+  }
+  & header button svg {
+    width: 22px;
+  }
+  &[data-sheet='true'] h2 {
+    font-size: 21px;
+  }
+  & .ia-primary {
+    width: 100%;
+    justify-content: center;
+    background: #20c66b;
+    border-radius: 30px;
+    min-height: 46px;
+    color: #05150e;
+    margin-top: 18px;
+  }
+  & .ia-primary.ia-danger {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--red);
+    margin-top: 24px;
+  }
+  & .ia-files {
+    color: inherit;
+    font-weight: 400;
+    width: 100%;
+  }
+  & .ia-files svg,
+  & small,
+  & .ia-end {
+    flex: none;
+    margin-left: auto;
+    color: var(--muted);
+  }
+  & .ia-end {
+    border-radius: 50% !important;
+  }
+  & .ia-add {
+    font-weight: 400;
+  }
+  & hr {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 9px -20px;
+  }
+  & .ia-spin {
+    width: 21px;
+    height: 21px;
+    margin: 25px auto;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    border-top-color: var(--green);
+    animation: iaTurn 0.8s linear infinite;
+  }
+}
+html:root[data-nexus-surface='workspace'][data-nexus-mode='dark'] dialog.ia-prompt {
+  --sheet: #14191e;
+  --ink: #f5f6f6;
+  --muted: #a1aaaf;
+  --green: #23d675;
+  --red: #ff6177;
+  color-scheme: dark;
+}
+@keyframes iaTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root[data-nexus-surface='workspace'] dialog.ia-prompt .ia-spin {
+    animation: none;
+  }
+}

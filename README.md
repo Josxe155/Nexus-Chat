@@ -279,6 +279,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.147** incorpora diálogos móviles de Chats para silenciar ocho horas, una semana o siempre, gestionar listas y favoritos, eliminar conversaciones y salir de grupos. Vaciar permite conservar los destacados y seleccionar categorías de archivos. El alta de contactos desde el directorio y desde Llamadas comparte los campos desplegables. La barra móvil de Nexus AI permite desplazarse horizontalmente. Los cambios de visibilidad afectan solo al historial de la cuenta. No borran archivos de la galería ni mensajes de otras personas.
+
 La **26.146** ajusta el selector de destinatarios, el formulario de contacto y los enlaces de perfil desde Llamadas en el móvil. Los accesos de SMS y correo abren la aplicación disponible en el dispositivo. El usuario confirma el envío allí.
 
 La **26.145** renueva la lista móvil de Llamadas, el teclado, la búsqueda, los favoritos y la planificación. Las llamadas admiten hasta seis personas. Los enlaces duran 24 horas y permiten programar hasta 23 horas por adelantado. La aprobación manual de participantes todavía no está disponible.
