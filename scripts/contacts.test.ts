@@ -27,11 +27,11 @@ test('se informa del fallo al guardar y un cambio de sesión impide escribir',as
  await assert.rejects(submitContactDraft(draft,{assertActive(){},resolve:async()=>({found:true,uid:'target'}),save:async()=>{throw Error('sin conexión')}}));
  let active=true,saved=false;await assert.rejects(submitContactDraft(draft,{assertActive(){if(!active)throw Error('sesión')},resolve:async()=>{active=false;return {found:true,uid:'target'}},save:async()=>{saved=true}}));assert.equal(saved,false);
 });
-const bundle=build({entryPoints:['src/features/contactResolution.ts','src/features/contacts.ts','src/features/directContactChat.ts'],bundle:true,write:false,outdir:'fixture',format:'cjs',platform:'browser',plugins:[{name:'mock-db',setup(builder){builder.onResolve({filter:/^(firebase\/firestore|\.\.\/firebase|\.\/privacy|react)$/},args=>({path:args.path,namespace:'fixture'}));builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='firebase/firestore'?'export const {doc,getDoc,runTransaction,getDocs,collection,query,where,writeBatch}=globalThis.__db; export function setDoc(...args){return globalThis.__db.setDoc(...args)}; export function onSnapshot(){}':args.path==='../firebase'?'export const auth=globalThis.__auth; export const db={};':args.path==='react'?'export function useEffect(){};export function useState(){};':'export const normalizePrivacy=p=>({contactIds:[],blockedIds:[],...p});export function restrictStatus(){throw Error("No se esperaban estados activos en esta prueba")};export const statusAudience=p=>p.contactIds.filter(uid=>!p.blockedIds.includes(uid));',loader:'js'}));}}]});
+const bundle=build({entryPoints:['src/features/contactResolution.ts','src/features/contacts.ts','src/features/directContactChat.ts'],bundle:true,write:false,outdir:'fixture',format:'cjs',platform:'browser',plugins:[{name:'mock-db',setup(builder){builder.onResolve({filter:/^(firebase\/firestore|\.\.\/firebase|\.\/privacy|react)$/},args=>({path:args.path,namespace:'fixture'}));builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:args.path==='firebase/firestore'?'export class FieldPath{constructor(...parts){this.parts=parts}} export function deleteField(){return "REMOVED"} export const {doc,getDoc,runTransaction,getDocs,collection,query,where,writeBatch}=globalThis.__db; export function setDoc(...args){return globalThis.__db.setDoc(...args)}; export function onSnapshot(){}':args.path==='../firebase'?'export const auth=globalThis.__auth; export const db={};':args.path==='react'?'export function useEffect(){};export function useState(){};':'export const normalizePrivacy=p=>({contactIds:[],blockedIds:[],statusIncluded:[],...p});export function restrictStatus(){throw Error("No se esperaban estados activos en esta prueba")};export const statusAudience=p=>p.contactIds.filter(uid=>!p.blockedIds.includes(uid));',loader:'js'}));}}]});
 async function fixture(file:string,records:Record<string,any>={}){
  const writes:any[]=[],reads:string[]=[],context:any={__auth:{currentUser:{uid:'owner'}},Date,console,module:{exports:{}},exports:{}};
  const read=async(path:string)=>{reads.push(path);const data=records[path];if(data instanceof Error)throw data;return {exists:()=>data!==undefined,data:()=>data};};
- const tx={get:read,set:(path:string,data:any,options:any)=>writes.push({path,data,options}),update:(path:string,data:any)=>writes.push({path,data})};
+ const tx={get:read,set:(path:string,data:any,options:any)=>writes.push({path,data,options}),update:(path:string,data:any,value?:unknown)=>writes.push({path,data,...(value!==undefined?{value}:{})})};
  context.__db={doc:(_:any,...parts:string[])=>parts.join('/'),getDoc:read,setDoc:async(path:string,data:any)=>writes.push({path,data}),runTransaction:async(_:any,callback:any)=>callback(tx),getDocs:async()=>({docs:[]}),collection:(_:any,...parts:string[])=>parts.join('/'),query:()=>null,where:()=>null,writeBatch:()=>({update(){},commit:async()=>{}})};
  // setDoc is exported separately to keep the fixture close to the real SDK surface.
  const output=(await bundle).outputFiles.find(output=>output.path.endsWith('/'+file+'.js'))!;
@@ -100,4 +100,30 @@ test('solo el receptor de un mensaje directo de alguien no guardado ve las accio
  assert.equal(unknownSender(direct,{...bob,privacy:{blockedIds:['alice']}},[received]),undefined);
  for(const kind of ['group','channel'] as const)assert.equal(unknownSender({...direct,kind},bob,[received]),undefined);
  assert.equal(unknownSender({participants:['bob']},bob,[{senderId:'bob'}]),undefined);
+});
+
+test('al eliminar un contacto solo se quitan su alias y sus números de la agenda propia',async()=>{
+ const {api,writes}=await fixture('contacts',{
+  'users/owner/private/privacy':{contactIds:['other','target'],statusIncluded:['target','other']},
+  'users/owner/private/contacts':{names:{other:{first:'A'},target:{first:'B'}}},
+  'users/owner/private/phone-contacts':{contacts:{'111':{uid:'other'},'222':{uid:'target'}}}
+ });
+ const updated=await api.removeSavedContact({uid:'owner'},'target');
+ assert.deepEqual([...updated.privacy.contactIds],['other']);
+ assert.deepEqual([...updated.privacy.statusIncluded],['other']);
+ assert.deepEqual(writes.filter(w=>w.value==='REMOVED').map(w=>w.data.parts.join('/')),['names/target','contacts/222']);
+ assert.ok(writes.every(w=>w.path==='users/owner'||w.path.startsWith('users/owner/private/')));
+});
+test('no se borra una entrada de otra sesión ni la del propio usuario',async()=>{
+ const {api,writes}=await fixture('contacts');
+ await assert.rejects(api.removeSavedContact({uid:'other'},'target'));
+ await assert.rejects(api.removeSavedContact({uid:'owner'},'owner'));
+ assert.equal(writes.length,0);
+});
+test('empresa y cumpleaños se guardan en la agenda privada, sin cambiar el perfil del contacto',async()=>{
+ const {api,writes}=await fixture('contacts',{'users/target':{}});
+ await api.saveContact({uid:'owner'},{uid:'target'},{first:'Persona',last:'',company:'Ejemplo',birthday:'2000-02-29'});
+ const entry=writes.find(w=>w.path==='users/owner/private/contacts').data.names.target;
+ assert.equal(entry.company,'Ejemplo');assert.equal(entry.birthday,'2000-02-29');
+ assert.ok(!writes.some(w=>w.path==='users/target'));
 });

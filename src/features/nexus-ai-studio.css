@@ -9,3 +9,12 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .ne
 @media(max-width:600px){.nx-ai-top{justify-content:space-between;padding:7px 12px;gap:4px}.nx-ai-top>button{font-size:10px;flex-direction:column;gap:3px;padding:6px 9px;min-width:45px}.nx-ai-top>button svg{width:18px;height:18px}}
 
 .nx-ai-quote{display:flex;align-items:center;gap:12px;border-left:4px solid #a78bfa;border-radius:10px;background:var(--nx-field);padding:10px 12px;margin-bottom:8px;min-width:0}.nx-ai-quote>span{min-width:0;flex:1}.nx-ai-quote strong{display:block;font-size:12px;color:#b99aef}.nx-ai-quote span span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.nx-ai-quote button{flex:none;padding:6px}
+
+@media(max-width:599px),(pointer:coarse) and (max-height:599px){
+ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-assistant.nx-ai-studio .nx-ai-top{
+   display:flex!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:5px;scroll-padding-inline:12px;
+ }
+ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .nexus-assistant.nx-ai-studio .nx-ai-top>button{
+   flex:1 0 auto!important;min-width:max-content!important;padding-inline:7px!important;white-space:nowrap;
+ }
+}

@@ -10,6 +10,13 @@ final class NativeCallPolicyTest{
   check(NativeCallPolicy.connected(now-1000,now));
   check(!NativeCallPolicy.connected(0,now));
   check(!NativeCallPolicy.connected(now+5001,now));
+  check(NativeCallPolicy.remaining(now,now)==60_000);
+  check(NativeCallPolicy.remaining(now-59_999,now)==1);
+  check(NativeCallPolicy.remaining(now-60_000,now)==0);
+  check(NativeCallPolicy.remaining(now+5001,now)==0);
+  check(NativeCallPolicy.remaining(now+1000,now)==60_000);
+  check(NativeCallPolicy.mediaMode("audio")&&NativeCallPolicy.mediaMode("video"));
+  check(!NativeCallPolicy.mediaMode("file")&&!NativeCallPolicy.mediaMode(null));
   check(NativeCallPolicy.callId("12345678-1234-4123-8123-123456789012"));
   check(!NativeCallPolicy.callId("../other"));
   check(NativeCallPolicy.active("recipient","caller","audio",at,expires,now,true,true,true,false,false,false));

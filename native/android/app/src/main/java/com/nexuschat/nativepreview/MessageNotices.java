@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.service.notification.StatusBarNotification;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.Person;
+import androidx.core.app.RemoteInput;
 import androidx.core.graphics.drawable.IconCompat;
 import org.json.JSONArray;
 import java.util.*;
@@ -22,6 +23,50 @@ import java.util.*;
 final class MessageNotices {
     private static final String IDS="nexus.message.ids",TITLE="nexus.message.title",PREFIX="nexus.chat.",SUMMARY="nexus.message.summary.";
     private static final int MAX=8;
+    private static final String ACTION_IDS="nexus.message.action.ids";
+    static synchronized boolean containsAll(Context c,String uid,String chat,String[] ids){
+        if(!MessageActionPolicy.validIds(ids))return false;
+        NotificationManager manager=c.getSystemService(NotificationManager.class);if(manager==null)return false;
+        Notification old=existing(manager,MessageNoticePolicy.tag(uid,chat));
+        ArrayList<String> displayed=old==null||old.extras==null?null:old.extras.getStringArrayList(ACTION_IDS);
+        return displayed!=null&&displayed.containsAll(Arrays.asList(ids));
+    }
+    private static boolean snapshotMatches(Notification old,String[] ids){
+        ArrayList<String> displayed=old==null||old.extras==null?null:old.extras.getStringArrayList(ACTION_IDS);
+        return displayed!=null&&displayed.size()==ids.length&&displayed.containsAll(Arrays.asList(ids));
+    }
+    static synchronized void actionCompleted(Context c,String uid,String chat,String[] ids){
+        if(!preview(c,uid,chat))return;NotificationManager manager=c.getSystemService(NotificationManager.class);if(manager==null)return;
+        String tag=MessageNoticePolicy.tag(uid,chat);Notification old=existing(manager,tag);
+        if(snapshotMatches(old,ids)){manager.cancel(tag,tag.hashCode());String category=Build.VERSION.SDK_INT>=26?old.getChannelId():null;if(category!=null&&category.startsWith("nexus."))summarize(c,manager,old.getGroup(),category.substring(6));}
+    }
+    static synchronized void actionFailed(Context c,String uid,String chat,String[] ids){
+        if(!preview(c,uid,chat))return;NotificationManager manager=c.getSystemService(NotificationManager.class);if(manager==null)return;
+        String tag=MessageNoticePolicy.tag(uid,chat);Notification old=existing(manager,tag);
+        if(!snapshotMatches(old,ids))return; // Never replace a newer incoming message.
+        try{Notification.Builder b=Notification.Builder.recoverBuilder(c,old).setOnlyAlertOnce(true)
+            .setRemoteInputHistory(new CharSequence[]{"No se pudo completar. Abre el chat para intentarlo de nuevo."});manager.notify(tag,tag.hashCode(),b.build());}catch(RuntimeException ignored){}
+    }
+    private static PendingIntent action(Context c,NativeSession.Session session,String chat,String[] ids,String kind){
+        String id=UUID.randomUUID().toString();Intent intent=new Intent(c,MessageActionReceiver.class).setAction(MessageActionReceiver.PREFIX+kind)
+            .setData(Uri.parse("nexus-internal://message-action/"+id+"/"+kind)).putExtra("uid",session.uid).putExtra("generation",session.generation)
+            .putExtra("chat",chat).putExtra("ids",ids).putExtra("actionId",id);
+        int mutability=MessageActionPolicy.REPLY.equals(kind)?(Build.VERSION.SDK_INT>=31?PendingIntent.FLAG_MUTABLE:0):PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(c,id.hashCode(),intent,PendingIntent.FLAG_ONE_SHOT|mutability);
+    }
+    private static void addActions(Context c,NotificationCompat.Builder builder,String uid,String chat,ArrayList<String> ids){
+        NativeSession.Session session=NativeSession.load(c);String[] snapshot=ids.toArray(new String[0]);
+        if(session==null||!uid.equals(session.uid)||!preview(c,uid,chat)||!MessageActionPolicy.validIds(snapshot))return;
+        RemoteInput input=new RemoteInput.Builder(MessageActionReceiver.INPUT).setLabel("Escribe un mensaje").setAllowFreeFormInput(true).build();
+        builder.addAction(new NotificationCompat.Action.Builder(0,"Responder",action(c,session,chat,snapshot,MessageActionPolicy.REPLY))
+            .addRemoteInput(input).setAllowGeneratedReplies(false).setShowsUserInterface(false).setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setAuthenticationRequired(true).build());
+        builder.addAction(new NotificationCompat.Action.Builder(0,"Marcar como leído",action(c,session,chat,snapshot,MessageActionPolicy.READ))
+            .setShowsUserInterface(false).setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ).setAuthenticationRequired(true).build());
+        String tag=MessageNoticePolicy.tag(uid,chat);Intent mute=new Intent(c,MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .setData(Uri.parse("nexus-internal://notification-mute/"+Uri.encode(tag))).putExtra(NativeNotices.EXTRA_PATH,"/?chat="+Uri.encode(chat)+"&section=mute");
+        builder.addAction(new NotificationCompat.Action.Builder(0,"Silenciar",PendingIntent.getActivity(c,tag.hashCode(),mute,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE))
+            .setShowsUserInterface(true).setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MUTE).setAuthenticationRequired(true).build());
+    }
     private MessageNotices(){}
     static synchronized boolean configure(Context c,String uid,boolean preview,boolean all,JSONArray restricted){
         SharedPreferences p=NexusMessagingService.preferences(c);
@@ -141,7 +186,7 @@ final class MessageNotices {
         String summaryTag=SUMMARY+groupKey;
         if(count<2){manager.cancel(summaryTag,summaryTag.hashCode());return;}
         Notification summary=new NotificationCompat.Builder(c,"nexus."+category)
-            .setSmallIcon(R.drawable.ic_notification).setContentTitle(MessageNoticePolicy.APP).setContentText("Mensajes nuevos")
+            .setSmallIcon(R.drawable.ic_notification).setContentTitle("Mensajes nuevos").setContentText(count+" conversaciones")
             .setGroup(groupKey).setGroupSummary(true).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setSilent(true).setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setAutoCancel(true).build();
         manager.notify(summaryTag,summaryTag.hashCode(),summary);
@@ -155,6 +200,7 @@ final class MessageNotices {
         NativeNotices.channels(c);
         String groupKey="nexus.messages."+MessageNoticePolicy.hash(uid),tag=MessageNoticePolicy.tag(uid,chat),event=MessageNoticePolicy.event(uid,chat,message);
         Notification old=existing(manager,tag);
+        ArrayList<String> actionIds=new ArrayList<>();
         ArrayList<String> ids=new ArrayList<>(),previousIds=old==null||old.extras==null?null:old.extras.getStringArrayList(IDS);
         ArrayList<NotificationCompat.MessagingStyle.Message> entries=new ArrayList<>();
         String oldTitle="";
@@ -162,6 +208,8 @@ final class MessageNotices {
             NotificationCompat.MessagingStyle style=NotificationCompat.MessagingStyle.extractMessagingStyleFromNotification(old);
             if(style!=null&&previousIds.size()==style.getMessages().size()&&previousIds.size()<=MAX){
                 ids.addAll(previousIds);
+                ArrayList<String> raw=old.extras.getStringArrayList(ACTION_IDS);
+                if(raw!=null&&raw.size()==ids.size())actionIds.addAll(raw);else for(int i=0;i<ids.size();i++)actionIds.add("");
                 for(NotificationCompat.MessagingStyle.Message item:style.getMessages())
                     entries.add(rich?item:new NotificationCompat.MessagingStyle.Message(MessageNoticePolicy.GENERIC,item.getTimestamp(),new Person.Builder().setName(MessageNoticePolicy.APP).build()));
                 if(rich&&old.extras!=null)oldTitle=old.extras.getString(TITLE,"");
@@ -170,7 +218,7 @@ final class MessageNotices {
         int index=ids.indexOf(event);
         if(updateOnly&&index<0)return false; // never resurrect a dismissed notice
         if(!updateOnly&&index>=0)return true;
-        String name=rich&&sender!=null?MessageNoticePolicy.name(sender):MessageNoticePolicy.APP;
+        String name=rich?(sender==null?"Contacto":MessageNoticePolicy.name(sender)):MessageNoticePolicy.APP;
         String content=rich&&body!=null?MessageNoticePolicy.text(body,250):MessageNoticePolicy.GENERIC;
         if(content.isEmpty())content=MessageNoticePolicy.GENERIC;
         Person.Builder who=new Person.Builder().setName(name);
@@ -185,12 +233,12 @@ final class MessageNotices {
             }else who.setIcon(IconCompat.createWithBitmap(portrait!=null?portrait:fallback(name)));
         }
         NotificationCompat.MessagingStyle.Message current=new NotificationCompat.MessagingStyle.Message(content,at,who.build());
-        if(index>=0)entries.set(index,current);
+        if(index>=0){entries.set(index,current);actionIds.set(index,rich?message:"");}
         else{
             int position=entries.size();while(position>0&&entries.get(position-1).getTimestamp()>at)position--;
-            ids.add(position,event);entries.add(position,current);
+            ids.add(position,event);entries.add(position,current);actionIds.add(position,rich?message:"");
         }
-        while(entries.size()>MAX){entries.remove(0);ids.remove(0);}
+        while(entries.size()>MAX){entries.remove(0);ids.remove(0);actionIds.remove(0);}
         String conversationTitle=rich&&group?MessageNoticePolicy.text(conversation,75):"";
         if(conversationTitle.isEmpty())conversationTitle=oldTitle;
         NotificationCompat.MessagingStyle style=new NotificationCompat.MessagingStyle(new Person.Builder().setName("Tú").build())
@@ -207,12 +255,13 @@ final class MessageNotices {
         Notification publicNotice=new NotificationCompat.Builder(c,"nexus."+category)
             .setSmallIcon(R.drawable.ic_notification).setContentTitle(MessageNoticePolicy.APP).setContentText(MessageNoticePolicy.GENERIC)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).build();
-        Bundle extras=new Bundle();extras.putStringArrayList(IDS,ids);extras.putString(TITLE,conversationTitle);
+        Bundle extras=new Bundle();extras.putStringArrayList(IDS,ids);extras.putString(TITLE,conversationTitle);extras.putStringArrayList(ACTION_IDS,rich?actionIds:new ArrayList<>());
         NotificationCompat.Builder builder=new NotificationCompat.Builder(c,"nexus."+category)
             .setSmallIcon(R.drawable.ic_notification).setColor(Color.rgb(0,153,232)).setContentTitle(title).setContentText(latest.getText())
             .setStyle(style).setContentIntent(click).setAutoCancel(true).setOnlyAlertOnce(updateOnly).setWhen(latest.getTimestamp())
             .setShowWhen(true).setNumber(entries.size()).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(publicNotice)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE).setGroup(groupKey).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN).addExtras(extras);
+        if(rich&&sender!=null)addActions(c,builder,uid,chat,actionIds);
         if(rich&&latest.getPerson()!=null&&latest.getPerson().getIcon()!=null){
             try{builder.setLargeIcon(latest.getPerson().getIcon().getBitmap());}catch(RuntimeException ignored){} // legacy/OEM card fallback
             try{if(publishShortcut(c,tag,latest.getPerson().getIcon().getBitmap()))builder.setShortcutId(tag);}catch(RuntimeException ignored){}

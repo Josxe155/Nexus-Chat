@@ -12,6 +12,10 @@ const LIMIT = {lookbackMs:180000, events:30, recipients:40, sends:25, messageQue
 const CATEGORIES = ['messages','groups','statuses','calls'];
 const CALL_RTDB = 'https://nexus-chat-56d9d-default-rtdb.firebaseio.com';
 const CALL_BUDGET = {window:60000,calls:4,recipients:12,bytes:262144,ms:5000};
+// A dedicated calls-only project is optional if the existing message trigger cannot acquire new scopes.
+// Keep the two independent jobs below the combined consumer-account daily budget.
+const CALL_ONLY_LIMIT = {readsPerDay:6000,fetchesPerDay:4200,runtimeMsPerDay:20*60*1000};
+function budget(s){return s.mode==='calls'?CALL_ONLY_LIMIT:LIMIT;}
 
 function decodeValue(v) {
   if (!v || typeof v !== 'object') return undefined;
@@ -116,7 +120,7 @@ function digest(text){return Utilities.computeDigest(Utilities.DigestAlgorithm.S
 function remember(s,key){if(!s.seen.includes(key))s.seen.push(key);s.seen=s.seen.slice(-180);saveState(s);}
 function options(token,body){return {method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+token},payload:JSON.stringify(body),muteHttpExceptions:true,followRedirects:false,timeoutSeconds:10};}
 function fetchJson(url,token,body,s,reads){
- if(s.fetches>=LIMIT.fetchesPerDay||s.reads+reads>LIMIT.readsPerDay)throw Error('Límite preventivo diario alcanzado.');
+ if(s.fetches>=budget(s).fetchesPerDay||s.reads+reads>budget(s).readsPerDay)throw Error('Límite preventivo diario alcanzado.');
  s.fetches++;s.reads+=reads;
  const res=UrlFetchApp.fetch(url,options(token,body));const status=res.getResponseCode();
  if(status<200||status>=300){const error=new Error('Google API respondió '+status);error.status=status;throw error;}
@@ -159,7 +163,7 @@ function recipientSettings(event,uid,token,s){
 function sendOne(event,uid,device,token,s){
  const key=digest(event.id+'\n'+uid+'\n'+device.token);
  if(s.seen.includes(key))return 'duplicate';
- if(s.fetches>=LIMIT.fetchesPerDay)throw Error('Límite preventivo diario alcanzado.');
+ if(s.fetches>=budget(s).fetchesPerDay)throw Error('Límite preventivo diario alcanzado.');
  s.fetches++;
  const res=UrlFetchApp.fetch(FCM,options(token,payload(event,uid,device.token)));
  const status=res.getResponseCode();
@@ -168,12 +172,28 @@ function sendOne(event,uid,device,token,s){
  if(status===400||status===404||status===410)remember(s,key);
  return 'http-'+status;
 }
-function rtdbRead(path,token,s){
- if(!/^\/(?:incoming(?:\/[A-Za-z0-9_-]{1,128})?|calls\/[a-fA-F0-9-]{36})$/.test(path)||s.fetches>=LIMIT.fetchesPerDay)throw Error('Consulta de llamada no disponible.');
- s.fetches++;const res=UrlFetchApp.fetch(CALL_RTDB+path+'.json',{method:'get',headers:{Authorization:'Bearer '+token},muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true});
- const status=res.getResponseCode();if(status!==200){let error=Error('Realtime Database no disponible');error.status=status;throw error;}
- const text=res.getContentText();if(text.length>CALL_BUDGET.bytes)throw Error('Límite de invitaciones alcanzado.');
- return JSON.parse(text||'null');
+function rtdbRedirect(location,path,shallow){
+ // Forward only the current OAuth access token to a documented Firebase RTDB shard in the same namespace.
+ // Do not use automatic redirects: Location may contain arbitrary hosts or credentials.
+ const match=/^https:\/\/(nexus-chat-56d9d-default-rtdb\.firebaseio\.com|s-[a-z0-9-]+\.firebaseio\.com)(\/[^?#]+)(?:\?([^#]*))?$/.exec(String(location||''));
+ if(!match||match[2]!==path+'.json')throw Error('Redirección RTDB inválida.');
+ const query=(match[3]||'').split('&');
+ if(query.some(value=>value.startsWith('ns=')&&value!=='ns=nexus-chat-56d9d-default-rtdb'))throw Error('Namespace RTDB inválido.');
+ return 'https://'+match[1]+match[2]+'?ns=nexus-chat-56d9d-default-rtdb'+(shallow?'&shallow=true':'');
+}
+function rtdbRead(path,token,s,shallow=false){
+ if(!/^\/(?:incoming(?:\/[A-Za-z0-9_-]{1,128})?|calls\/[a-fA-F0-9-]{36})$/.test(path)||shallow&&path!=='/incoming')throw Error('Consulta de llamada no disponible.');
+ let url=CALL_RTDB+path+'.json'+(shallow?'?shallow=true':'');
+ for(let hops=0;hops<4;hops++){
+  if(s.fetches>=budget(s).fetchesPerDay)throw Error('Consulta de llamada no disponible.');
+  s.fetches++;const res=UrlFetchApp.fetch(url,{method:'get',headers:{Authorization:'Bearer '+token},muteHttpExceptions:true,followRedirects:false,validateHttpsCertificates:true});
+  const status=res.getResponseCode();
+  if(status===307||status===308){const headers=res.getAllHeaders(),key=Object.keys(headers).find(name=>name.toLowerCase()==='location');url=rtdbRedirect(key?headers[key]:'',path,shallow);continue;}
+  if(status!==200){let error=Error('Realtime Database no disponible');error.status=status;throw error;}
+  const body=res.getContentText();if(body.length>CALL_BUDGET.bytes)throw Error('Límite de invitaciones alcanzado.');
+  return JSON.parse(body||'null');
+ }
+ throw Error('Límite de redirecciones RTDB alcanzado.');
 }
 function callEventsFrom(inbox,rooms,now,minimum){
  const events=[];
@@ -202,7 +222,7 @@ function recentCallEvents(token,s,start){
    }
   }
   const ids=[...new Set(candidate.sort((a,b)=>b.at-a.at).map(row=>row.id))].slice(0,CALL_BUDGET.calls),rooms={};
-  for(const id of ids){if(Date.now()-start>CALL_BUDGET.ms||s.fetches>=LIMIT.fetchesPerDay)break;rooms[id]=rtdbRead('/calls/'+id,token,s);}
+  for(const id of ids){if(Date.now()-start>CALL_BUDGET.ms||s.fetches>=budget(s).fetchesPerDay)break;rooms[id]=rtdbRead('/calls/'+id,token,s);}
   return callEventsFrom(inbox,rooms,start,minimum);
  }catch(error){console.log('Avisos de llamada no disponibles en esta ejecución: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));return [];}
 }
@@ -210,34 +230,42 @@ function nexusTick(){
  const lock=LockService.getScriptLock();if(!lock.tryLock(500))return;
  const start=Date.now();let s=readState(start),attempts=0,checked=0,accepted=0,withoutDevice=0,excluded=0,targetsFound=0,eventCount=0,chatCount=0,statusCount=0,errors={};
  try{
-  if(!s.activationAt||s.runtime>=LIMIT.runtimeMsPerDay||s.reads>=LIMIT.readsPerDay||s.fetches>=LIMIT.fetchesPerDay){console.log('Emisor inactivo o límite preventivo alcanzado.');return;}
+  if(!s.activationAt||s.runtime>=budget(s).runtimeMsPerDay||s.reads>=budget(s).readsPerDay||s.fetches>=budget(s).fetchesPerDay){console.log('Emisor inactivo o límite preventivo alcanzado.');return;}
   const minimum=Math.max(s.activationAt,start-LIMIT.lookbackMs),token=ScriptApp.getOAuthToken();
-  const callEvents=recentCallEvents(token,s,start);
-  const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount','historyStartsAt'],LIMIT.events);
-  const statusQuery=query('statuses','createdAt',minimum,['owner','audienceIds','createdAt','expiresAt'],LIMIT.events);
-  const chats=queryDocuments(FIRESTORE+':runQuery',token,chatQuery,s);
-  const statuses=queryDocuments(FIRESTORE+':runQuery',token,statusQuery,s);
-  chatCount=chats.length;statusCount=statuses.length;
-  const expanded=expandRecentMessages(chats,token,s,start,minimum);
-  const events=[...callEvents,...eventsFrom(chats,statuses,start,minimum,expanded)];eventCount=events.length;
   const devicesByUid={};
-  loop: for(const event of events)for(const uid of event.recipients){
-   if(++checked>LIMIT.recipients||attempts>=LIMIT.sends||Date.now()-start>20000)break loop;
-   if(!validUid(uid)||event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
-   const devices=devicesByUid[uid]|| (devicesByUid[uid]=queryDocuments(FIRESTORE+'/users/'+uid+':runQuery',token,deviceQuery(),s));
-   const valid=devices.filter(device=>enabledDevice(device,event,start));targetsFound+=valid.length;
-   if(!valid.length){withoutDevice++;continue;}
-   const targets=valid.filter(device=>!s.seen.includes(digest(event.id+'\n'+uid+'\n'+device.token)));
-   if(!targets.length)continue;
-   const settings=recipientSettings(event,uid,token,s);
-   if(!eligible(event,uid,settings,start)){excluded++;continue;}
-   for(const device of targets){
-    if(attempts>=LIMIT.sends)break loop;
-    if(event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
-    const result=sendOne(event,uid,device,token,s);
-    if(result==='duplicate')continue;attempts++;
-    if(result==='accepted')accepted++;else errors[result]=(errors[result]||0)+1;
+  // Incoming calls have only a 60-second ringing window. Send their HIGH priority
+  // events before slower Firestore message expansion and status queries.
+  const dispatch=events=>{
+   loop: for(const event of events)for(const uid of event.recipients){
+    if(++checked>LIMIT.recipients||attempts>=LIMIT.sends||Date.now()-start>20000)break loop;
+    if(!validUid(uid)||event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
+    const devices=devicesByUid[uid]|| (devicesByUid[uid]=queryDocuments(FIRESTORE+'/users/'+uid+':runQuery',token,deviceQuery(),s));
+    const valid=devices.filter(device=>enabledDevice(device,event,start));targetsFound+=valid.length;
+    if(!valid.length){withoutDevice++;continue;}
+    const targets=valid.filter(device=>!s.seen.includes(digest(event.id+'\n'+uid+'\n'+device.token)));
+    if(!targets.length)continue;
+    const settings=recipientSettings(event,uid,token,s);
+    if(!eligible(event,uid,settings,start)){excluded++;continue;}
+    for(const device of targets){
+     if(attempts>=LIMIT.sends)break loop;
+     if(event.category==='calls'&&Date.now()-event.at>=CALL_BUDGET.window)continue;
+     const result=sendOne(event,uid,device,token,s);
+     if(result==='duplicate')continue;attempts++;
+     if(result==='accepted')accepted++;else errors[result]=(errors[result]||0)+1;
+    }
    }
+  };
+  const callEvents=s.mode==='messages'?[]:recentCallEvents(token,s,start);eventCount=callEvents.length;
+  try{dispatch(callEvents);}catch(error){console.log('Avisos de llamada no enviados en esta ejecución: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
+  if(s.mode!=='calls'&&checked<LIMIT.recipients&&attempts<LIMIT.sends&&Date.now()-start<=20000){
+   const chatQuery=query('chats','lastMessage.timestamp',minimum,['participants','kind','lastMessage.id','lastMessage.timestamp','lastMessage.senderId','lastMessage.deletedAt','lastMessage.expiresAt','unreadCount','historyStartsAt'],LIMIT.events);
+   const statusQuery=query('statuses','createdAt',minimum,['owner','audienceIds','createdAt','expiresAt'],LIMIT.events);
+   const chats=queryDocuments(FIRESTORE+':runQuery',token,chatQuery,s);
+   const statuses=queryDocuments(FIRESTORE+':runQuery',token,statusQuery,s);
+   chatCount=chats.length;statusCount=statuses.length;
+   const expanded=expandRecentMessages(chats,token,s,start,minimum);
+   const events=eventsFrom(chats,statuses,start,minimum,expanded);eventCount+=events.length;
+   dispatch(events);
   }
   console.log('Nexus: chats='+chatCount+' estados='+statusCount+' eventos='+eventCount+' destinatarios='+checked+' dispositivos='+targetsFound+' sinRegistro='+withoutDevice+' excluidos='+excluded+' intentos='+attempts+' aceptadosFCM='+accepted+' errores='+JSON.stringify(errors));
  }catch(error){console.log('Emisor detenido en esta ejecución: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
@@ -248,27 +276,58 @@ function comprobarConexion(){
  const now=Date.now(),s=readState(now),token=ScriptApp.getOAuthToken();
  const result=queryDocuments(FIRESTORE+':runQuery',token,query('chats','lastMessage.timestamp',now+31536000000,['lastMessage.timestamp'],1),s);
  if(result.length)throw Error('Resultado de prueba inesperado.');
- // Validate-only request: a deliberately invalid token checks authorization without dispatching any notification.
+ console.log('Firestore accesible.');checkFcmAuthorization(token);
+ try{checkCallAuthorization(token,s);}
+ catch(error){console.log('Realtime Database no disponible para llamadas: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
+ saveState(s);
+}
+function checkFcmAuthorization(token){
+ // A deliberately invalid token checks authorization without sending any notification.
  const response=UrlFetchApp.fetch(FCM,options(token,{validate_only:true,message:{token:'nexus-test-no-real-device',data:{category:'messages'}}}));
  const code=response.getResponseCode();
  if(code!==200&&code!==400)throw Error('FCM requiere autorización adicional: HTTP '+code);
- console.log('Firestore accesible. FCM validación sin entrega: HTTP '+code);
- try{
-  const probe=rtdbRead('/incoming/nexus-call-probe-nonexistent-20270101',token,s);
-  if(probe!==null)throw Error('La prueba RTDB no devolvió un resultado vacío.');
-  console.log('Realtime Database accesible. Prueba de invitación vacía, sin datos reales.');
- }catch(error){console.log('Realtime Database no disponible para llamadas: '+(error.status?'HTTP '+error.status:'consulta o cuota no disponible'));}
-
- saveState(s);
+ console.log('FCM validación sin entrega: HTTP '+code);
 }
+function checkCallAuthorization(token,s){
+ const probe=rtdbRead('/incoming/nexus-call-probe-nonexistent-20270101',token,s);
+ if(probe!==null)throw Error('La prueba RTDB no devolvió un resultado vacío.');
+ // Check permission of the exact root used by the sender without reading individual invitations
+ // or printing the list of accounts. The result is intentionally discarded.
+ rtdbRead('/incoming',token,s,true);
+ console.log('Realtime Database accesible. Lectura del buzón y prueba vacía verificadas sin notificaciones.');
+}
+/** Ejecutar para demostrar que los permisos del emisor permiten leer llamadas. Nunca envía a usuarios. */
+function comprobarConexionLlamadas(){
+ const lock=LockService.getScriptLock();
+ if(!lock.tryLock(500))throw Error('Emisor ocupado. Reintenta la comprobación después.');
+ let s;
+ try{s=readState(Date.now());checkCallAuthorization(ScriptApp.getOAuthToken(),s);}
+ finally{if(s)saveState(s);lock.releaseLock();}
+}
+
 /** Ejecutar manualmente una sola vez, por su propietario, después de comprobar conexión. */
 function activarEmisor(){
  comprobarConexion();
  const existing=ScriptApp.getProjectTriggers().filter(trigger=>trigger.getHandlerFunction()===TRIGGER);
  if(existing.length!==0){console.log('El activador ya existe.');return;}
- const s=readState(Date.now());s.activationAt=Date.now();s.seen=[];saveState(s);
+ const s=readState(Date.now());delete s.mode;s.activationAt=Date.now();s.seen=[];saveState(s);
  ScriptApp.newTrigger(TRIGGER).timeBased().everyMinutes(1).create();
  console.log('Emisor activado; revisiones cada minuto.');
+}
+/** Only for a new, dedicated private Apps Script project. Never activate over the existing messages trigger. */
+function activarEmisorLlamadas(){
+ const lock=LockService.getScriptLock();if(!lock.tryLock(500))throw Error('Emisor ocupado. Reintenta más tarde.');
+ let s;
+ try{
+  const existing=ScriptApp.getProjectTriggers().filter(trigger=>trigger.getHandlerFunction()===TRIGGER);
+  s=readState(Date.now());
+  if(existing.length||s.activationAt)throw Error('Ya existe un emisor en este proyecto. No se modificará.');
+  s.mode='calls';const token=ScriptApp.getOAuthToken();checkCallAuthorization(token,s);checkFcmAuthorization(token);
+  s.activationAt=Date.now();s.seen=[];saveState(s);
+  try{ScriptApp.newTrigger(TRIGGER).timeBased().everyMinutes(1).create();}
+  catch(error){delete s.activationAt;saveState(s);throw error;}
+  console.log('Emisor dedicado exclusivamente a llamadas, cada minuto.');
+ }finally{if(s)saveState(s);lock.releaseLock();}
 }
 function detenerEmisor(){
  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()===TRIGGER).forEach(t=>ScriptApp.deleteTrigger(t));

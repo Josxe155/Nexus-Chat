@@ -18,7 +18,7 @@ export default function PhoneContactForm({user,onClose,contact,fromCalls=false}:
  useEffect(()=>{if(!contact&&!countryChosen.current&&identity.country)setCountry(identity.country);},[identity.country,contact]);
  const googleSync=useGoogleContactSync(user.uid,setError);
  const phone=usePhoneExpressions();const [qrOpen,setQrOpen]=useState(false);
- const compact=fromCalls&&phone;
+ const compact=phone&&(fromCalls||!contact);
  const [showNumber,setShowNumber]=useState(!!contact),[showHandle,setShowHandle]=useState(false);
  const valid=(()=>{try{prepareContactDraft({first,last,username,country,number});return true;}catch{return false;}})();
  const open=useContext(ContactChatContext),lock=useRef(false),mounted=useRef(true);

@@ -9,6 +9,8 @@ final class NativeCallPolicy {
     }
     static boolean connected(long at,long now){return at>0&&at<=now+5000&&now-at<86_400_000L;}
     static boolean recent(long invited,long now){return invited>0&&invited<=now+5000&&now-invited<WINDOW;}
+    static long remaining(long invited,long now){return recent(invited,now)?Math.min(WINDOW,Math.max(0,invited+WINDOW-now)):0;}
+    static boolean mediaMode(String mode){return "audio".equals(mode)||"video".equals(mode);}
     static boolean active(String own,String from,String mode,long invited,long expires,long now,
             boolean ownerMatches,boolean recipientMember,boolean ownerJoined,boolean recipientJoined,boolean declined,boolean closed) {
         return uid(own)&&uid(from)&&!own.equals(from)&&("audio".equals(mode)||"video".equals(mode))

@@ -40,18 +40,23 @@ test('native update starts from user control and hands verified APK to Android i
  assert(!updater.includes('pm install'));
 });
 
-test('incoming calls start in background by default using existing permission, no separate switch',()=>{
+test('incoming calls wake from push; foreground service is only for connected media; no separate switch',()=>{
  const call=readFileSync(new URL('java/com/nexuschat/nativepreview/NativeCalls.java',root),'utf8');
  const service=readFileSync(new URL('java/com/nexuschat/nativepreview/NativeCallListenerService.java',root),'utf8');
  const bridge=readFileSync(new URL('java/com/nexuschat/nativepreview/NativeBridge.java',root),'utf8');
  const status=readFileSync(new URL('../web/NativePushStatus.tsx',import.meta.url),'utf8');
  assert.match(call,/backgroundAllowed\(opted\(c\),notice\(c\)\.getString\("uid",""\),current==null\?"":current\.uid\)/);
- assert.match(call,/if\(background\(c\)\)startBackground\(c\)/);
+ assert.match(call,/CallEventWorker\.enqueue\(c,uid,id,at\)/);
+ assert.match(call,/if\(!MainActivity\.visible\)\{stopListener\(\);return;\}/);
+ assert.match(call,/if\(!MainActivity\.visible\|\|activeId\.isEmpty\(\)/);
+ assert.doesNotMatch(call,/startBackground/);
  assert.match(call,/category\.calls/);
  assert.match(activity,/onResume\(\).*NativeCalls\.restore\(this\)/);
  assert.match(bridge,/NativeCalls\.restore\(activity\)/);
  assert.match(bridge,/NativeCalls\.stop\(activity,true\)/);
- assert.match(service,/startForeground\(ID,b\.build\(\)\)/);
+ assert.match(service,/startForeground\(NativeCalls\.ONGOING,card/);
+ assert.match(service,/START_NOT_STICKY/);
+ assert.doesNotMatch(service,/START_STICKY|Llamadas disponibles en segundo plano|NativeCalls\.start\(/);
  assert.doesNotMatch(service,/setBackground|Desactivar/);
  assert.doesNotMatch(status,/NativeCallAvailability|Recibir llamadas en segundo plano/);
  assert.doesNotMatch(bridge,/calls\.backgroundSet|calls\.backgroundStatus/);

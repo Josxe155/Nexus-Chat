@@ -7,12 +7,25 @@ const calls=read(java+'NativeCalls.java');
 const activity=read(java+'MainActivity.java');
 const bridge=read(java+'NativeBridge.java');
 const adapter=read('../apply-native-web.mjs');
-test('native call listener is registered before remote FCM confirmation and starts before activity loses visibility',()=>{
+test('native call listener is available only in foreground and FCM enqueues bounded real incoming events',()=>{
  const register=bridge.slice(bridge.indexOf('case "notifications.register"'),bridge.indexOf('case "notifications.confirm"'));
  assert.match(register,/NativeSession\.store/);
  assert.match(register,/NativeCalls\.restore\(activity\)/);
- assert.match(activity,/NativeCalls\.activityPausing\(this\);visible=false;NativeCalls\.clear\(this\);NativeCalls\.refreshInbox\(this\)/);
- assert.match(calls,/void activityPausing\(Context c\)\{[\s\S]*?restore\(c\);/);
+ assert.match(activity,/visible=false;NativeCalls\.activityPausing\(this\)/);
+ const paused=calls.slice(calls.indexOf('static void activityPausing('),calls.indexOf('static synchronized void activityDestroyed('));
+ assert.match(paused,/stopListener\(\)/);
+ assert.doesNotMatch(paused,/restore\(|startForegroundService|refreshInbox/);
+ assert.match(paused,/noticeCurrent\(c,uid,id,at\).*NativeCallPolicy\.recent/);
+ const messaging=read(java+'NexusMessagingService.java'),worker=read(java+'CallEventWorker.java');
+ assert.match(messaging,/"calls"\.equals\(data\.get\("category"\)\)[\s\S]*?NativeCalls\.push/);
+ assert.match(calls,/void push\(Context c,Map<String,String> data\)[\s\S]*?CallEventWorker\.enqueue/);
+ assert.match(worker,/setExpedited\(OutOfQuotaPolicy\.RUN_AS_NON_EXPEDITED_WORK_REQUEST\)/);
+ assert.match(worker,/NativeSession\.active\(c,original\)/);
+ assert.match(worker,/deadline=SystemClock\.elapsedRealtime\(\)\+remaining/);
+ assert.match(worker,/left<=0\).*clearIf/);
+ assert.match(worker,/getRunAttemptCount\(\)<2/);
+ assert.doesNotMatch(worker,/PeriodicWork|startForegroundService|START_STICKY/);
+ assert.match(calls,/receiveChecked\([\s\S]*?privacyAllows\(uid,from,bearer\)/);
 });
 test('authenticated RTDB reads retry across allowed redirects and recover after SSE failure',()=>{
  assert.match(calls,/rtdbConnection\(path\+"\.json",token/);
@@ -30,4 +43,21 @@ test('native CallStyle states use Nexus icon and actual connected timestamp; no 
  assert.match(adapter,/calls\.takeHangup[\s\S]*?leave\(false,true\)/);
  assert.match(adapter,/calls\.ongoingEnd/);
  assert.doesNotMatch(calls,/AudioRecord|MediaRecorder|CameraManager/);
+});
+
+test('actual connected call foreground lifetime ends explicitly or if actual room closes',()=>{
+ const service=read(java+'NativeCallListenerService.java');
+ const ongoing=calls.slice(calls.indexOf('static synchronized void ongoing('),calls.indexOf('static synchronized boolean takeHangup'));
+ const cleanup=calls.slice(calls.indexOf('static synchronized void clearOngoing('),calls.indexOf('static synchronized void ongoing('));
+ assert.match(ongoing,/clearIf\(c,id\);postOngoing\(c,null\);startOngoingService\(c\)/);
+ assert.match(ongoing,/watchOngoing\(c,uid,id,ticket\)/);
+ assert.match(ongoing,/room\.optBoolean\("closed"\)/);
+ assert.match(cleanup,/activeId=""/);
+ assert.match(cleanup,/stopService\(new Intent\(c,NativeCallListenerService\.class\)\)/);
+ assert.match(cleanup,/cancel\(ONGOING\)/);
+ assert.match(calls,/finishOngoing[\s\S]*?clearOngoing\(c\)/);
+ assert.match(service,/card==null\|\|!NativeCallPolicy\.mediaMode\(mode\)/);
+ assert.match(service,/startForeground\(NativeCalls\.ONGOING,card/);
+ assert.match(service,/stopForeground\(STOP_FOREGROUND_REMOVE\)/);
+ assert.doesNotMatch(service,/START_STICKY|Llamadas disponibles en segundo plano|NativeCalls\.start\(/);
 });

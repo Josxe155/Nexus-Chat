@@ -35,14 +35,14 @@ import javax.net.ssl.HttpsURLConnection;
 /** Receipt-only background processing. Never updates readBy; actual FCM delivery triggers authenticated masked GET and atomic Firestore Commit. */
 public final class ReceiptWorker extends Worker{
     static final String TAG="nexus-native-receipts";
-    private static final String PROJECT="nexus-chat-56d9d",PREFIX="projects/"+PROJECT+"/databases/(default)/documents";
+    static final String PROJECT="nexus-chat-56d9d",PREFIX="projects/"+PROJECT+"/databases/(default)/documents";
     private static final int MAX_RESPONSE=65536,MAX_ATTEMPTS=8;
     private static volatile Token cached;
     private static final class Token{
         final NativeSession.Session session;final String value;final long expiration;
         Token(NativeSession.Session s,String v,long e){session=s;value=v;expiration=e;}
     }
-    private static final class Response{
+    static final class Response{
         final int code;final JSONObject json;final long serverTime;
         Response(int c,JSONObject j,long s){code=c;json=j;serverTime=s;}
         boolean success(){return code>=200&&code<300;}
@@ -103,17 +103,17 @@ public final class ReceiptWorker extends Worker{
         return !isStopped()&&allowed(c,ss)&&MessageNotices.allowed(c,ss.uid,category)&&MessageNotices.preview(c,ss.uid,chat)
             &&MessageNotices.active(c,ss.uid,chat,message);
     }
-    private static Uri.Builder firestoreDoc(String... parts){
+    static Uri.Builder firestoreDoc(String... parts){
         Uri.Builder uri=new Uri.Builder().scheme("https").authority("firestore.googleapis.com").appendPath("v1").appendPath("projects")
             .appendPath(PROJECT).appendPath("databases").appendPath("(default)").appendPath("documents");
         for(String part:parts)uri.appendPath(part);
         return uri;
     }
-    private static Response masked(String bearer,Uri.Builder uri,String... fields)throws Exception{
+    static Response masked(String bearer,Uri.Builder uri,String... fields)throws Exception{
         for(String f:fields)uri.appendQueryParameter("mask.fieldPaths",f);
         return request(uri.build().toString(),"GET",bearer,null,null);
     }
-    private static boolean flag(JSONObject values,String key){return field(values,key).optBoolean("booleanValue",false);}
+    static boolean flag(JSONObject values,String key){return field(values,key).optBoolean("booleanValue",false);}
     private Result previewMessage(){
         Context c=getApplicationContext();Data input=getInputData();
         String uid=input.getString("uid"),chat=input.getString("chatId"),message=input.getString("messageId"),sender=input.getString("senderId"),
@@ -287,10 +287,10 @@ public final class ReceiptWorker extends Worker{
         StringBuilder value=new StringBuilder(64);for(byte b:digest)value.append(String.format(Locale.ROOT,"%02x",b&255));return value.toString();
     }
     private static String form(String value)throws Exception{return URLEncoder.encode(value,StandardCharsets.UTF_8.name());}
-    private static JSONObject fields(JSONObject json){JSONObject value=json.optJSONObject("fields");return value==null?new JSONObject():value;}
-    private static JSONObject field(JSONObject obj,String name){JSONObject value=obj.optJSONObject(name);return value==null?new JSONObject():value;}
-    private static String str(JSONObject obj,String name){return field(obj,name).optString("stringValue","");}
-    private static Long number(JSONObject obj,String name){
+    static JSONObject fields(JSONObject json){JSONObject value=json.optJSONObject("fields");return value==null?new JSONObject():value;}
+    static JSONObject field(JSONObject obj,String name){JSONObject value=obj.optJSONObject(name);return value==null?new JSONObject():value;}
+    static String str(JSONObject obj,String name){return field(obj,name).optString("stringValue","");}
+    static Long number(JSONObject obj,String name){
         JSONObject f=field(obj,name);
         try{
             if(f.has("integerValue"))return Long.parseLong(f.getString("integerValue"));
@@ -309,7 +309,7 @@ public final class ReceiptWorker extends Worker{
             byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){if(out.size()+n>MAX_RESPONSE)throw new IOException("Receipt response too large");out.write(buf,0,n);}return out.toByteArray();
         }
     }
-    private static Response request(String url,String method,String bearer,String contentType,String body)throws Exception{
+    static Response request(String url,String method,String bearer,String contentType,String body)throws Exception{
         URL endpoint=new URL(url);
         if(!"https".equals(endpoint.getProtocol())||(!"securetoken.googleapis.com".equals(endpoint.getHost())&&!"firestore.googleapis.com".equals(endpoint.getHost())))throw new Rejected();
         HttpsURLConnection connection=(HttpsURLConnection)endpoint.openConnection();
@@ -357,7 +357,7 @@ public final class ReceiptWorker extends Worker{
             cached=new Token(current,id,SystemClock.elapsedRealtime()+Math.min(lifetime,3600L)*1000L);return id;
         }
     }
-    private static Uri.Builder document(String chatId,String messageId){
+    static Uri.Builder document(String chatId,String messageId){
         return new Uri.Builder().scheme("https").authority("firestore.googleapis.com").appendPath("v1")
             .appendPath("projects").appendPath(PROJECT).appendPath("databases").appendPath("(default)")
             .appendPath("documents").appendPath("chats").appendPath(chatId).appendPath("messages").appendPath(messageId);

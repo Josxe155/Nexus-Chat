@@ -32,14 +32,14 @@ html:root[data-nexus-mode][data-nexus-palette][data-nexus-surface=workspace] {
  & :is(.desktop-rail,.nexus-chat-window>header,.mobile-header,.settings-heading,.pcm-page>header,.phone-ref-page>header) button {
   touch-action:manipulation;
  }
- & :is(.nexus-chat-window>header,.phone-contact-reference>header,.pcm-page>header,.settings-heading) {
+ & :is(.nexus-chat-window>header,.pcm-page>header,.settings-heading) {
   border:none!important;box-shadow:0 1px 0 var(--ui-line)!important;
   background:var(--ui-panel)!important;color:var(--ui-ink)!important;
  }
  & .nexus-chat-window>header .contact-title-trigger {text-align:start}
  & .nexus-chat-window>header .contact-title-trigger h2 {font-size:16px!important;font-weight:600!important}
  & .nexus-chat-window>header .contact-title-trigger p {font-size:13px!important;color:var(--ui-muted)!important}
- & :is(.mobile-shell,.mobile-body,.mobile-chat-list,.pcm-page,.phone-contact-reference) {color:var(--ui-ink)}
+ & :is(.mobile-shell,.mobile-body,.mobile-chat-list,.pcm-page) {color:var(--ui-ink)}
  & .mobile-chat-row .chat-list-avatar img {object-fit:cover}
  & .mobile-chat-row .mobile-chat-open strong {font-weight:500}
  & .mobile-chat-row:active {background:var(--ui-soft)!important}
@@ -51,13 +51,7 @@ html:root[data-nexus-mode][data-nexus-palette][data-nexus-surface=workspace] {
  & :is(.phone-settings-dialog,.pcm-reference-dialog) h2 {font-size:21px!important;line-height:1.25;font-weight:500}
  & :is(.phone-settings-dialog,.pcm-reference-dialog) p {line-height:1.5;color:var(--ui-muted)}
  & :is(.phone-settings-dialog,.pcm-reference-dialog) footer button {min-height:44px;padding:8px 14px;font-weight:600}
- & .phone-settings-dialog .pci-delete {color:var(--ui-danger)!important}
- & .phone-contact-reference .pci-storage-grid {gap:6px;padding:6px 12px}
- & .phone-contact-reference .pci-storage-grid button {border-radius:12px;background:var(--ui-panel)!important;filter:none}
- & .phone-contact-reference .pci-storage-grid :is(small,svg) {color:var(--ui-muted)!important}
- & .phone-contact-reference .pci-storage-grid button[aria-pressed=true] {background:var(--ui-wash)!important;box-shadow:inset 0 0 0 2px var(--ui-positive)}
- & .phone-contact-reference .pci-storage-grid button[aria-pressed=true] svg {color:var(--ui-positive)!important}
- & :is(.settings-center,.pcm-page,.phone-contact-reference,.desktop-rail,.mobile-shell,.start-conversation) button:focus-visible {
+ & :is(.settings-center,.pcm-page,.desktop-rail,.mobile-shell,.start-conversation) button:focus-visible {
    outline:2px solid var(--ui-positive)!important;outline-offset:-3px;
  }
 }

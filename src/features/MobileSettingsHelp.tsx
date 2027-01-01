@@ -8,7 +8,7 @@ import {SettingsRow} from './MobileSettingsControls';
 
 export const mobileHelpTitles={helpCenter:'Centro de ayuda',helpFeedback:'Enviar comentarios',helpPolicy:'Condiciones y Política de privacidad',helpReports:'Reportes del canal'};
 
-export default function MobileSettingsHelp({page,uid,go}:{page:string;uid:string;go:(next:string)=>void}){
+export default function MobileSettingsHelp({page,uid,go,assistant=false}:{assistant?:boolean;page:string;uid:string;go:(next:string)=>void}){
  const [search,setSearch]=useState(''),[all,setAll]=useState(false),[feedback,setFeedback]=useState(''),[files,setFiles]=useState<File[]>([]),[result,setResult]=useState('');
  const [reports,setReports]=useState<{id:string;reason:string;at:number}[]|null>(null),[topic,setTopic]=useState('');
  useEffect(()=>{
@@ -18,7 +18,7 @@ export default function MobileSettingsHelp({page,uid,go}:{page:string;uid:string
  },[page,uid]);
  async function shareFeedback(){
   const text=feedback.trim();if(!text)return;
-  const data={title:'Comentarios sobre Nexus Chat',text,...(files.length?{files}:{})};
+  const data={title:assistant?'Comentarios sobre Nexus AI':'Comentarios sobre Nexus Chat',text,...(files.length?{files}:{})};
   setResult('');
   try{
    if(navigator.share&&(!files.length||navigator.canShare?.(data))){await navigator.share(data);setResult('Comentario compartido.');return;}
@@ -38,7 +38,7 @@ export default function MobileSettingsHelp({page,uid,go}:{page:string;uid:string
    {!all&&!search&&!topic&&<button className="phone-settings-text-action" onClick={()=>setAll(true)}>Mostrar más</button>}
    <div className="phone-help-action"><button className="phone-settings-primary" onClick={()=>go('helpFeedback')}><MessageCircle size={18}/> Enviar comentarios</button></div></>;
  }
- if(page==='helpFeedback')return <div className="phone-help-feedback"><p>Describe qué pasó. Puedes compartir el comentario y los archivos que elijas con la persona que administra tu comunidad.</p><label><textarea placeholder="Describe el problema técnico" aria-label="Describe el problema técnico" value={feedback} maxLength={4000} onChange={event=>setFeedback(event.target.value)}/></label><p>Capturas de pantalla o grabaciones (opcional)</p><label className="phone-feedback-file"><Camera size={21}/><span className="sr-only">Adjuntar capturas o grabaciones</span><input type="file" multiple accept="image/*,video/*" onChange={event=>{setFiles(Array.from(event.target.files||[]).slice(0,3));event.target.value='';}}/></label>{files.map((file,index)=><SettingsRow key={index} label={file.name} detail="Toca para quitar" onClick={()=>setFiles(items=>items.filter(item=>item!==file))}/>)}<button className="phone-settings-primary" disabled={!feedback.trim()} onClick={()=>void shareFeedback()}>Compartir comentario</button>{result&&<p role="status">{result}</p>}</div>;
+ if(page==='helpFeedback')return <div className="phone-help-feedback"><p>{assistant?'Describe el problema con Nexus AI. Solo se compartirán tu comentario y los archivos que elijas. El historial del chat no se adjunta.':'Describe qué pasó. Puedes compartir el comentario y los archivos que elijas con la persona que administra tu comunidad.'}</p><label><textarea placeholder="Describe el problema técnico" aria-label="Describe el problema técnico" value={feedback} maxLength={4000} onChange={event=>setFeedback(event.target.value)}/></label><p>Capturas de pantalla o grabaciones (opcional)</p><label className="phone-feedback-file"><Camera size={21}/><span className="sr-only">Adjuntar capturas o grabaciones</span><input type="file" multiple accept="image/*,video/*" onChange={event=>{setFiles(Array.from(event.target.files||[]).slice(0,3));event.target.value='';}}/></label>{files.map((file,index)=><SettingsRow key={index} label={file.name} detail="Toca para quitar" onClick={()=>setFiles(items=>items.filter(item=>item!==file))}/>)}<button className="phone-settings-primary" disabled={!feedback.trim()} onClick={()=>void shareFeedback()}>Compartir comentario</button>{result&&<p role="status">{result}</p>}</div>;
  if(page==='helpPolicy')return <SupportCenter policiesOnly/>;
  if(page==='helpReports')return <>{result?<p className="phone-setting-note" role="alert">{result}</p>:reports===null?<p className="phone-setting-note" role="status">Cargando reportes…</p>:reports.length?reports.map(report=><div className="phone-report" key={report.id}><strong>{report.reason}</strong><small>{new Date(report.at).toLocaleDateString('es')}</small></div>):<div className="phone-settings-empty"><h3>No hay informes</h3><p>Cuando reportas un canal, puedes consultar aquí tu reporte.</p></div>}</>;
  return null;

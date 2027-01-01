@@ -91,7 +91,7 @@ final class NativeSession {
     }
     static synchronized boolean active(Context context,Session snapshot){return snapshot!=null&&snapshot.sameGeneration(load(context));}
     static synchronized void clear(Context context){
-        ReceiptWorker.clearTokenCache();prefs(context).edit().clear().commit();
+        ReceiptWorker.clearTokenCache();MessageActionWorker.clearKey();prefs(context).edit().clear().commit();
         try{KeyStore ks=keyStore();if(ks.containsAlias(KEY_ALIAS))ks.deleteEntry(KEY_ALIAS);}catch(Exception ignored){}
         try{WorkManager.getInstance(context.getApplicationContext()).cancelAllWorkByTag(ReceiptWorker.TAG);}catch(Exception ignored){}
     }

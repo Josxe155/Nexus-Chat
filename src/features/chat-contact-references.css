@@ -42,3 +42,11 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .pc
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .pcm-google-sync .pcm-sync-account-value{display:flex!important;width:100%;gap:0!important}
 html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .pcm-google-sync .pcm-sync-account-value>select{display:block!important;width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;padding:0 26px 2px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:inherit!important;font-size:18px!important;line-height:1.4!important}
 @media(max-width:599px),(pointer:coarse) and (max-height:599px){.pcm-new-contact>.pcm-contact-number>svg{width:26px;height:26px}.pcm-new-contact .pcm-google-sync>label:first-child>span{color:var(--nx-text,#f5f6f7)}}
+@media (max-width: 380px) {
+ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .pcm-new-contact[data-call-contact]>header {
+  display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;gap:6px!important;padding:0 10px!important;
+ }
+ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] .pcm-new-contact[data-call-contact]>header>h2 {
+  margin:0!important;font-size:20px!important;line-height:1.25!important;
+ }
+}

@@ -13,7 +13,8 @@ import {usePhoneSettingsCover} from './usePhoneSettingsCover';
 import {ApplicationLockSettings} from './ApplicationLock';
 import AboutWeb from './AboutWeb';
 import PhoneSettingsHome from './PhoneSettingsHome';
-import PhoneProfile,{PhoneProfilePhotoActions} from './PhoneProfile';
+import {PhotoSheet} from './ProfileViews';
+import PhoneProfile from './PhoneProfile';
 import PhoneInfoEditor from './PhoneInfoEditor';
 import MediaLibrary from './MediaLibrary';
 import PhoneContactCode from './PhoneContactCode';
@@ -154,6 +155,7 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
   setName(trimmed);
   onUserChange({...user,nombre:trimmed});
  });
+ const [photoSheet,setPhotoSheet]=useState(false);
  const savePhonePhoto=async(file:File|null)=>{
   const saved=await perform(async()=>{
    if(file&&(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)||file.size>5*1024**2))throw Error('Elige una foto JPEG, PNG, WebP o AVIF de hasta 5 MB.');
@@ -199,13 +201,13 @@ export default function SettingsCenter({user,users,chats,desktop=false,onUserCha
  };
  return <section className={'settings-center'+(desktop?' desktop-settings':phone?' mobile-settings':'')} data-page={page} aria-label="Configuración de Nexus Chat" data-directory={directory||undefined}>
  {directory&&<SettingsDirectory name={user.nombre} username={user.username||''} photo={photoURL} current={stack[0]||page} select={selectSection} exit={onExit} logout={()=>go('accountLogout')}/>}
- <header className="settings-heading"> {searching?<PhoneSectionSearch label="Buscar en ajustes" value={settingsSearch} change={setSettingsSearch} close={back}/>:<><button aria-label={page?'Volver a configuración':'Volver a chats'} onClick={back}><ArrowLeft/></button><h2 className={phoneHome?'settings-home-title':undefined}>{phone&&page==='profile'?'Perfil':titles[page]||(phone?'Ajustes':'Configuración')}</h2></>}{phoneHome&&<div className="phone-settings-actions"><button type="button" aria-label="Buscar en ajustes" onClick={()=>{setSettingsSearch('');go('settingsSearch');}}><Search size={22}/></button><button type="button" aria-label="Código QR" onClick={()=>go('contactQr')}><QrCode size={22}/></button><button type="button" aria-label="Editar perfil" onClick={()=>go('profile')}><Pencil size={21}/></button></div>}{page==='account'&&<AccountMenu go={go}/>}{phonePhoto&&<div className="phone-settings-actions"><button type="button" aria-label="Editar foto del perfil" onClick={()=>go('profilePhotoEdit')}><Pencil size={21}/></button><button type="button" aria-label="Compartir foto del perfil" disabled={busy||!user.foto} onClick={()=>void sharePhonePhoto()}><Share2 size={21}/></button></div>}</header><div ref={phoneScroll} className="settings-scroll" aria-busy={busy}>
+ <header className="settings-heading"> {searching?<PhoneSectionSearch label="Buscar en ajustes" value={settingsSearch} change={setSettingsSearch} close={back}/>:<><button aria-label={page?'Volver a configuración':'Volver a chats'} onClick={back}><ArrowLeft/></button><h2 className={phoneHome?'settings-home-title':undefined}>{phone&&page==='profile'?'Perfil':titles[page]||(phone?'Ajustes':'Configuración')}</h2></>}{phoneHome&&<div className="phone-settings-actions"><button type="button" aria-label="Buscar en ajustes" onClick={()=>{setSettingsSearch('');go('settingsSearch');}}><Search size={22}/></button><button type="button" aria-label="Código QR" onClick={()=>go('contactQr')}><QrCode size={22}/></button><button type="button" aria-label="Editar perfil" onClick={()=>go('profile')}><Pencil size={21}/></button></div>}{page==='account'&&<AccountMenu go={go}/>}{phonePhoto&&<div className="phone-settings-actions"><button type="button" aria-label="Editar foto del perfil" onClick={()=>setPhotoSheet(true)}><Pencil size={21}/></button><button type="button" aria-label="Compartir foto del perfil" disabled={busy||!user.foto} onClick={()=>void sharePhonePhoto()}><Share2 size={21}/></button></div>}</header><div ref={phoneScroll} className="settings-scroll" aria-busy={busy}>
  {error&&!(phone&&page==='profile')&&<p role="alert" className="settings-error">{error}</p>}{notice&&<p role="status" className="settings-success">{notice}</p>}
  {phonePage&&<MobileSettingsPages drivePanel={page==='driveBackup'?<DriveBackupPanel key={user.uid} user={user} chats={chats}/>:null} page={page} uid={user.uid} go={go} chooseAudience={chooseAudience} privacy={privacy} updatePrivacy={updatePrivacy} audienceNames={audienceNames} duration={durations.find(([value])=>value===preferences.chat.defaultDurationMs)?.[1]||'Desactivada'} preferences={preferences} chatPreference={chatPreference} notificationPreference={notificationPreference} mode={mode} updateMode={setMode} pushControl={pushControl} chatHistory={historyPanel} storageManage={page==='storageManage'?<StorageData uid={user.uid} phone manage onManage={()=>{}} onQuality={()=>go('quality')} onDownloads={()=>go('downloads')}/>:null} appearancePreview={appearancePreview}/>}
  {(phoneHome||searching)&&<PhoneSettingsHome user={user} photo={photoURL} bio={activeBio} go={go} search={searching?settingsSearch:undefined}/>}
- {phone&&page==='profile'&&<PhoneProfile user={user} photo={photoURL} bio={activeBio} number={identity.number} busy={busy} error={error} go={go} onIdentity={savePhoneIdentity}/>}
+ {phone&&page==='profile'&&<PhoneProfile user={user} photo={photoURL} bio={activeBio} number={identity.number} busy={busy} error={error} go={id=>id==='profilePhotoEdit'?setPhotoSheet(true):go(id)} onIdentity={savePhoneIdentity}/>}
  {phonePhoto&&<div className="phone-profile-viewer"><img src={photoURL} alt="Foto del perfil"/></div>}
- {phone&&page==='profilePhotoEdit'&&<PhoneProfilePhotoActions hasPhoto={!!user.foto} busy={busy} onPhoto={savePhonePhoto}/>}
+ {phone&&photoSheet&&<PhotoSheet title="Foto del perfil" error={error} exists={!!user.foto} busy={busy} save={savePhonePhoto} close={()=>setPhotoSheet(false)}/>}
  {phone&&page==='events'&&<OfferButton kind="calendar"/>}
  {phone&&page==='events'&&<MediaLibrary user={user} users={users} chats={chats} onSelect={onSelectChat} eventsOnly/>}
  {phone&&page==='info'&&<PhoneInfoEditor user={user} photo={photoURL} bio={activeBio} privacy={privacy} contacts={availableContacts} busy={busy} onSave={(patch,info)=>perform(async()=>{

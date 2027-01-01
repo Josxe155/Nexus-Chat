@@ -73,7 +73,7 @@ edit('src/features/Notifications.tsx', [
  ["reaction?:boolean;viaPush?:boolean", "reaction?:boolean;viaPush?:boolean;nativeMessageId?:string;nativeChatId?:string;nativeSenderId?:string;nativeMessageAt?:number"],
  ["tag:'chat-'+chat.id,path:'/?chat='+encodeURIComponent(chat.id)", "tag:'chat-'+chat.id,path:'/?chat='+encodeURIComponent(chat.id),nativeMessageId:chat.lastMessage?.id,nativeChatId:chat.id,nativeSenderId:chat.lastMessage?.senderId,nativeMessageAt:timestamp"],
  ["export function notifyLocal(", "import {nativeAvailable,showNativeNotice} from './nativeBridge';\nexport function notifyLocal("],
- ["if(notice.category!=='calls'&&!notice.viaPush)playNoticeTone(notice.category);", "if(notice.category!=='calls'&&!notice.viaPush&&(!nativeAvailable()||!document.hidden))playNoticeTone(notice.category);"],
+ ["if(notice.category!=='calls'&&!notice.viaPush)playNoticeTone(notice.category,custom.tone);", "if(notice.category!=='calls'&&!notice.viaPush&&(!nativeAvailable()||!document.hidden))playNoticeTone(notice.category,custom.tone);"],
  ["if(visible){showInternal();return;}if(pushEnabled()", "if(visible){showInternal();return;}if(nativeAvailable()){if(pushEnabled())void showNativeNotice({title,body,category:notice.category,tag:notice.tag,path:notice.path,nativeMessageId:notice.nativeMessageId,nativeChatId:notice.nativeChatId,nativeSenderId:notice.nativeSenderId,nativeMessageAt:notice.nativeMessageAt}).catch(()=>{});return;}if(pushEnabled()"]
 ]);
 // The native/web overlay supplies a read-only Android review implementation.
