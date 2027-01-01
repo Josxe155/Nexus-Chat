@@ -168,7 +168,7 @@ public final class ReceiptWorker extends Worker{
                 if(duration==null&&"audio".equals(str(values,"type"))&&flag(values,"voiceNote")&&!flag(values,"viewOnce")&&!values.has("sealed")&&expires==0){
                     duration=voiceDuration(c,ss,bearer,actual,chat,message,category,str(values,"fileUrl"));
                     if(duration!=null&&noticeAllowed(c,ss,category,chat,message))MessageNotices.post(c,uid,chat,message,category,timestamp,name==null?"Contacto Nexus":name,title,
-                        MessageNoticePolicy.body(str(values,"type"),str(values,"content"),true,duration,false,false,0),photo,true);
+                        MessageNoticePolicy.body(str(values,"type"),str(values,"content"),true,duration,false,false,0L),photo,true);
                 }
             }
             return Result.success();
