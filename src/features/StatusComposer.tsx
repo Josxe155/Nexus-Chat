@@ -1,3 +1,4 @@
+import StatusStudio from './StatusStudio';
 import {DraftAudience,type StatusChoice} from './StatusAudience';
 import type {PrivacyOptions} from './privacy';
 import type {UserProfile} from '../types';
@@ -8,7 +9,7 @@ import {useMobileBack} from './useMobileBack';
 import {contrastColor} from './Appearance';
 import {useEffect,useRef,useState} from 'react';import {X,Camera,Mic,Type,Images,Palette,Send,ArrowLeft,Music,LayoutGrid,FolderOpen} from 'lucide-react';import CameraCapture from './CameraCapture';import VoiceRecorder from './VoiceMessage';import {recentStatuses,rememberStatus,addRecentFiles,clearRecentStatuses} from './statusRecents';
 export type StatusStyle={background:string;font:StatusFont;channel?:ChannelStatusInfo};export type StatusMode='picker'|'text'|'media'|'camera'|'audio'|'design';
-export default function StatusComposer({privacy,contacts,uid='',initialMode='text',mobile=false,onClose,onPublish,channel,photo}:{privacy?:PrivacyOptions;contacts?:UserProfile[];uid?:string;initialMode?:StatusMode;mobile?:boolean;channel?:ChannelStatusInfo;photo?:string;onClose:()=>void;onPublish:(text:string,file?:File,style?:StatusStyle,choice?:StatusChoice)=>Promise<void>}){
+export default function StatusComposer({chats,privacy,contacts,uid='',initialMode='text',mobile=false,onClose,onPublish,channel,photo}:{chats?:import('../types').Chat[];privacy?:PrivacyOptions;contacts?:UserProfile[];uid?:string;initialMode?:StatusMode;mobile?:boolean;channel?:ChannelStatusInfo;photo?:string;onClose:()=>void;onPublish:(text:string,file?:File,style?:StatusStyle,choice?:StatusChoice)=>Promise<void>}){
  const [savingGallery,setSavingGallery]=useState(false);
  const [recentKind,setRecentKind]=useState('');
  const [recentRevision,setRecentRevision]=useState(0);const [recentNotice,setRecentNotice]=useState('');const galleryPicker=useRef<HTMLInputElement>(null);
@@ -23,7 +24,7 @@ export default function StatusComposer({privacy,contacts,uid='',initialMode='tex
  const [mode,setMode]=useState<StatusMode>(initialMode),[text,setText]=useState(''),[file,setFile]=useState<File>(),[preview,setPreview]=useState(''),[background,setBackground]=useState(mobile?(initialMode==='audio'?'#b6b327':'#8b6990'):'#355f86'),[font,setFont]=useState<StatusStyle['font']>('sans'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[recents,setRecents]=useState<any[]>([]);const picker=useRef<HTMLInputElement>(null),audioPicker=useRef<HTMLInputElement>(null),sending=useRef(false);
  useEffect(()=>{let live=true;const urls:string[]=[];recentStatuses(uid).then(items=>{if(!live)return;setRecents(items.map(item=>{const url=URL.createObjectURL(item.blob);urls.push(url);return {...item,url};}));}).catch(()=>{});return()=>{live=false;urls.forEach(url=>URL.revokeObjectURL(url));};},[uid,recentRevision]);
  useEffect(()=>{if(!file){setPreview('');return;}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url);},[file]);
- useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key!=='Escape'||busy||document.querySelector('.status-people'))return;e.preventDefault();if(mode==='picker'||(mode==='camera'&&initialMode==='camera'&&mobile))onClose();else setMode('picker');};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);},[busy,mode,onClose]);
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(document.querySelector('.ss-studio')||e.key!=='Escape'||busy||document.querySelector('.status-people'))return;e.preventDefault();if(mode==='picker'||(mode==='camera'&&initialMode==='camera'&&mobile))onClose();else setMode('picker');};document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key);},[busy,mode,onClose]);
  useMobileBack(mode!=='picker'&&!(mode==='camera'&&initialMode==='camera'&&mobile),()=>{if(!busy)setMode('picker');},80);
  const choose=(selected?:File)=>{if(!selected)return;if(!/^(image|video|audio)\//.test(selected.type)){setError('Elige una foto, video o audio compatible.');return;}if(!selected.size||selected.size>20*1024**2){setError('El archivo debe tener contenido y ocupar hasta 20 MB.');return;}setError('');setFile(selected);setMode('media');void rememberStatus(uid,selected).then(()=>setRecentRevision(n=>n+1)).catch(()=>{});};
  const publish=async()=>{if(sending.current)return;if(!text.trim()&&!file){setError('Escribe algo o selecciona un archivo.');return;}sending.current=true;setBusy(true);setError('');try{await onPublish(text.trim(),file,{background,font},choice);onClose();}catch(error){setError(error instanceof Error?error.message:'No se pudo publicar el estado.');}finally{sending.current=false;setBusy(false);}};
@@ -58,6 +59,7 @@ export default function StatusComposer({privacy,contacts,uid='',initialMode='tex
       {item.blob.type.startsWith('video/')?<><video src={item.url} muted playsInline preload="metadata"/><span>Video</span></>:<img src={item.url} alt=""/>}
     </button>)}
  </div></div>;
+ if(mobile&&mode==='media'&&file&&privacy&&contacts&&/^(image|video)\//.test(file.type))return !preview?null:<StatusStudio chats={chats} key={preview} bottom={viewport.bottom} file={file} preview={preview} uid={uid} contacts={contacts} privacy={privacy} choice={choice} select={setChoice} recents={recents} initial={text} close={()=>{setText('');setFile(undefined);setMode('picker')}} choose={choose} send={(caption,output,selected)=>onPublish(caption,output,undefined,selected)}/>;
  if(mode==='camera')return <CameraCapture gallery={strip} statusPreview={mobile} onClose={()=>initialMode==='camera'&&mobile?onClose():setMode(previous=>previous==='camera'?'picker':previous)} onSend={async file=>{
    if(file.size>20*1024**2)throw Error('El archivo supera los 20 MB. Prueba con una grabación más corta.');
    choose(file);

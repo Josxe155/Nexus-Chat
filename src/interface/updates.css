@@ -24,10 +24,13 @@ html:root[data-nexus-surface=workspace][data-nexus-mode][data-nexus-palette] {
       & .update-snippet {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:17px;font-size:14px;margin:13px 9px 0}
       & .update-media {display:grid;place-items:center;margin:auto;width:42px;height:42px;background:#0005;color:white;border-radius:50%}
     }
+    & .update-mine .update-card .status-ring {left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important}
+    & .update-mine .update-card strong {text-align:center}
+    & .update-mine .update-snippet,& .update-mine .update-media {visibility:hidden}
     & .update-create {background:var(--ui-soft);border:1px solid var(--ui-line)}
     & .update-create::after {display:none}
     & .update-create strong {color:var(--ui-ink)}
-    & .update-plus {display:grid;place-items:center;border-radius:50%;position:absolute;left:36px;top:37px;width:25px;height:25px;border:2px solid var(--ui-panel);background:var(--ui-positive);color:var(--ui-panel)}
+    & .update-plus {display:grid;place-items:center;border-radius:50%;position:absolute;left:calc(50% + 6px);top:calc(50% + 6px);width:25px;height:25px;border:2px solid var(--ui-panel);background:var(--ui-positive);color:var(--ui-panel)}
   }
   & .updates-actions {
     display:grid;justify-items:center;gap:16px;position:fixed;bottom:calc(94px + env(safe-area-inset-bottom));right:17px;z-index:30;

@@ -279,6 +279,21 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.152** centra la foto de Mi estado y reemplaza el visor propio y el editor
+de fotos en la web móvil a partir de las 16 capturas adicionales de Estados.
+El editor permite recortar, girar, dibujar, añadir texto, stickers y filtros.
+La música se elige en el dispositivo y genera un video de hasta 15 segundos
+si el navegador admite la grabación. Recientes muestra archivos autorizados.
+Las menciones envían un mensaje después de publicar y solo admiten contactos
+del público elegido o grupos en los que todos los demás miembros ya están incluidos.
+Mejores amigos limita el público de esa publicación. Las etiquetas de pregunta,
+ubicación, turno y reacción se integran en la imagen como elementos gráficos.
+
+Con las confirmaciones de lectura activadas expresamente, la web móvil registra
+las nuevas vistas en la colección de reacciones del estado con un emoji vacío.
+Las vistas no generan alertas de reacción ni sustituyen reacciones anteriores.
+No se recupera el historial de visualizaciones anterior a esta versión.
+
 La **26.151** reemplaza «Info. del grupo» en la web móvil. Las pestañas Miembros,
 Contenido multimedia y Ajustes siguen las capturas 306–318 y la
 [guía oficial de grupos de WhatsApp](https://www.whatsapp.com/groups?lang=es).

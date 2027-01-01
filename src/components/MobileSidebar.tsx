@@ -72,7 +72,7 @@ import {avatar} from '../features/avatar';
 import {useRealtime} from '../features/RealtimeProvider';
 import {MessageCircle,Radio,Users,Phone,Video,MoreVertical,Search,ArrowLeft,Plus,Archive,Pin,ChevronDown,Settings,Calendar,CheckCheck,Send,Star,Monitor,User,LogOut,X,Palette,Shield,Bell,HardDrive,Accessibility,KeyRound,Images,MessageSquare,HelpCircle,Camera} from 'lucide-react';
 type Screen='locked'|'chats'|'contacts'|'archived'|'settings'|'saved'|'calls'|'profile'|'assistant'|'library';
-export default function MobileSidebar(p:SidebarProps&{desktop?:boolean}){return <StatusProvider user={p.currentUser} users={p.users} mobile={!p.desktop}><MobileSidebarContent {...p}/></StatusProvider>;}
+export default function MobileSidebar(p:SidebarProps&{desktop?:boolean}){return <StatusProvider chats={p.chats} user={p.currentUser} users={p.users} mobile={!p.desktop}><MobileSidebarContent {...p}/></StatusProvider>;}
 function MobileSidebarContent(p:SidebarProps&{desktop?:boolean}){
  const statuses=useStatuses();
  const [quickProfile,setQuickProfile]=useState<Chat|null>(null);
