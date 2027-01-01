@@ -279,6 +279,8 @@ Al añadir una página pública, actualiza `public/sitemap.xml` y comprueba que 
 
 ### Versión de la web
 
+La **26.148** renueva Nexus AI en la web móvil con sugerencias, ficha, favoritos, búsqueda, conversaciones separadas y chat incógnito. Los favoritos, las listas y el silencio de avisos de consultas se aplican en este navegador. La agenda guarda recordatorios en el navegador y cada envío requiere tu intervención. El historial habitual conserva hasta 100 mensajes locales y cada consulta incluye hasta 20 mensajes del chat seleccionado. El modo incógnito usa memoria temporal y también procesa las consultas con el proveedor de IA. El dictado depende del navegador.
+
 La **26.147** incorpora diálogos móviles de Chats para silenciar ocho horas, una semana o siempre, gestionar listas y favoritos, eliminar conversaciones y salir de grupos. Vaciar permite conservar los destacados y seleccionar categorías de archivos. El alta de contactos desde el directorio y desde Llamadas comparte los campos desplegables. La barra móvil de Nexus AI permite desplazarse horizontalmente. Los cambios de visibilidad afectan solo al historial de la cuenta. No borran archivos de la galería ni mensajes de otras personas.
 
 La **26.146** ajusta el selector de destinatarios, el formulario de contacto y los enlaces de perfil desde Llamadas en el móvil. Los accesos de SMS y correo abren la aplicación disponible en el dispositivo. El usuario confirma el envío allí.
