@@ -56,7 +56,7 @@ jobs:
       - name: Check native settings are not web update settings
         run: |
           grep -R -q 'Acerca de Nexus Chat' dist/assets
-          grep -R -q '26.146.2' dist/assets
+          grep -R -q '26.146.3' dist/assets
           if grep -R -E 'Actualizaciones de la aplicación|Buscar actualizaciones|Acerca de la web' dist/assets; then
             echo 'El actualizador web no debe incluirse en la APK'; exit 1
           fi
@@ -64,6 +64,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Test signed Android update policy
+        run: |
+          mkdir -p "$RUNNER_TEMP/update-test"
+          javac -d "$RUNNER_TEMP/update-test" native/android/app/src/main/java/com/nexuschat/nativepreview/NativeUpdatePolicy.java native/android/test/NativeUpdatePolicyTest.java
+          java -cp "$RUNNER_TEMP/update-test" com.nexuschat.nativepreview.NativeUpdatePolicyTest
       - name: Test native receipt envelope
         run: |
           mkdir -p "$RUNNER_TEMP/receipt-test"
@@ -109,6 +114,7 @@ jobs:
       - name: Compile APK with persistent signing key
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
           NEXUS_RELEASE_KEYSTORE_B64: ${{ secrets.NEXUS_MOBILE_RELEASE_KEYSTORE }}
           NEXUS_RELEASE_PASSWORD: ${{ secrets.NEXUS_MOBILE_RELEASE_PASSWORD }}
         run: |
@@ -120,13 +126,21 @@ jobs:
           printf '%s' "$NEXUS_RELEASE_KEYSTORE_B64" | base64 --decode > "$NEXUS_RELEASE_KEYSTORE"
           gradle -p native/android --no-daemon assembleRelease
           mkdir -p output
-          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.146.2.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.146.2.apk | tee "$RUNNER_TEMP/apk-signature.txt"
+          cp native/android/app/build/outputs/apk/release/app-release.apk output/Nexus-Chat-26.146.3.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs output/Nexus-Chat-26.146.3.apk | tee "$RUNNER_TEMP/apk-signature.txt"
           grep -iq '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3' "$RUNNER_TEMP/apk-signature.txt"
-          unzip -t output/Nexus-Chat-26.146.2.apk
-          unzip -p output/Nexus-Chat-26.146.2.apk assets/index.html | grep -q 'Nexus Chat'
-          unzip -Z1 output/Nexus-Chat-26.146.2.apk | grep -q '^assets/assets/app-.*\.js$'
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.146.2.apk | grep -E "package: name='com.nexuschat.mobile'"
+          unzip -t output/Nexus-Chat-26.146.3.apk
+          unzip -p output/Nexus-Chat-26.146.3.apk assets/index.html | grep -q 'Nexus Chat'
+          unzip -Z1 output/Nexus-Chat-26.146.3.apk | grep -q '^assets/assets/app-.*\.js$'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging output/Nexus-Chat-26.146.3.apk | grep -E "package: name='com.nexuschat.mobile' versionCode='261463' versionName='26.146.3'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree output/Nexus-Chat-26.146.3.apk AndroidManifest.xml > "$RUNNER_TEMP/nexus-manifest.txt"
+          grep -E 'android:hasFragileUserData.*0xffffffff' "$RUNNER_TEMP/nexus-manifest.txt"
+          grep -F 'android.permission.REQUEST_INSTALL_PACKAGES' "$RUNNER_TEMP/nexus-manifest.txt"
+          # Verify compatibility with the previously published APK using Android SDK tools.
+          gh release download android-26.146.2-candidate-15 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.2.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
+          echo 'c4ac4ceb5394b8e8a150fd7b37e3b09e8a4feaf01735a05b08a87ddd64213410  '"$RUNNER_TEMP/nexus-previous.apk" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/nexus-previous.apk" | grep -i '077d8721c9514b5b0806eb32412afd1f2a2cda41b86ee178162460e23cf8f9d3'
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/nexus-previous.apk" | grep -E "package: name='com.nexuschat.mobile' versionCode='261462' versionName='26.146.2'"
           cd output && sha256sum *.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -161,9 +175,11 @@ jobs:
         if: steps.kvm.outputs.available == 'true'
         with:
           packages: 'platform-tools emulator system-images;android-35;google_apis;x86_64'
-      - name: Install and launch with 4 GB RAM
+      - name: Install previous APK, update in place and launch with 4 GB RAM
         if: steps.kvm.outputs.available == 'true'
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           echo no | avdmanager create avd -n nexus-smoke -k 'system-images;android-35;google_apis;x86_64' --force
@@ -176,7 +192,14 @@ jobs:
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
           adb shell input keyevent 82
-          adb install output/Nexus-Chat-26.146.2.apk
+          gh release download android-26.146.2-candidate-15 --repo "$GITHUB_REPOSITORY" --pattern 'Nexus-Chat-26.146.2.apk' --output "$RUNNER_TEMP/nexus-previous.apk"
+          adb install "$RUNNER_TEMP/nexus-previous.apk"
+          adb shell dumpsys package com.nexuschat.mobile > "$RUNNER_TEMP/nexus-previous-package.txt"
+          grep -q 'versionCode=261462' "$RUNNER_TEMP/nexus-previous-package.txt"
+          adb install -r output/Nexus-Chat-26.146.3.apk
+          adb shell dumpsys package com.nexuschat.mobile > "$RUNNER_TEMP/nexus-updated-package.txt"
+          grep -q 'versionCode=261463' "$RUNNER_TEMP/nexus-updated-package.txt"
+          echo 'Actualización sobre la versión anterior completada sin desinstalar.' >> "$GITHUB_STEP_SUMMARY"
           adb logcat -c
           adb shell am start -W -n com.nexuschat.mobile/com.nexuschat.nativepreview.MainActivity
           for attempt in $(seq 1 12); do
@@ -211,4 +234,4 @@ jobs:
         run: |
           cd output
           sha256sum -c SHA256SUMS.txt
-          gh release create "android-26.146.2-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.146.2 · candidato" --notes "Audio y cámara corregidos con permisos nativos y acceso de origen autorizado; ubicación nativa; permisos de fotos y videos evaluados por separado; galería se limpia al revocar acceso; se respetan rechazos de cámara, micrófono y ubicación sin repetir solicitudes automáticas. Renovación de registro FCM en segundo plano y recibos nativos; el botón de reintentar permisos aparece tras una acción del usuario. Base web Nexus Chat 26.146. Candidato: no se ha verificado todavía la autenticación ni la entrega automática de FCM en un dispositivo físico. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt
+          gh release create "android-26.146.3-candidate-${GITHUB_RUN_NUMBER}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Nexus Chat Android 26.146.3 · candidato" --notes "Actualizador nativo, conservación de datos al desinstalar cuando Android lo admite y verificación de continuidad de firma y versión; audio y cámara corregidos con permisos nativos y acceso de origen autorizado; ubicación nativa; permisos de fotos y videos evaluados por separado; galería se limpia al revocar acceso; se respetan rechazos de cámara, micrófono y ubicación sin repetir solicitudes automáticas. Renovación de registro FCM en segundo plano y recibos nativos; el botón de reintentar permisos aparece tras una acción del usuario. Base web Nexus Chat 26.146. Candidato: no se ha verificado todavía la autenticación ni la entrega automática de FCM en un dispositivo físico. No modifica Firebase Hosting ni la versión web." ./*.apk SHA256SUMS.txt

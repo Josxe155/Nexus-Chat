@@ -26,6 +26,7 @@ final class NativeBridge {
     private final NativeAuthorization authorization;
     private final NativeFiles files;
     private final NativeLocation location;
+    private final NativeUpdater updater;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private final Map<String, Entry> statusEntries = new ConcurrentHashMap<>();
@@ -48,7 +49,7 @@ final class NativeBridge {
         final Uri uri; final String type; final long size; final long row;
         Entry(Uri uri, String type, long size, long row) { this.uri = uri; this.type = type; this.size = size; this.row = row; }
     }
-    NativeBridge(MainActivity activity) { this.activity = activity; this.authorization = new NativeAuthorization(activity); this.files = new NativeFiles(activity); this.location = new NativeLocation(activity); }
+    NativeBridge(MainActivity activity) { this.activity = activity; this.authorization = new NativeAuthorization(activity); this.files = new NativeFiles(activity); this.location = new NativeLocation(activity); this.updater = new NativeUpdater(activity); }
     void attach(android.webkit.WebView web) {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
         WebViewCompat.addWebMessageListener(web, "NexusNative", Collections.singleton("https://appassets.androidplatform.net"),
@@ -59,6 +60,7 @@ final class NativeBridge {
                     String id = req.getString("id"), op = req.getString("op");
                     if (!id.matches("[a-zA-Z0-9_-]{1,80}")) return;
                     switch (op) {
+                        case "updates.open": updater.open(); result(id, reply, true); break;
                         case "gallery.list":
                             final String kind = req.optString("kind", "all");
                             final int offset = Math.max(0, Math.min(480, req.optInt("offset", 0)));
@@ -407,7 +409,7 @@ final class NativeBridge {
             return new WebResourceResponse(entry.type, null, 200, "OK", headers, raw);
         } catch (Exception inaccessible) { return null; }
     }
-    boolean activityResult(int code, int result, Intent data) { return authorization.activityResult(code, result, data) || files.activityResult(code, result, data); }
+    boolean activityResult(int code, int result, Intent data) { return updater.activityResult(code,result) || authorization.activityResult(code, result, data) || files.activityResult(code, result, data); }
     void pauseLocation() { location.cancelAll(); }
-    void destroy() { location.cancelAll(); entries.clear(); statusEntries.clear(); files.destroy(); worker.shutdownNow(); }
+    void destroy() { updater.destroy(); location.cancelAll(); entries.clear(); statusEntries.clear(); files.destroy(); worker.shutdownNow(); }
 }

@@ -16,3 +16,26 @@ test('media grant is limited to trusted origin and actual authorized resources, 
  assert(!request.includes('request.grant(new String'));
  assert(activity.includes('s.setGeolocationEnabled(true)'));
 });
+
+test('preserve application data only using Android uninstall choice and no cloud auto-backup',()=>{
+ assert.match(manifest,/android:hasFragileUserData="true"/);
+ assert.match(manifest,/android:allowBackup="false"/);
+ assert.match(manifest,/android:name="android\.permission\.REQUEST_INSTALL_PACKAGES"/);
+ assert.doesNotMatch(manifest,/android:name="android\.permission\.INSTALL_PACKAGES"/);
+});
+test('native update starts from user control and hands verified APK to Android installer',()=>{
+ const updater=readFileSync(new URL('java/com/nexuschat/nativepreview/NativeUpdater.java',root),'utf8');
+ const bridge=readFileSync(new URL('java/com/nexuschat/nativepreview/NativeBridge.java',root),'utf8');
+ const button=readFileSync(new URL('../../../web/NativeUpdateButton.tsx',root),'utf8');
+ assert(button.includes('onClick='));
+ assert(button.includes("nativeRequest<boolean>('updates.open')"));
+ assert(bridge.includes('case "updates.open": updater.open();'));
+ assert(bridge.includes('https://appassets.androidplatform.net'));
+ assert(updater.includes('verifyArchive(verified,candidate);'));
+ assert(updater.indexOf('verifyArchive(verified,candidate);')<updater.indexOf('openInstaller(ready,candidate);'));
+ assert(updater.includes('canRequestPackageInstalls()'));
+ assert(updater.includes('Intent.ACTION_INSTALL_PACKAGE'));
+ assert(updater.includes('Intent.EXTRA_RETURN_RESULT,true'));
+ assert(updater.includes('installedCode()>=expected'));
+ assert(!updater.includes('pm install'));
+});

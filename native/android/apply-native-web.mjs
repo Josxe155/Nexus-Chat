@@ -21,10 +21,10 @@ edit('src/features/PhoneOptions.tsx',[
  [" beta:[Sparkles,'Actualizaciones de la aplicación','Acceso anticipado','Actualmente solo se distribuye la versión estable. En Acerca de la web puedes buscar actualizaciones disponibles.','Acceso anticipado a las funciones','Configurar actualizaciones automáticas'],\n",'']
 ]);
 edit('src/features/AboutWeb.tsx',[
- ["import ReleaseManager from './ReleaseManager';\n",''],
+ ["import ReleaseManager from './ReleaseManager';\n","import NativeUpdateButton from './NativeUpdateButton';\n"],
  ["import {version} from '../webVersion.json';",'const version='+JSON.stringify(installedVersion)+';'],
  ["Chats, llamadas y comunidades desde tu navegador.","Chats, llamadas y comunidades en Android."],
- ["        <ReleaseManager/>\n",''],
+ ["        <ReleaseManager/>\n","        <NativeUpdateButton/>\n"],
  ["Las notificaciones requieren permiso del navegador.","Las notificaciones requieren permiso de Android."]
 ]);
 edit('src/features/SettingsCenter.tsx',[
